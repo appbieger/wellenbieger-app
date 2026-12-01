@@ -1,0 +1,456 @@
+{
+  "/proxy/network/api/s/default/stat/health": [
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 8628,
+          "tx_bytes-r": 41066
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 8628,
+          "tx_bytes-r": 41066
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 46440,
+          "tx_bytes-r": 117213
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 46440,
+          "tx_bytes-r": 117213
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 109944,
+          "tx_bytes-r": 7440
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 109944,
+          "tx_bytes-r": 7440
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 2289,
+          "tx_bytes-r": 2054
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 2289,
+          "tx_bytes-r": 2054
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 5453,
+          "tx_bytes-r": 1283
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 5453,
+          "tx_bytes-r": 1283
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 85997,
+          "tx_bytes-r": 3270
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 85997,
+          "tx_bytes-r": 3270
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 1662,
+          "tx_bytes-r": 888
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 1662,
+          "tx_bytes-r": 888
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 11439,
+          "tx_bytes-r": 2693
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 11439,
+          "tx_bytes-r": 2693
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 16450,
+          "tx_bytes-r": 3966
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 16450,
+          "tx_bytes-r": 3966
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 87966,
+          "tx_bytes-r": 1732
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 87966,
+          "tx_bytes-r": 1732
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 794,
+          "tx_bytes-r": 4640
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 794,
+          "tx_bytes-r": 4640
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 16596,
+          "tx_bytes-r": 104792
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 16596,
+          "tx_bytes-r": 104792
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 94261,
+          "tx_bytes-r": 30639
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 94261,
+          "tx_bytes-r": 30639
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 8955,
+          "tx_bytes-r": 5822
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 8955,
+          "tx_bytes-r": 5822
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 96382,
+          "tx_bytes-r": 5974
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 96382,
+          "tx_bytes-r": 5974
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 4133,
+          "tx_bytes-r": 862
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 4133,
+          "tx_bytes-r": 862
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 147578,
+          "tx_bytes-r": 89762
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 147578,
+          "tx_bytes-r": 89762
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "subsystem": "wan",
+          "rx_bytes-r": 94202,
+          "tx_bytes-r": 26564
+        },
+        {
+          "subsystem": "www",
+          "rx_bytes-r": 94202,
+          "tx_bytes-r": 26564
+        }
+      ]
+    }
+  ],
+  "/proxy/network/api/s/default/stat/device": [
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1000000000,
+            "tx_bytes": 1000000000
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1001584566,
+            "tx_bytes": 1002451470
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1003630935,
+            "tx_bytes": 1004337693
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1005564513,
+            "tx_bytes": 1004616741
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1008653373,
+            "tx_bytes": 1005003699
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1010012658,
+            "tx_bytes": 1005156919
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1010756932,
+            "tx_bytes": 1005274646
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1012853448,
+            "tx_bytes": 1005536777
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1013841958,
+            "tx_bytes": 1005672990
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1014994862,
+            "tx_bytes": 1005821226
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1015988220,
+            "tx_bytes": 1006252138
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1017329591,
+            "tx_bytes": 1006696167
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1019973489,
+            "tx_bytes": 1007610005
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1021051273,
+            "tx_bytes": 1007833555
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1023856743,
+            "tx_bytes": 1008180555
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1024840557,
+            "tx_bytes": 1008296835
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1029583843,
+            "tx_bytes": 1009277292
+          }
+        }
+      ]
+    },
+    {
+      "data": [
+        {
+          "type": "udm",
+          "uplink": {
+            "rx_bytes": 1030864192,
+            "tx_bytes": 1009974201
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -84,7 +84,11 @@ if [ "$saved" -eq 0 ]; then
   echo "Nothing recorded." >&2
   exit 1
 fi
-jq -n --arg base "$local_base" --slurpfile health "$work/health" --slurpfile device "$work/device" \
-  '{"\($base)/health": $health, "\($base)/device": $device}' > "$work/recording"
+# The counters start at a neutral value, so they don't show the total traffic. Their differences stay the same.
+jq -n --arg base "$local_base" --slurpfile health "$work/health" --slurpfile device "$work/device" '
+  def shift(key): (first($device[].data[].uplink[key] | numbers) // 0) as $first
+    | map(.data[].uplink[key] |= if type == "number" then . - $first + 1000000000 else . end);
+  {"\($base)/health": $health, "\($base)/device": ($device | shift("rx_bytes") | shift("tx_bytes"))}' \
+  > "$work/recording"
 mv "$work/recording" "$output"
 echo "Saved $saved rounds to $output. Check it before you commit."
