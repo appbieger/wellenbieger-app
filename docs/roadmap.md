@@ -35,4 +35,4 @@ Ideas that are out of scope for version 1 live in [IDEAS.md](../IDEAS.md).
 ## Known risks
 
 - **Unofficial API:** The UniFi throughput comes from an undocumented endpoint. A firmware update can break it. The simulator can't detect that, so an optional test runs against the developer's own devices.
-- **Update rate:** Measured on a UDM Pro on 2026-12-01 over 60 seconds with about three readings per second: the rate field changed 32 times, every 1.4 seconds in the median, with 0.3 to 5.4 seconds between changes. A request took 0.09 seconds in the median. Polling once per second is enough. The graph can show a plateau of a few seconds, because the console doesn't update its value more often.
+- **Update rate:** Open. Measured on a UDM Pro on 2026-12-01. In one run, the rate field changed 32 times in 60 seconds, every 1.4 seconds in the median. In a later run, the rate field and the gateway's counters both stood still for 45 seconds under the same polling and then went on. While they change, both agree. The console seems to pause its updates at times. Whether an open event stream prevents that is to be measured with `compareWithOpenEventStream`.

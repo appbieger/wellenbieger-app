@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Testing
 @testable import WellenBieger
@@ -76,6 +77,90 @@ struct UniFiDeviceTests {
         print("MEASURE time between changes: \(Self.summary(changes.intervals))")
     }
 
+    /// Not a test of correctness: it prints the rate field and the gateway's counters side by side. Run it with traffic.
+    @Test func compareRateFieldWithCounters() async throws {
+        let rates = try plugin()
+        let counters = try countersOnly()
+        var rateCalculator = RateCalculator(pointOfView: .internetLine)
+        var counterCalculator = RateCalculator(pointOfView: .internetLine)
+        var rateSamples: [Sample] = []
+        var counterSamples: [Sample] = []
+        var counterChanges = ChangeTimes<Reading.Value>()
+        var counterDurations: [TimeInterval] = []
+        let start = Date.now
+        while Date.now.timeIntervalSince(start) < device.seconds {
+            let rate = rateCalculator.sample(for: try await rates.reading(of: "wan"))
+            let before = Date.now
+            let reading = try await counters.reading(of: "wan")
+            counterDurations.append(Date.now.timeIntervalSince(before))
+            counterChanges.add(reading.value, at: reading.date)
+            let counter = counterCalculator.sample(for: reading)
+            if let rate { rateSamples.append(rate) }
+            if let counter { counterSamples.append(counter) }
+            print("MEASURE \(Self.text(Date.now.timeIntervalSince(start))) s: "
+                + "rate field \(Self.text(rate)), counters \(Self.text(counter))")
+            try await Task.sleep(for: .seconds(1))
+        }
+        print("MEASURE average: rate field \(Self.average(rateSamples)), counters \(Self.average(counterSamples))")
+        print("MEASURE counter request time: \(Self.summary(counterDurations))")
+        print("MEASURE time between counter changes: \(Self.summary(counterChanges.intervals))")
+    }
+
+    /// Not a test of correctness: it prints whether the console updates faster while its event stream is open.
+    /// Close the console's web interface everywhere before you run it.
+    @Test func compareWithOpenEventStream() async throws {
+        try await printChanges("without event stream")
+        let stream = try EventStream(device: device)
+        await stream.open()
+        try await printChanges("with event stream")
+        print("MEASURE event stream: \(await stream.close())")
+        try await printChanges("after event stream")
+    }
+
+    private func printChanges(_ phase: String) async throws {
+        let plugin = try plugin()
+        var changes = ChangeTimes<Reading.Value>()
+        let start = Date.now
+        var lastChange = start
+        var longest: TimeInterval = 0
+        while Date.now.timeIntervalSince(start) < device.seconds {
+            let count = changes.count
+            changes.add(try await plugin.reading(of: "wan").value, at: .now)
+            if changes.count > count { lastChange = .now }
+            longest = max(longest, Date.now.timeIntervalSince(lastChange))
+            try await Task.sleep(for: .milliseconds(500))
+        }
+        print("MEASURE \(phase): \(changes.count) changes, longest time without a change \(Self.text(longest)) s")
+    }
+
+    private static func text(_ value: Double) -> String { String(format: "%.2f", value) }
+
+    private static func text(_ sample: Sample?) -> String {
+        guard let sample else { return "none" }
+        return "↓ \(text(sample.download / 1_000_000)) ↑ \(text(sample.upload / 1_000_000)) Mbit/s"
+    }
+
+    private static func average(_ samples: [Sample]) -> String {
+        guard !samples.isEmpty else { return "none" }
+        let count = Double(samples.count)
+        return text(Sample(
+            date: .now, download: samples.map(\.download).reduce(0, +) / count,
+            upload: samples.map(\.upload).reduce(0, +) / count))
+    }
+
+    /// Hides the rate field, so that the plugin falls back to the counters.
+    private func countersOnly() throws -> UniFiPlugin {
+        let network = NetworkTransport(
+            host: try #require(UniFiPlugin.baseURL(address: device.address)?.host()),
+            confirmedFingerprint: device.fingerprint)
+        return try #require(UniFiPlugin(signIn: ["address": device.address, "apiKey": device.apiKey]) { request in
+            guard let url = request.url, url.path().hasSuffix("stat/health"),
+                let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+            else { return try await network.send(request) }
+            return (Data(#"{"data": []}"#.utf8), response)
+        })
+    }
+
     private static func summary(_ values: [TimeInterval]) -> String {
         guard !values.isEmpty else { return "none" }
         let sorted = values.sorted()
@@ -91,6 +176,81 @@ struct UniFiDeviceTests {
         try #require(UniFiPlugin(credentials: Credentials(
             values: ["address": device.address, "apiKey": apiKey ?? device.apiKey],
             confirmedFingerprint: fingerprint)))
+    }
+}
+
+/// Listens to the console's events, as its web interface does. Sends nothing and keeps only the kinds of events.
+private actor EventStream {
+    private let task: URLSessionWebSocketTask
+    private let session: URLSession
+    private var kinds: [String: Int] = [:]
+    private var failure: String?
+    private var listening: Task<Void, Never>?
+
+    init(device: Device) throws {
+        var request = URLRequest(url: try #require(URL(
+            string: "wss://\(device.address)/proxy/network/wss/s/default/events")))
+        request.setValue(device.apiKey, forHTTPHeaderField: "X-API-Key")
+        session = URLSession(
+            configuration: .ephemeral, delegate: PinnedCertificate(fingerprint: device.fingerprint),
+            delegateQueue: nil)
+        task = session.webSocketTask(with: request)
+        task.maximumMessageSize = 16 * 1_024 * 1_024
+    }
+
+    func open() {
+        task.resume()
+        listening = Task {
+            do {
+                while !Task.isCancelled { add(try await task.receive()) }
+            } catch {
+                fail(error)
+            }
+        }
+    }
+
+    func close() -> String {
+        listening?.cancel()
+        let status = (task.response as? HTTPURLResponse)?.statusCode.description ?? "none"
+        task.cancel(with: .normalClosure, reason: nil)
+        session.invalidateAndCancel()
+        let events = kinds.sorted { $0.value > $1.value }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")
+        return "HTTP status \(status), events: \(events.isEmpty ? "none" : events), error: \(failure ?? "none")"
+    }
+
+    private func add(_ message: URLSessionWebSocketTask.Message) {
+        let data = switch message {
+        case .string(let text): Data(text.utf8)
+        case .data(let data): data
+        @unknown default: Data()
+        }
+        let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        let kind = (object?["meta"] as? [String: Any])?["message"] as? String ?? "unknown"
+        kinds[kind, default: 0] += 1
+    }
+
+    private func fail(_ error: any Error) {
+        guard failure == nil else { return }
+        let error = error as NSError
+        failure = "\(error.domain) \(error.code)"
+    }
+
+    private final class PinnedCertificate: NSObject, URLSessionDelegate {
+        private let fingerprint: String
+
+        init(fingerprint: String) { self.fingerprint = fingerprint }
+
+        func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge)
+            async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
+            guard let trust = challenge.protectionSpace.serverTrust,
+                let certificate = (SecTrustCopyCertificateChain(trust) as? [SecCertificate])?.first
+            else { return (.cancelAuthenticationChallenge, nil) }
+            let actual = SHA256.hash(data: SecCertificateCopyData(certificate) as Data)
+                .map { String(format: "%02X", $0) }
+                .joined(separator: ":")
+            guard actual == fingerprint else { return (.cancelAuthenticationChallenge, nil) }
+            return (.useCredential, URLCredential(trust: trust))
+        }
     }
 }
 
@@ -120,7 +280,7 @@ struct ChangeTimes<Value: Equatable> {
     }
 }
 
-private struct Device {
+struct Device {
     let address: String
     let apiKey: String
     let fingerprint: String

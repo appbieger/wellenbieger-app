@@ -2,7 +2,7 @@
 # Tests the UniFi plugin against your own console and measures how often its values change (ADR 0012).
 # Reads only. Never runs in GitHub Actions. Keeps no build or test results, because they could hold the address or key.
 #
-# Usage: UNIFI_HOST=console.example scripts/test-unifi-device.sh [seconds to measure]
+# Usage: UNIFI_HOST=console.example scripts/test-unifi-device.sh [seconds to measure] [name of a single test]
 # Asks for the address and the API key unless UNIFI_HOST and UNIFI_API_KEY are set.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -44,10 +44,12 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export TEST_RUNNER_UNIFI_HOST=$UNIFI_HOST TEST_RUNNER_UNIFI_API_KEY=$UNIFI_API_KEY
 export TEST_RUNNER_UNIFI_FINGERPRINT=$fingerprint TEST_RUNNER_UNIFI_SECONDS=${1:-60}
+only=()
+if [ -n "${2:-}" ]; then only=("-only-testing:WellenBiegerDeviceTests/UniFiDeviceTests/$2()"); fi
 echo "Building and testing …"
 status=0
 xcodebuild test -project WellenBieger.xcodeproj -scheme WellenBiegerDeviceTests -destination platform=macOS,arch=arm64 \
-  -derivedDataPath "$work/build" -resultBundlePath "$work/result.xcresult" -skipPackageUpdates \
+  -derivedDataPath "$work/build" -resultBundlePath "$work/result.xcresult" ${only[@]+"${only[@]}"} -skipPackageUpdates \
   -onlyUsePackageVersionsFromResolvedFile > "$work/log" 2>&1 || status=$?
 grep -E '^MEASURE|[✔✘] Test [a-zA-Z]+\(\)|➜ Test|\*\* TEST|error: ' "$work/log" |
   grep -vE 'linkd' | sed -e "s/$UNIFI_HOST/<address>/g" -e "s/$fingerprint/<fingerprint>/g" || true
