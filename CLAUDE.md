@@ -12,4 +12,3 @@ Roadmap and scope: `docs/roadmap.md`. Architecture: `docs/architecture.md`. Deci
 - Test against the developer's own devices, with test addresses kept out of the repository.
 - The MVP in `docs/roadmap.md` is binding. Everything else goes to `IDEAS.md`.
 - Every plugin comes with recorded fixtures for the simulator. Fixtures never contain addresses, keys, MAC addresses, or other private data.
-- `prototype/unifi` is a throwaway reference for the UniFi endpoints. Don't build on it, and delete it once the UniFi plugin works.
