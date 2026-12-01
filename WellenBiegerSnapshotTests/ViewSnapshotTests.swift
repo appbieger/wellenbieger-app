@@ -70,10 +70,16 @@ final class ViewSnapshotTests: XCTestCase {
         session.stop()
     }
 
-    private func session(credentials: Credentials?, error: PluginError? = nil) -> AppSession {
+    func testSettingsKeychainFailed() throws {
+        let session = session(credentials: nil, storeFails: true)
+        session.start()
+        try assertSnapshots(SettingsView(session: session))
+    }
+
+    private func session(credentials: Credentials?, error: PluginError? = nil, storeFails: Bool = false) -> AppSession {
         AppSession(
             settings: AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!),
-            store: FixedStore(credentials: credentials)
+            store: FixedStore(credentials: credentials, fails: storeFails)
         ) { credentials in
             UniFiPlugin(signIn: credentials.values) { request in
                 if let error { throw error }
@@ -86,8 +92,12 @@ final class ViewSnapshotTests: XCTestCase {
 
     private struct FixedStore: CredentialStore {
         let credentials: Credentials?
+        let fails: Bool
 
-        func load() -> Credentials? { credentials }
+        func load() throws -> Credentials? {
+            if fails { throw KeychainStore.Failure(status: errSecInteractionNotAllowed) }
+            return credentials
+        }
         func save(_ credentials: Credentials) {}
         func delete() {}
     }

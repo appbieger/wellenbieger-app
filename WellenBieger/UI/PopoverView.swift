@@ -14,12 +14,19 @@ struct PopoverView: View {
             TimelineView(.animation(minimumInterval: reduceMotion ? 1 : 1.0 / 30)) { context in
                 PopoverContent(
                     window: monitor.window, current: monitor.current, state: monitor.connection.state,
-                    scale: monitor.scale, isDemo: monitor.isDemo, end: context.date - Self.delay,
+                    scale: monitor.scale, isDemo: monitor.isDemo, end: end(at: context.date),
                     showMenu: menu.showAtMouse)
             }
         } else {
             NotSetUpView(openSettings: menu.showSettings, startDemo: { session.isDemo = true })
         }
+    }
+
+    private func end(at date: Date) -> Date {
+        #if DEBUG
+        if let end = ScreenshotMode.end { return end }
+        #endif
+        return date - Self.delay
     }
 }
 

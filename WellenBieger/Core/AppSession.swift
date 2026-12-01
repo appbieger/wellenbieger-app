@@ -105,3 +105,14 @@ final class AppSession {
         return !keychainFailed
     }
 }
+
+#if DEBUG
+extension AppSession {
+    /// Shows a monitor without polling it, for screenshots.
+    func show(_ monitor: TrafficMonitor, credentials: Credentials?) {
+        stop()
+        self.monitor = monitor
+        self.credentials = credentials
+    }
+}
+#endif

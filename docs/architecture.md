@@ -28,3 +28,4 @@
 - The settings form is built from the plugin's `signInFields`. `KeychainStore` keeps all values and the confirmed certificate in one Keychain item. A change of the sign-in values drops the confirmed certificate.
 - `AppSettings` keeps the demo switch and the manual scale in `UserDefaults`.
 - `MenuBarLabel` passes SwiftUI's `openSettings` to `AppMenu`, because an `NSMenu` can't open the `Settings` scene.
+- `ScreenshotMode` (debug builds only) shows fixed states for `ScreenshotUITests`. The graph stands still, so an unchanged screen gives an unchanged image and CI commits nothing.

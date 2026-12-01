@@ -66,3 +66,17 @@ final class TrafficMonitor {
         }
     }
 }
+
+#if DEBUG
+extension TrafficMonitor {
+    /// Replaces the samples and the state, for screenshots.
+    func freeze(_ window: SampleWindow) {
+        self.window = window
+    }
+
+    func freeze(state: Connection.State, error: PluginError) {
+        connection.state = state
+        self.error = error
+    }
+}
+#endif

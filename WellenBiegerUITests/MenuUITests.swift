@@ -10,7 +10,7 @@ final class MenuUITests: XCTestCase {
 
     func testClickOpensPopoverInDemoMode() {
         launch(language: "de")
-        openPopover()
+        app.openPopover()
 
         XCTAssertTrue(app.staticTexts["Letzte 20 Sekunden"].exists)
         XCTAssertTrue(app.staticTexts["Demo"].exists)
@@ -18,17 +18,17 @@ final class MenuUITests: XCTestCase {
 
     func testRightClickOpensMenuAndSwitchesStyle() {
         launch(language: "en")
-        openMenu()
+        app.openMenu()
         XCTAssertTrue(app.menuItems["Give feedback"].exists)
         app.menuItems["Numbers"].click()
 
-        openMenu()
+        app.openMenu()
         app.menuItems["Graph"].click()
     }
 
     func testMoreButtonOpensMenu() {
         launch(language: "de")
-        openPopover()
+        app.openPopover()
         app.buttons["popover.more"].click()
 
         XCTAssertTrue(app.menuItems["Feedback geben"].waitForExistence(timeout: 5))
@@ -38,7 +38,7 @@ final class MenuUITests: XCTestCase {
 
     func testMenuOpensSettings() {
         launch(language: "en")
-        openMenu()
+        app.openMenu()
         // The app's own main menu, which is never visible, has a Settings item, too.
         XCTAssertEqual(app.menuItems["showSettings"].title, "Settings…")
         app.menuItems["showSettings"].click()
@@ -49,32 +49,33 @@ final class MenuUITests: XCTestCase {
 
     func testQuitQuitsApp() {
         launch(language: "en")
-        openMenu()
+        app.openMenu()
         app.menuItems["Quit"].click()
 
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 5))
     }
 
-    private var statusItem: XCUIElement { app.menuBars.statusItems.firstMatch }
-
     private func launch(language: String) {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-isDemo", "YES"]
         app.launch()
     }
+}
 
-    /// The CI runner sometimes drops the first click on the menu bar.
-    private func openPopover() {
+/// The CI runner sometimes drops the first click on the menu bar.
+@MainActor
+extension XCUIApplication {
+    func openPopover() {
         for _ in 0..<3 {
-            statusItem.click()
-            if app.buttons["popover.more"].waitForExistence(timeout: 5) { return }
+            menuBars.statusItems.firstMatch.click()
+            if dialogs.firstMatch.waitForExistence(timeout: 5) { return }
         }
         XCTFail("The popover didn't open.")
     }
 
-    private func openMenu() {
+    func openMenu() {
         for _ in 0..<3 {
-            statusItem.rightClick()
-            if app.menuItems["Quit"].waitForExistence(timeout: 5) { return }
+            menuBars.statusItems.firstMatch.rightClick()
+            if menuItems["showSettings"].waitForExistence(timeout: 5) { return }
         }
         XCTFail("The menu didn't open.")
     }
