@@ -55,7 +55,7 @@ struct SettingsView: View {
                     Label("settings.certificate.title", systemImage: "lock.trianglebadge.exclamationmark")
                         .font(.headline)
                     Text("settings.certificate.help")
-                    Text(verbatim: fingerprint)
+                    Text(verbatim: FingerprintText.lines(fingerprint))
                         .font(.callout.monospaced())
                         .textSelection(.enabled)
                     Button("settings.certificate.confirm") { session.confirmCertificate(fingerprint) }
@@ -68,6 +68,8 @@ struct SettingsView: View {
                 Spacer()
                 Button("settings.connect") { isInvalid = !session.connect(with: values) && !session.keychainFailed }
                     .keyboardShortcut(.defaultAction)
+                    // The monitor keeps retrying the stored values, so connecting again with them changes nothing.
+                    .disabled(values == session.credentials?.values)
             }
         } header: {
             Text("settings.connection")

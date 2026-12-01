@@ -93,7 +93,7 @@ struct MiniGraph: View {
     let isLive: Bool
 
     var body: some View {
-        TrafficGraph(segments: segments, scale: scale, end: end, isLive: isLive)
+        TrafficGraph(segments: segments, scale: scale, end: end, isLive: isLive, inactiveStyle: .gray)
             .frame(width: 40, height: 18)
     }
 }

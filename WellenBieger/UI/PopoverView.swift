@@ -115,10 +115,10 @@ struct PopoverContent: View {
         ZStack {
             if let scale {
                 VStack(alignment: .leading, spacing: 4) {
-                    maximum(scale.download)
-                    TrafficGraph(segments: window.segments, scale: scale, end: end, isLive: state == .connected && !isStale)
+                    maximum(scale.download, symbol: "arrow.down", color: Color(.download))
+                    TrafficGraph(segments: window.segments, scale: scale, end: end, isLive: isLive)
                         .accessibilityHidden(true)
-                    maximum(scale.upload)
+                    maximum(scale.upload, symbol: "arrow.up", color: Color(.upload))
                 }
             } else if state == .connected {
                 Text("graph.noScale").foregroundStyle(.secondary)
@@ -134,10 +134,17 @@ struct PopoverContent: View {
 
     private static let staleMessage: (text: LocalizedStringKey, symbol: String) = ("state.stale", "pause.circle")
 
-    private func maximum(_ rate: Double) -> some View {
-        Text("graph.maximum \(RateText.megabits(rate, locale: locale))")
-            .font(.caption)
-            .foregroundStyle(.secondary)
+    private var isLive: Bool { state == .connected && !isStale }
+
+    /// The arrow tells which direction the limit belongs to, also when both are the same.
+    private func maximum(_ rate: Double, symbol: String, color: Color) -> some View {
+        Label {
+            Text("graph.maximum \(RateText.maximum(rate, locale: locale))")
+        } icon: {
+            Image(systemName: symbol).foregroundStyle(isLive ? color : .gray)
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
     }
 }
 

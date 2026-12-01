@@ -14,4 +14,12 @@ struct RateTextTests {
     @Test func german() {
         #expect(RateText.megabits(1_180_000, locale: Locale(identifier: "de_DE")) == "1,18")
     }
+
+    @Test(arguments: [
+        (25_000_000, "25"), (40_000_000, "40"), (250_000_000, "250"), (42_500_000, "42.5"), (2_500_000, "2.5"),
+        (250_000, "0.25"), (937_500_000, "938"),
+    ] as [(Double, String)])
+    func maximum(rate: Double, text: String) {
+        #expect(RateText.maximum(rate, locale: Locale(identifier: "en_US")) == text)
+    }
 }

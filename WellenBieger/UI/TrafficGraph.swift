@@ -8,8 +8,18 @@ struct TrafficGraph: View {
     let scale: Bandwidth
     let end: Date
     let isLive: Bool
+    var inactiveStyle = InactiveStyle.faded
+
+    /// How the graph shows values that aren't live.
+    enum InactiveStyle {
+        /// Keeps the colors, so that download and upload stay apart, but steps back.
+        case faded
+        /// Tells at a glance that nothing is live, where the graph is too small to tell faded colors apart.
+        case gray
+    }
 
     private static let lineWidth = 1.5
+    private static let fadedOpacity = 0.4
 
     var body: some View {
         Canvas { context, size in
@@ -17,10 +27,10 @@ struct TrafficGraph: View {
             // The line stays inside at the maximum.
             let height = middle - Self.lineWidth / 2
             for segment in segments {
-                draw(segment, color: isLive ? Color(.download) : .gray, in: context, size: size) {
+                draw(segment, color: color(.download), in: context, size: size) {
                     middle - share($0.download, of: scale.download) * height
                 }
-                draw(segment, color: isLive ? Color(.upload) : .gray, in: context, size: size) {
+                draw(segment, color: color(.upload), in: context, size: size) {
                     middle + share($0.upload, of: scale.upload) * height
                 }
             }
@@ -45,6 +55,14 @@ struct TrafficGraph: View {
         area.closeSubpath()
         context.fill(area, with: .color(color.opacity(0.2)))
         context.stroke(line, with: .color(color), style: StrokeStyle(lineWidth: Self.lineWidth, lineJoin: .round))
+    }
+
+    private func color(_ resource: ColorResource) -> Color {
+        if isLive { return Color(resource) }
+        return switch inactiveStyle {
+        case .faded: Color(resource).opacity(Self.fadedOpacity)
+        case .gray: .gray
+        }
     }
 
     private func share(_ rate: Double, of maximum: Double) -> Double {
