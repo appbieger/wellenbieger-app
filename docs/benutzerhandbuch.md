@@ -51,7 +51,7 @@ Klick mit der rechten Maustaste auf den Eintrag in der Menüleiste oder im Graph
 
 ## Probleme lösen
 
-Ohne Verbindung wird der Graph grau, und statt der Zahlen steht ein Strich. WellenBieger versucht es jede Sekunde erneut.
+Ohne Verbindung wird der Graph grau, und statt der Zahlen steht ein Strich. WellenBieger versucht es jede Sekunde erneut. Lehnt die Konsole den API-Schlüssel ab, nur alle 30 Sekunden.
 
 ### Keine Verbindung
 

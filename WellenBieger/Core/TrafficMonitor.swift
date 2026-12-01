@@ -59,10 +59,12 @@ final class TrafficMonitor {
                 connection.state = state
                 self.error = error
             }
-            if case .rateLimited(let seconds?) = error {
-                return max(regularPause, .seconds(min(seconds, 60)))
+            switch error {
+            case .rateLimited(let seconds?): return max(regularPause, .seconds(min(seconds, 60)))
+            // The key doesn't become valid by itself, and many failed attempts could lock the user out.
+            case .unauthorized, .forbidden: return .seconds(30)
+            default: return regularPause
             }
-            return regularPause
         }
     }
 }

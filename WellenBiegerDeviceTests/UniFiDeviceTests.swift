@@ -61,6 +61,9 @@ struct UniFiDeviceTests {
                         print("MEASURE source: counters")
                     }
                 }
+            } catch where error.connectionState == .unauthorized {
+                // More requests could lock the sender out.
+                throw error
             } catch {
                 failures += 1
             }

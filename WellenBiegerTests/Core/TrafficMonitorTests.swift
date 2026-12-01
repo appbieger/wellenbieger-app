@@ -59,6 +59,15 @@ struct TrafficMonitorTests {
         #expect(await monitor.poll() == .seconds(seconds))
     }
 
+    @Test(arguments: [(.unauthorized, 30), (.forbidden, 30), (.unreachable, 1), (.deviceBusy, 1)]
+        as [(PluginError, Int)])
+    func waitsLongerAfterARejectedKey(error: PluginError, seconds: Int) async {
+        let plugin = StubPlugin()
+        plugin.result.withLock { $0 = .failure(error) }
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        #expect(await monitor.poll() == .seconds(seconds))
+    }
+
     @Test func scaleComesFromRouterWithoutManualValue() async {
         let monitor = TrafficMonitor(plugin: StubPlugin(), manualScale: nil, isDemo: false)
         #expect(monitor.scale == nil)

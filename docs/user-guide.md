@@ -51,7 +51,7 @@ Right-click the menu bar item, or click **More** (…) in the graph, to open the
 
 ## Solve problems
 
-Without a connection, the graph turns gray, and the numbers show a dash. WellenBieger keeps trying once per second.
+Without a connection, the graph turns gray, and the numbers show a dash. WellenBieger keeps trying once per second, or every 30 seconds if the console rejects the API key.
 
 ### No connection
 
