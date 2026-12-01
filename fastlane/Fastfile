@@ -1,0 +1,2 @@
+# The release lane comes from the shared kit (STANDARDS.md, section Release).
+import_from_git(url: "https://github.com/appbieger/mac-app-kit", path: "fastlane/Fastfile", version: "~> 1.0")

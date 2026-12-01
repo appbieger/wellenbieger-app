@@ -1,0 +1,18 @@
+# Ideas
+
+Ideas that are out of scope for the MVP in `docs/roadmap.md`.
+
+- FRITZ!Box plugin (TR-064). The developer owns an old and a new FRITZ!Box for testing.
+- Several streams and several routers at once, for example home and office.
+- More WAN lines, such as a Starlink or LTE backup.
+- Switch ports as streams.
+- A separate menu bar item per stream, told apart by a short label or a color.
+- A large window with several graphs that you can arrange freely.
+- Full screen for a wall monitor, for example in an IT department.
+- iOS and Apple TV versions.
+- A longer history than 20 seconds, which needs a local cache.
+- Ping and latency.
+- Traffic by type or device, where the router provides it.
+- Plugins by third parties.
+- Per-stream colors.
+- Auto-range scale as a clearly marked fallback.

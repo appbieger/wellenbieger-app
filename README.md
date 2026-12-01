@@ -1,0 +1,38 @@
+# WellenBieger
+
+WellenBieger shows your internet traffic live in the macOS menu bar: upload and download of the last 20 seconds as a graph, read directly from your router instead of your Mac.
+
+> **Status:** In development. The first version isn't released yet.
+
+## Get the app
+
+Requires macOS 14 Sonoma or later.
+
+- **Mac App Store:** A signed build with automatic updates, available as a paid download.
+- **Build from source:** Free. Clone this repository and build it with Xcode. See [Build from source](#build-from-source).
+
+## Build from source
+
+Open `WellenBieger.xcodeproj`, select the **WellenBieger** scheme, and press **Run**.
+
+Run all tests with **Product > Test** or:
+
+```sh
+xcodebuild test -project WellenBieger.xcodeproj -scheme WellenBieger -destination platform=macOS
+```
+
+## Feedback
+
+Report bugs and request features in [GitHub Issues](https://github.com/appbieger/wellenbieger-app/issues). Ask setup questions in [GitHub Discussions](https://github.com/appbieger/wellenbieger-app/discussions). There is no email support.
+
+## Documentation
+
+- [User guide](docs/user-guide.md) · [Benutzerhandbuch](docs/benutzerhandbuch.md)
+- [Roadmap](docs/roadmap.md)
+- [Architecture decision records](docs/adr/)
+
+## License
+
+The source code is licensed under the [MIT License](LICENSE).
+
+The name "WellenBieger" and the app icon are **not** covered by the MIT License. You may not use them to publish or distribute your own build of this app, for example in the Mac App Store.
