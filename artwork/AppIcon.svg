@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!--
+    WellenBieger app icon.
+
+    Derived from the website mark (wellenbieger-web/assets/icon.svg):
+    a rounded square in brand blue #0a6fd6 with a white wave line.
+
+    macOS icon grid: 1024 canvas, 824 square centred at (100, 100),
+    corner radius 185. The wave is the website path scaled by 824/64
+    and offset by 100, so its proportions and stroke stay true to the mark.
+  -->
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1683e6"/>
+      <stop offset="0.52" stop-color="#0a6fd6"/>
+      <stop offset="1" stop-color="#0657a8"/>
+    </linearGradient>
+    <linearGradient id="highlight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="0.38" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="body-clip">
+      <rect x="100" y="100" width="824" height="824" rx="185" ry="185"/>
+    </clipPath>
+  </defs>
+
+  <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#body)"/>
+  <g clip-path="url(#body-clip)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#highlight)"/>
+  </g>
+
+  <path d="M228.75 589.25 c77.25 0 77.25 -154.5 154.5 -154.5
+           s77.25 154.5 154.5 154.5
+           s77.25 -154.5 154.5 -154.5
+           s77.25 154.5 103 154.5"
+        fill="none" stroke="#ffffff" stroke-width="64.4"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
