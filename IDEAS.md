@@ -16,3 +16,4 @@ Ideas that are out of scope for the MVP in `docs/roadmap.md`.
 - Plugins by third parties.
 - Per-stream colors.
 - Auto-range scale as a clearly marked fallback.
+- UniFi over the cloud (Site Manager connector), without access to the local network.
