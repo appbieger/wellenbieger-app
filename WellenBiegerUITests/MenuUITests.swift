@@ -8,34 +8,63 @@ final class MenuUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testMenuIsGerman() {
+    func testClickOpensPopoverInDemoMode() {
         launch(language: "de")
-        openMenu()
+        openPopover()
 
-        XCTAssertTrue(app.menuItems["Feedback geben"].exists)
-        XCTAssertTrue(app.menuItems["Beenden"].exists)
+        XCTAssertTrue(app.staticTexts["Letzte 20 Sekunden"].exists)
+        XCTAssertTrue(app.staticTexts["Demo"].exists)
+    }
+
+    func testRightClickOpensMenuAndSwitchesStyle() {
+        launch(language: "en")
+        openMenu()
+        XCTAssertTrue(app.menuItems["Give feedback"].exists)
+        app.menuItems["Numbers"].click()
+
+        openMenu()
+        app.menuItems["Graph"].click()
+    }
+
+    func testMoreButtonOpensMenu() {
+        launch(language: "de")
+        openPopover()
+        app.buttons["popover.more"].click()
+
+        XCTAssertTrue(app.menuItems["Feedback geben"].waitForExistence(timeout: 5))
+        app.menuItems["Beenden"].click()
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 5))
     }
 
     func testQuitQuitsApp() {
         launch(language: "en")
         openMenu()
-
-        XCTAssertTrue(app.menuItems["Give feedback"].exists)
         app.menuItems["Quit"].click()
 
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 5))
     }
+
+    private var statusItem: XCUIElement { app.menuBars.statusItems.firstMatch }
 
     private func launch(language: String) {
         app.launchArguments = ["-AppleLanguages", "(\(language))"]
         app.launch()
     }
 
-    /// Opens the menu. The CI runner sometimes drops the first click on the menu bar.
+    /// The CI runner sometimes drops the first click on the menu bar.
+    private func openPopover() {
+        for _ in 0..<3 {
+            statusItem.click()
+            if app.buttons["popover.more"].waitForExistence(timeout: 5) { return }
+        }
+        XCTFail("The popover didn't open.")
+    }
+
     private func openMenu() {
         for _ in 0..<3 {
-            app.menuBars.statusItems.firstMatch.click()
-            if app.menuItems.firstMatch.waitForExistence(timeout: 5) { return }
+            statusItem.rightClick()
+            if app.menuItems["Quit"].waitForExistence(timeout: 5) { return }
         }
+        XCTFail("The menu didn't open.")
     }
 }

@@ -1,0 +1,51 @@
+import AppKit
+
+/// The menu of the menu bar item: a right-click or the More button opens it.
+@MainActor
+final class AppMenu: NSObject {
+    private var monitor: Any?
+
+    /// `MenuBarExtra` has no menu for the right mouse button, so the app handles clicks on its status item itself.
+    func handleRightClicks() {
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.rightMouseDown, .leftMouseDown]) { [weak self] event in
+            let isSecondary = event.type == .rightMouseDown || event.modifierFlags.contains(.control)
+            guard isSecondary, let self, let window = event.window, window.level == .statusBar,
+                let view = window.contentView
+            else { return event }
+            NSMenu.popUpContextMenu(makeMenu(), with: event, for: view)
+            return nil
+        }
+    }
+
+    func showAtMouse() {
+        makeMenu().popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+    }
+
+    func makeMenu() -> NSMenu {
+        let menu = NSMenu()
+        for style in MenuBarStyle.allCases {
+            let item = NSMenuItem(title: style.title, action: #selector(selectStyle), keyEquivalent: "")
+            item.representedObject = style.rawValue
+            item.state = style == .current ? .on : .off
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+        menu.addItem(NSMenuItem(
+            title: String(localized: "menu.feedback"), action: #selector(giveFeedback), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: String(localized: "menu.quit"), action: #selector(quit), keyEquivalent: "q"))
+        for item in menu.items { item.target = self }
+        return menu
+    }
+
+    @objc private func selectStyle(_ item: NSMenuItem) {
+        UserDefaults.standard.set(item.representedObject, forKey: MenuBarStyle.key)
+    }
+
+    @objc private func giveFeedback() {
+        NSWorkspace.shared.open(Feedback.url())
+    }
+
+    @objc private func quit() {
+        NSApplication.shared.terminate(nil)
+    }
+}

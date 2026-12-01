@@ -16,3 +16,10 @@
 - `NetworkTransport` accepts a certificate the system rejects only for the configured host and only with the fingerprint the user confirmed. It doesn't follow redirects, so the API key never reaches another address.
 - `UniFiPlugin` reads the rate fields of `stat/health` and falls back to the gateway's counters in `stat/device` (see [ADR 0010](adr/0010-read-unifi-throughput-from-the-local-legacy-api.md)).
 - `scripts/record-unifi-fixtures.sh` records the simulator's responses from a real console, locally or through the Site Manager connector, and keeps only the fields the plugin reads.
+
+## User interface
+
+- `TrafficMonitor` polls the stream once per second and keeps the samples of the last 20 seconds in a `SampleWindow`. Until the settings exist, the app always runs `TrafficMonitor.demo()`.
+- `MenuBarLabel` draws the mini graph as an image, because `MenuBarExtra` shows only text and images in the menu bar.
+- `PopoverView` renders the graph one poll behind the clock, so new samples slide in. `TrafficGraph` scales each direction to its own bandwidth (see [ADR 0011](adr/0011-scale-the-graph-manual-then-router.md)).
+- `MenuBarExtra` has no right-click menu. `AppMenu` watches the app's own clicks on the status item window and opens an `NSMenu`.

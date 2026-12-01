@@ -49,4 +49,6 @@ struct Stream: Identifiable, Equatable, Sendable {
     let id: String
     let name: String
     let pointOfView: PointOfView
+    /// What the router reports for the line.
+    var bandwidth: Bandwidth?
 }

@@ -6,8 +6,56 @@ import XCTest
 
 @MainActor
 final class ViewSnapshotTests: XCTestCase {
-    func testMenuContent() throws {
-        try assertSnapshots(VStack { MenuContent() }.buttonStyle(.plain).padding())
+    private let end = Date(timeIntervalSinceReferenceDate: 25)
+
+    func testPopoverConnected() throws {
+        try assertSnapshots(popover(state: .connected))
+    }
+
+    func testPopoverUnreachable() throws {
+        try assertSnapshots(popover(state: .unreachable))
+    }
+
+    func testPopoverUnauthorized() throws {
+        try assertSnapshots(popover(state: .unauthorized))
+    }
+
+    func testPopoverConnecting() throws {
+        try assertSnapshots(popover(window: SampleWindow(), state: nil))
+    }
+
+    func testPopoverWithoutScale() throws {
+        try assertSnapshots(popover(state: .connected, scale: nil))
+    }
+
+    func testMiniGraph() throws {
+        try assertSnapshots(HStack {
+            MiniGraph(segments: window.segments, scale: scale, end: end, isLive: true)
+            MiniGraph(segments: window.segments, scale: scale, end: end, isLive: false)
+        }.padding(4))
+    }
+
+    private let scale = Bandwidth(download: 100_000_000, upload: 40_000_000)!
+
+    /// Peaks, a full line, and a gap.
+    private var window: SampleWindow {
+        (0...25).reduce(into: SampleWindow()) { window, second in
+            guard !(12...17).contains(second) else { return }
+            window.append(Sample(
+                date: Date(timeIntervalSinceReferenceDate: Double(second)),
+                download: second == 8 ? 120_000_000 : 30_000_000 * (1 + sin(Double(second))),
+                upload: 10_000_000 * (1 + cos(Double(second)))))
+        }
+    }
+
+    private func popover(
+        window: SampleWindow? = nil, state: Connection.State?, scale: Bandwidth? = Bandwidth(
+            download: 100_000_000, upload: 40_000_000)
+    ) -> some View {
+        let window = window ?? self.window
+        return PopoverContent(
+            window: window, current: state == .connected ? window.samples.last : nil, state: state, scale: scale,
+            isDemo: true, end: end, showMenu: {})
     }
 
     private func assertSnapshots(_ content: some View, testName: String = #function) throws {

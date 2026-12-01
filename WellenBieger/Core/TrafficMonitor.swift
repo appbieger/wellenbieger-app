@@ -1,0 +1,61 @@
+import Foundation
+import Observation
+
+/// Polls the stream of one connection and keeps its latest samples.
+@MainActor
+@Observable
+final class TrafficMonitor {
+    private(set) var connection: Connection
+    private(set) var window = SampleWindow()
+    let isDemo: Bool
+
+    private let plugin: any Plugin
+    private let manualScale: Bandwidth?
+    private var calculator: RateCalculator?
+
+    init<P: Plugin>(plugin: P, manualScale: Bandwidth?, isDemo: Bool) {
+        self.plugin = plugin
+        self.manualScale = manualScale
+        self.isDemo = isDemo
+        connection = Connection(id: UUID(), pluginID: P.id)
+    }
+
+    /// `nil` if neither the user nor the router says what the line can carry.
+    var scale: Bandwidth? {
+        Bandwidth.scale(manual: manualScale, router: connection.automaticStream?.bandwidth)
+    }
+
+    /// The current traffic, or `nil` without a connection.
+    var current: Sample? {
+        connection.state == .connected ? window.samples.last : nil
+    }
+
+    /// Polls once per second until the task is cancelled.
+    func run() async {
+        while !Task.isCancelled {
+            let pause = await poll()
+            try? await Task.sleep(for: pause)
+        }
+    }
+
+    /// Reads the stream once. Returns how long to wait before the next time.
+    func poll() async -> Duration {
+        let regularPause = Duration.seconds(1)
+        do throws(PluginError) {
+            if connection.tree.isEmpty { connection.tree = try await plugin.signIn() }
+            guard let stream = connection.automaticStream else { return regularPause }
+            let reading = try await plugin.reading(of: stream.id)
+            connection.state = .connected
+            var calculator = calculator ?? RateCalculator(pointOfView: stream.pointOfView)
+            if let sample = calculator.sample(for: reading) { window.append(sample) }
+            self.calculator = calculator
+            return regularPause
+        } catch {
+            if let state = error.connectionState { connection.state = state }
+            if case .rateLimited(let seconds?) = error {
+                return max(regularPause, .seconds(min(seconds, 60)))
+            }
+            return regularPause
+        }
+    }
+}
