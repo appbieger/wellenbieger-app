@@ -94,11 +94,7 @@ struct MenuBarStrip: View {
 
     var body: some View {
         HStack(spacing: 18) {
-            HStack(spacing: 7) {
-                Image(systemName: "waveform.path.ecg")
-                    .font(.system(size: 13, weight: .semibold))
-                Text("WellenBieger").font(.system(size: 13, weight: .semibold))
-            }
+            Text("WellenBieger").font(.system(size: 13, weight: .semibold))
             Spacer()
             Image(systemName: "wifi").font(.system(size: 13, weight: .medium))
             Image(systemName: "battery.100").font(.system(size: 15, weight: .regular))
@@ -134,6 +130,8 @@ struct SceneLayer: Identifiable {
     let y: CGFloat
     var radius: CGFloat = 12
     var order: Double = 0
+    /// Keeps the layer's right edge at this distance from the canvas edge, for captures whose width differs by language.
+    var right: CGFloat? = nil
 }
 
 struct StoreScene: View {
@@ -149,8 +147,11 @@ struct StoreScene: View {
         ZStack(alignment: .topLeading) {
             Backdrop(glow: glow)
             ForEach(layers) { layer in
-                AppWindow(image: capture(layer.capture, language), radius: layer.radius, scale: layer.scale)
-                    .offset(x: layer.x, y: layer.y)
+                let image = capture(layer.capture, language)
+                AppWindow(image: image, radius: layer.radius, scale: layer.scale)
+                    .offset(
+                        x: layer.right.map { 1280 - $0 - image.size.width * layer.scale } ?? layer.x,
+                        y: layer.y)
                     .zIndex(layer.order)
             }
             Caption(title: title, subtitle: subtitle, width: captionWidth)
@@ -197,8 +198,7 @@ let scenes = [
             "en": "The menu is always at hand: switch the style, open settings, give feedback.",
         ],
         layers: [
-            SceneLayer(capture: "popover", scale: 1.7, x: 672, y: 170, radius: 14),
-            SceneLayer(capture: "menu", scale: 1.7, x: 330, y: 488, radius: 10, order: 1),
+            SceneLayer(capture: "menu", scale: 1.7, x: 0, y: 46, radius: 10, right: 32),
         ],
         captionY: 190, captionWidth: 520, glow: rgb(0x1D63C8)),
     Scene(
