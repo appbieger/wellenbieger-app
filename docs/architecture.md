@@ -8,3 +8,11 @@
 - A `Connection` is one sign-in with one plugin. It has a state and a tree of `StreamNode`s, whose leaves are `Stream`s.
 - A plugin delivers a `Reading` per stream: either a rate from the device or byte counters.
 - `RateCalculator` turns readings into `Sample`s with download and upload in bits per second. It skips counter resets, clock changes, and gaps of more than five seconds, so a gap shows no value instead of a wrong one. The stream's point of view decides which direction is download.
+
+## Plugins
+
+- A `Plugin` declares its sign-in fields, signs in, and delivers readings. It reports problems as a `PluginError`, which maps to a connection state.
+- A plugin sends its requests through a `Transport`: `NetworkTransport` for a real device, or a `Simulator` that replays a recording (see [ADR 0012](adr/0012-simulate-devices-with-recorded-responses.md)).
+- `NetworkTransport` accepts a certificate the system rejects only for the configured host and only with the fingerprint the user confirmed. It doesn't follow redirects, so the API key never reaches another address.
+- `UniFiPlugin` reads the rate fields of `stat/health` and falls back to the gateway's counters in `stat/device` (see [ADR 0010](adr/0010-read-unifi-throughput-from-the-local-legacy-api.md)).
+- `scripts/record-unifi-fixtures.sh` records the simulator's responses from a real console and keeps only the fields the plugin reads.
