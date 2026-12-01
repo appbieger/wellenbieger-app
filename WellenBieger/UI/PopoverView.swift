@@ -104,7 +104,7 @@ struct PopoverContent: View {
             if let message {
                 Label(message.text, systemImage: message.symbol)
                     .padding(8)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                    .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

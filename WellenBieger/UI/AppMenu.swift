@@ -17,8 +17,11 @@ final class AppMenu: NSObject {
         }
     }
 
+    /// Opens the menu in the popover.
     func showAtMouse() {
-        makeMenu().popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        guard let view = NSApp.keyWindow?.contentView, let window = view.window else { return }
+        let point = view.convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        makeMenu().popUp(positioning: nil, at: point, in: view)
     }
 
     func makeMenu() -> NSMenu {
