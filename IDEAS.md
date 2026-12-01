@@ -18,3 +18,4 @@ Ideas that are out of scope for the MVP in `docs/roadmap.md`.
 - Auto-range scale as a clearly marked fallback.
 - UniFi over the cloud (Site Manager connector), without access to the local network.
 - Setup assistant that describes each step exactly, checks it, and says what to do next (console reachable, certificate confirmed, API key created and valid, throughput available).
+- Link from each connection to the web interface of its source, such as the UniFi console or the FRITZ!Box, for more information. Each plugin provides the address.
