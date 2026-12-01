@@ -4,7 +4,7 @@
 # Keeps only the fields the plugin reads and replaces all IDs: no addresses, keys, MAC addresses, or names. Skips values
 # the console repeats. Check the file before you commit.
 #
-# In your own network, with a local API key. The console's certificate isn't checked:
+# In your own network, with a local API key. Asks you to confirm the console's certificate and pins it:
 #   UNIFI_HOST=console.example scripts/record-unifi-fixtures.sh [count]
 # From anywhere, with an API key from unifi.ui.com > Settings > API Keys. Needs console firmware 5.0.3 or later:
 #   scripts/record-unifi-fixtures.sh [count]
@@ -33,8 +33,19 @@ get() {
 
 if [ -n "${UNIFI_HOST:-}" ]; then
   UNIFI_HOST=${UNIFI_HOST#https://}
-  base="https://${UNIFI_HOST%/}$local_base"
-  options=(--insecure)
+  UNIFI_HOST=${UNIFI_HOST%/}
+  case $UNIFI_HOST in *:*) endpoint=$UNIFI_HOST ;; *) endpoint=$UNIFI_HOST:443 ;; esac
+  if ! certificate=$(openssl s_client -connect "$endpoint" < /dev/null 2> /dev/null | openssl x509 2> /dev/null); then
+    echo "No answer from the console. Check the address and that this Mac is in its network." >&2
+    exit 1
+  fi
+  echo "SHA-256 fingerprint of the certificate: $(openssl x509 -noout -fingerprint -sha256 <<< "$certificate" | sed 's/.*=//')"
+  read -rp "Is this your console? The API key is sent to it. [y/N] " answer
+  [ "$answer" = y ] || exit 1
+  # The certificate is self-signed, so the public key is pinned: the API key goes only to the console confirmed above.
+  pin=$(openssl x509 -noout -pubkey <<< "$certificate" | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)
+  base="https://$UNIFI_HOST$local_base"
+  options=(--insecure --pinnedpubkey "sha256//$pin")
   delay=1
 else
   get "$cloud/hosts" | jq -r '.data[] | [.id, .reportedState.hostname // .reportedState.name // "Console"] | @tsv' > "$work/hosts"
