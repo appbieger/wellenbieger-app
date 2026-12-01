@@ -239,6 +239,23 @@
         }
       }
     },
+    "menuBar.accessibility.stale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellenBieger, keine neuen Werte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellenBieger, no new values"
+          }
+        }
+      }
+    },
     "menuBar.numbers %@ %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -660,6 +677,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecting…"
+          }
+        }
+      }
+    },
+    "state.stale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine neuen Werte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No new values"
           }
         }
       }

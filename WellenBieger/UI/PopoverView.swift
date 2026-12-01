@@ -3,6 +3,8 @@ import SwiftUI
 struct PopoverView: View {
     /// The graph runs one poll behind, so that new samples slide in instead of appearing.
     private static let delay: TimeInterval = 1
+    /// The graph moves about 15 points per second, so more frames only cost power.
+    private static let frame: TimeInterval = 1.0 / 15
 
     let session: AppSession
     let menu: AppMenu
@@ -11,9 +13,10 @@ struct PopoverView: View {
 
     var body: some View {
         if let monitor = session.monitor {
-            TimelineView(.animation(minimumInterval: reduceMotion ? 1 : 1.0 / 30)) { context in
+            TimelineView(.animation(minimumInterval: reduceMotion ? 1 : Self.frame)) { context in
                 PopoverContent(
                     window: monitor.window, current: monitor.current, state: monitor.connection.state,
+                    isStale: monitor.isStale,
                     scale: monitor.scale, isDemo: monitor.isDemo, end: end(at: context.date),
                     showMenu: menu.showAtMouse)
             }
@@ -35,6 +38,7 @@ struct PopoverContent: View {
     let window: SampleWindow
     let current: Sample?
     let state: Connection.State?
+    var isStale = false
     let scale: Bandwidth?
     let isDemo: Bool
     let end: Date
@@ -106,14 +110,14 @@ struct PopoverContent: View {
             if let scale {
                 VStack(alignment: .leading, spacing: 4) {
                     maximum(scale.download)
-                    TrafficGraph(segments: window.segments, scale: scale, end: end, isLive: state == .connected)
+                    TrafficGraph(segments: window.segments, scale: scale, end: end, isLive: state == .connected && !isStale)
                         .accessibilityHidden(true)
                     maximum(scale.upload)
                 }
             } else if state == .connected {
                 Text("graph.noScale").foregroundStyle(.secondary)
             }
-            if let message = state.message {
+            if let message = isStale ? Self.staleMessage : state.message {
                 Label(message.text, systemImage: message.symbol)
                     .padding(8)
                     .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
@@ -121,6 +125,8 @@ struct PopoverContent: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+
+    private static let staleMessage: (text: LocalizedStringKey, symbol: String) = ("state.stale", "pause.circle")
 
     private func maximum(_ rate: Double) -> some View {
         Text("graph.maximum \(RateText.megabits(rate, locale: locale))")

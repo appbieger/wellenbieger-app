@@ -27,13 +27,28 @@ struct RateCalculator {
 
     private let pointOfView: Stream.PointOfView
     private var previous: (date: Date, received: UInt64, transmitted: UInt64)?
+    /// The value the device reports, and since when.
+    private var unchanged: (since: Date, value: Reading.Value)?
 
     init(pointOfView: Stream.PointOfView) {
         self.pointOfView = pointOfView
     }
 
-    /// Returns `nil` if the reading gives no rate: an invalid rate, or a counter without a usable previous reading.
+    /// Returns `nil` if the reading gives no rate: an invalid or outdated value, or a counter without a usable previous
+    /// reading.
     mutating func sample(for reading: Reading) -> Sample? {
+        if let unchanged, unchanged.value == reading.value, reading.date >= unchanged.since {
+            switch reading.value {
+            // A device that stopped counting looks the same as a line without traffic, which a WAN line never is.
+            case .counter: return nil
+            // Devices repeat a rate for a moment. A long repetition means that they stopped measuring.
+            case .rate(let received, let transmitted):
+                let isIdle = received == 0 && transmitted == 0
+                if !isIdle, reading.date.timeIntervalSince(unchanged.since) > Self.maximumGap { return nil }
+            }
+        } else {
+            unchanged = (reading.date, reading.value)
+        }
         switch reading.value {
         case .rate(let received, let transmitted):
             return sample(date: reading.date, received: received, transmitted: transmitted)

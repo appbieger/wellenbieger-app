@@ -61,6 +61,10 @@ Without a connection, the graph turns gray, and the numbers show a dash. WellenB
 - Open **System Settings > Privacy & Security > Local Network** and allow access for WellenBieger.
 - Open the settings. If WellenBieger shows a certificate there, it wants you to confirm it.
 
+### No new values
+
+The console answers, but repeats the same values. UniFi consoles pause their measurement at times: on a UDM Pro, pauses of up to 45 seconds were measured. The graph continues by itself with the next new value. Until then, the numbers show a dash.
+
 ### Sign-in failed
 
 ![Sign-in failed](screenshots/en-light/06-sign-in-failed.png)

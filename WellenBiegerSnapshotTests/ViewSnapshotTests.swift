@@ -16,6 +16,10 @@ final class ViewSnapshotTests: XCTestCase {
         try assertSnapshots(popover(state: .unreachable))
     }
 
+    func testPopoverStale() throws {
+        try assertSnapshots(popover(state: .connected, isStale: true))
+    }
+
     func testPopoverUnauthorized() throws {
         try assertSnapshots(popover(state: .unauthorized))
     }
@@ -116,12 +120,13 @@ final class ViewSnapshotTests: XCTestCase {
     }
 
     private func popover(
-        window: SampleWindow? = nil, state: Connection.State?, scale: Bandwidth? = Bandwidth(
+        window: SampleWindow? = nil, state: Connection.State?, isStale: Bool = false, scale: Bandwidth? = Bandwidth(
             download: 100_000_000, upload: 40_000_000)
     ) -> some View {
         let window = window ?? self.window
         return PopoverContent(
-            window: window, current: state == .connected ? window.samples.last : nil, state: state, scale: scale,
+            window: window, current: state == .connected && !isStale ? window.samples.last : nil, state: state,
+            isStale: isStale, scale: scale,
             isDemo: true, end: end, showMenu: {})
     }
 

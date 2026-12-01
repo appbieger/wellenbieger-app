@@ -61,6 +61,10 @@ Ohne Verbindung wird der Graph grau, und statt der Zahlen steht ein Strich. Well
 - Öffne **Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk** und erlaube WellenBieger den Zugriff.
 - Öffne die Einstellungen. Zeigt WellenBieger dort ein Zertifikat, musst du es bestätigen.
 
+### Keine neuen Werte
+
+Die Konsole antwortet, wiederholt aber dieselben Werte. UniFi-Konsolen setzen die Messung zeitweise aus: An einer UDM Pro wurden Pausen von bis zu 45 Sekunden gemessen. Mit dem nächsten neuen Wert läuft der Graph von selbst weiter. Bis dahin steht statt der Zahlen ein Strich.
+
 ### Anmeldung fehlgeschlagen
 
 ![Anmeldung fehlgeschlagen](screenshots/de-light/06-sign-in-failed.png)

@@ -42,6 +42,32 @@ struct TrafficMonitorTests {
         #expect(monitor.window.samples.count == 2)
     }
 
+    @Test func repeatedValuesAreStaleAndRecover() async {
+        let plugin = StubPlugin()
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        func poll(_ second: TimeInterval, received: Double = 1) async {
+            plugin.result.withLock { $0 = StubPlugin.reading(second: second, received: received) }
+            _ = await monitor.poll()
+        }
+        for second in 1...8 { await poll(Double(second)) }
+        #expect(monitor.isLive)
+        #expect(monitor.current != nil)
+
+        await poll(9)
+        #expect(monitor.isStale)
+        #expect(monitor.current == nil)
+        #expect(monitor.connection.state == .connected)
+
+        await poll(10, received: 2)
+        #expect(monitor.isLive)
+        #expect(monitor.current?.download == 16)
+
+        plugin.result.withLock { $0 = .failure(.unreachable) }
+        _ = await monitor.poll()
+        #expect(!monitor.isLive)
+        #expect(!monitor.isStale)
+    }
+
     @Test func cancelledRequestKeepsTheState() async {
         let plugin = StubPlugin()
         let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
@@ -85,9 +111,9 @@ private struct StubPlugin: Plugin {
     init() {}
     init?(signIn values: [String: String], transport: @escaping Transport) { self.init() }
 
-    static func reading(second: TimeInterval) -> Result<Reading, PluginError> {
+    static func reading(second: TimeInterval, received: Double = 1) -> Result<Reading, PluginError> {
         .success(Reading(
-            date: Date(timeIntervalSinceReferenceDate: second), value: .rate(received: 1, transmitted: 2)))
+            date: Date(timeIntervalSinceReferenceDate: second), value: .rate(received: received, transmitted: 2)))
     }
 
     func signIn() async throws(PluginError) -> [StreamNode] {

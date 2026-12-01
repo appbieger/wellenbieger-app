@@ -15,6 +15,9 @@ final class TrafficMonitor {
 
     private let plugin: any Plugin
     private var calculator: RateCalculator?
+    private var lastReading: Date?
+    /// A single skipped reading is not worth a message.
+    private static let staleDelay: TimeInterval = 2
 
     init<P: Plugin>(plugin: P, manualScale: Bandwidth?, isDemo: Bool) {
         self.plugin = plugin
@@ -28,9 +31,18 @@ final class TrafficMonitor {
         Bandwidth.scale(manual: manualScale, router: connection.automaticStream?.bandwidth)
     }
 
-    /// The current traffic, or `nil` without a connection.
+    /// The device answers, but its values haven't changed for too long to be current.
+    var isStale: Bool {
+        guard connection.state == .connected, let lastReading, let lastSample = window.samples.last else { return false }
+        return lastReading.timeIntervalSince(lastSample.date) > Self.staleDelay
+    }
+
+    /// Whether the app is connected and gets new values.
+    var isLive: Bool { connection.state == .connected && !isStale }
+
+    /// The current traffic, or `nil` without a connection or new values.
     var current: Sample? {
-        connection.state == .connected ? window.samples.last : nil
+        isLive ? window.samples.last : nil
     }
 
     /// Polls once per second until the task is cancelled.
@@ -49,6 +61,7 @@ final class TrafficMonitor {
             guard let stream = connection.automaticStream else { return regularPause }
             let reading = try await plugin.reading(of: stream.id)
             connection.state = .connected
+            lastReading = reading.date
             self.error = nil
             var calculator = calculator ?? RateCalculator(pointOfView: stream.pointOfView)
             if let sample = calculator.sample(for: reading) { window.append(sample) }

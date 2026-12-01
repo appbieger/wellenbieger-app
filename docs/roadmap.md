@@ -35,4 +35,4 @@ Ideas that are out of scope for version 1 live in [IDEAS.md](../IDEAS.md).
 ## Known risks
 
 - **Unofficial API:** The UniFi throughput comes from an undocumented endpoint. A firmware update can break it. The simulator can't detect that, so an optional test runs against the developer's own devices.
-- **Update rate:** Open. Measured on a UDM Pro on 2026-12-01. At times the rate field changes every 1 to 2 seconds. At other times the rate field and the gateway's counters stand still for 25 to 45 seconds, and then go on. While they change, both agree. An open event stream didn't prevent a pause of 25 seconds. `watchLegacyAndOfficialAPI` measures whether the official `statistics/latest` endpoint has the same pauses.
+- **Update rate:** Measured on a UDM Pro on 2026-12-01 over ten minutes. The console changes its values every 1 to 2 seconds, but pauses at times: 19 % of the time, mostly for 5 to 10 seconds, at most for 30 seconds, and 45 seconds in another run. The official `statistics/latest` endpoint gives the same values with the same pauses, and an open event stream doesn't prevent them. The app treats a value repeated for more than five seconds as no new value.

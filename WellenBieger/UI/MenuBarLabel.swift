@@ -63,7 +63,7 @@ private struct TrafficLabel: View {
     private func graph(scale: Bandwidth) -> NSImage? {
         let renderer = ImageRenderer(content: MiniGraph(
             segments: monitor.window.segments, scale: scale, end: monitor.window.samples.last?.date ?? .now,
-            isLive: monitor.connection.state == .connected))
+            isLive: monitor.isLive))
         renderer.scale = 2
         return renderer.nsImage
     }
@@ -76,7 +76,10 @@ private struct TrafficLabel: View {
     }
 
     private var accessibilityLabel: String {
-        guard let current = monitor.current else { return String(localized: "menuBar.accessibility.noConnection") }
+        guard let current = monitor.current else {
+            return monitor.isStale
+                ? String(localized: "menuBar.accessibility.stale") : String(localized: "menuBar.accessibility.noConnection")
+        }
         return String(localized: """
             menuBar.accessibility \(RateText.megabits(current.download)) \(RateText.megabits(current.upload))
             """)
