@@ -117,6 +117,52 @@ struct UniFiDeviceTests {
         try await printChanges("after event stream")
     }
 
+    /// Not a test of correctness: it prints when the legacy API and the official API stand still, and whether they agree.
+    @Test func watchLegacyAndOfficialAPI() async throws {
+        let legacy = try plugin()
+        let official = try await OfficialAPI(device: device)
+        var pauses = (legacy: PauseLog("legacy API"), official: PauseLog("official API"))
+        var sums = (legacy: Sample(date: .now, download: 0, upload: 0), official: Sample(date: .now, download: 0, upload: 0))
+        var rounds = 0
+        var failures = 0
+        let start = Date.now
+        while Date.now.timeIntervalSince(start) < device.seconds {
+            do {
+                var calculator = RateCalculator(pointOfView: .internetLine)
+                let first = calculator.sample(for: try await legacy.reading(of: "wan"))
+                let second = try await official.sample()
+                let seconds = Date.now.timeIntervalSince(start)
+                guard let first else { continue }
+                pauses.legacy.add(first, at: seconds)
+                pauses.official.add(second, at: seconds)
+                sums.legacy = Self.sum(sums.legacy, first)
+                sums.official = Self.sum(sums.official, second)
+                rounds += 1
+                if rounds % 10 == 1 {
+                    print("MEASURE \(Self.text(seconds)) s: legacy \(Self.text(first)), official \(Self.text(second))")
+                }
+            } catch let error as PluginError where error.connectionState == .unauthorized {
+                throw error
+            } catch {
+                failures += 1
+            }
+            try await Task.sleep(for: .seconds(1))
+        }
+        let end = Date.now.timeIntervalSince(start)
+        for line in pauses.legacy.summary(at: end) + pauses.official.summary(at: end) { print("MEASURE \(line)") }
+        print("MEASURE average: legacy \(Self.text(Self.divide(sums.legacy, by: rounds))), "
+            + "official \(Self.text(Self.divide(sums.official, by: rounds))), failures: \(failures)")
+    }
+
+    private static func sum(_ first: Sample, _ second: Sample) -> Sample {
+        Sample(date: .now, download: first.download + second.download, upload: first.upload + second.upload)
+    }
+
+    private static func divide(_ sample: Sample, by count: Int) -> Sample {
+        let count = Double(max(count, 1))
+        return Sample(date: .now, download: sample.download / count, upload: sample.upload / count)
+    }
+
     private func printChanges(_ phase: String) async throws {
         let plugin = try plugin()
         var changes = ChangeTimes<Reading.Value>()
@@ -176,6 +222,82 @@ struct UniFiDeviceTests {
         try #require(UniFiPlugin(credentials: Credentials(
             values: ["address": device.address, "apiKey": apiKey ?? device.apiKey],
             confirmedFingerprint: fingerprint)))
+    }
+}
+
+/// When a source stood still for more than three seconds.
+struct PauseLog {
+    private let name: String
+    private var last: (download: Double, upload: Double, changed: TimeInterval)?
+    private var pauses: [(from: TimeInterval, length: TimeInterval)] = []
+    private var changes = 0
+
+    init(_ name: String) { self.name = name }
+
+    mutating func add(_ sample: Sample, at seconds: TimeInterval) {
+        guard let last else {
+            self.last = (sample.download, sample.upload, seconds)
+            return
+        }
+        guard (last.download, last.upload) != (sample.download, sample.upload) else { return }
+        changes += 1
+        note(last.changed, until: seconds)
+        self.last = (sample.download, sample.upload, seconds)
+    }
+
+    func summary(at end: TimeInterval) -> [String] {
+        var log = self
+        if let last { log.note(last.changed, until: end) }
+        let total = log.pauses.map(\.length).reduce(0, +)
+        return log.pauses.map { String(format: "%@ stood still from %.0f s for %.0f s", name, $0.from, $0.length) }
+            + [String(format: "%@: %d changes, %.0f of %.0f s in pauses", name, changes, total, end)]
+    }
+
+    private mutating func note(_ from: TimeInterval, until seconds: TimeInterval) {
+        if seconds - from > 3 { pauses.append((from, seconds - from)) }
+    }
+}
+
+/// The documented Network Integration API, only for this comparison.
+private struct OfficialAPI {
+    private struct Page<Entry: Decodable>: Decodable { let data: [Entry] }
+    private struct Site: Decodable { let id: String }
+    private struct Gateway: Decodable { let id: String; let model: String }
+    private struct Statistics: Decodable {
+        struct Uplink: Decodable { let txRateBps: Double; let rxRateBps: Double }
+        let uplink: Uplink
+    }
+
+    private let device: Device
+    private let network: NetworkTransport
+    private var path = ""
+
+    init(device: Device) async throws {
+        self.device = device
+        network = NetworkTransport(
+            host: try #require(UniFiPlugin.baseURL(address: device.address)?.host()),
+            confirmedFingerprint: device.fingerprint)
+        let sites = try await get("sites", as: Page<Site>.self).data
+        let site = try #require(sites.first, "The official API has no site.")
+        let devices = try await get("sites/\(site.id)/devices", as: Page<Gateway>.self).data
+        let gateway = try #require(
+            devices.first { model in ["UDM", "UDR", "UCG", "UXG", "USG", "Dream"].contains { model.model.contains($0) } },
+            "The official API has no gateway.")
+        path = "sites/\(site.id)/devices/\(gateway.id)/statistics/latest"
+    }
+
+    func sample() async throws -> Sample {
+        let uplink = try await get(path, as: Statistics.self).uplink
+        return Sample(date: .now, download: uplink.rxRateBps, upload: uplink.txRateBps)
+    }
+
+    private func get<Value: Decodable>(_ path: String, as type: Value.Type) async throws -> Value {
+        let url = try #require(URL(string: "https://\(device.address)/proxy/network/integration/v1/\(path)"))
+        var request = URLRequest(url: url)
+        request.setValue(device.apiKey, forHTTPHeaderField: "X-API-Key")
+        let (data, response) = try await network.send(request)
+        if let error = PluginError(response: response) { throw error }
+        return try JSONDecoder().decode(type, from: data)
     }
 }
 
@@ -251,6 +373,19 @@ private actor EventStream {
             guard actual == fingerprint else { return (.cancelAuthenticationChallenge, nil) }
             return (.useCredential, URLCredential(trust: trust))
         }
+    }
+}
+
+struct PauseLogTests {
+    @Test func notesOnlyLongPauses() {
+        var log = PauseLog("source")
+        for (second, value) in [(0.0, 1.0), (2, 2), (3, 2), (9, 3), (10, 4)] {
+            log.add(Sample(date: .now, download: value, upload: 0), at: second)
+        }
+        #expect(log.summary(at: 15) == [
+            "source stood still from 2 s for 7 s", "source stood still from 10 s for 5 s",
+            "source: 3 changes, 12 of 15 s in pauses",
+        ])
     }
 }
 
