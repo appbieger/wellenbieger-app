@@ -158,6 +158,8 @@ struct ConnectionForm: View {
                 TextField("settings.name", text: $connection.settings.name)
                 LabeledContent("settings.plugin") { Text(verbatim: connection.settings.plugin.name) }
                 Toggle("settings.isInMenuBar", isOn: $connection.settings.isInMenuBar)
+                    // A switch is a point lower on a 1x display, which would change the height of every snapshot.
+                    .frame(height: 22)
             }
             if connection.settings.plugin.needsSignIn {
                 signIn
