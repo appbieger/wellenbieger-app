@@ -1,6 +1,6 @@
 # 0010. Read UniFi throughput from the local legacy API
 
-- Status: Accepted
+- Status: Superseded by [0014](0014-read-unifi-throughput-from-the-official-local-api.md)
 - Date: 2026-12-01
 
 ## Context

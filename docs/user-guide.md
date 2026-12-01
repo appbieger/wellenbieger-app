@@ -8,7 +8,7 @@ WellenBieger shows the traffic of your internet line live in the macOS menu bar:
 
 ## Set up
 
-You need a UniFi console in your local network and an API key. WellenBieger is tested with recorded responses of a UniFi Dream Machine Pro. Other consoles are community-supported, without warranty.
+You need a UniFi console with UniFi Network 9.0.120 or later in your local network and an API key. WellenBieger is tested with recorded responses of a UniFi Dream Machine Pro. Other consoles are community-supported, without warranty.
 
 Create the key in UniFi Network under **Settings > Control Plane > Integrations**. It's shown only once.
 

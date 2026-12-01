@@ -8,7 +8,7 @@ WellenBieger zeigt den Datenverkehr deiner Internetleitung live in der macOS-Men
 
 ## Einrichten
 
-Du brauchst eine UniFi-Konsole in deinem lokalen Netz und einen API-Schlüssel. WellenBieger ist mit aufgezeichneten Antworten einer UniFi Dream Machine Pro getestet. Andere Konsolen werden von der Community unterstützt, ohne Gewähr.
+Du brauchst eine UniFi-Konsole mit UniFi Network 9.0.120 oder neuer in deinem lokalen Netz und einen API-Schlüssel. WellenBieger ist mit aufgezeichneten Antworten einer UniFi Dream Machine Pro getestet. Andere Konsolen werden von der Community unterstützt, ohne Gewähr.
 
 Den Schlüssel legst du in UniFi Network unter **Settings > Control Plane > Integrations** an. Er wird nur einmal angezeigt.
 

@@ -1,456 +1,747 @@
 {
-  "/proxy/network/api/s/default/stat/health": [
+  "/proxy/network/integration/v1/sites": [
     {
       "data": [
         {
-          "subsystem": "wan",
-          "rx_bytes-r": 8628,
-          "tx_bytes-r": 41066
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 8628,
-          "tx_bytes-r": 41066
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 46440,
-          "tx_bytes-r": 117213
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 46440,
-          "tx_bytes-r": 117213
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 109944,
-          "tx_bytes-r": 7440
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 109944,
-          "tx_bytes-r": 7440
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 2289,
-          "tx_bytes-r": 2054
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 2289,
-          "tx_bytes-r": 2054
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 5453,
-          "tx_bytes-r": 1283
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 5453,
-          "tx_bytes-r": 1283
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 85997,
-          "tx_bytes-r": 3270
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 85997,
-          "tx_bytes-r": 3270
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 1662,
-          "tx_bytes-r": 888
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 1662,
-          "tx_bytes-r": 888
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 11439,
-          "tx_bytes-r": 2693
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 11439,
-          "tx_bytes-r": 2693
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 16450,
-          "tx_bytes-r": 3966
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 16450,
-          "tx_bytes-r": 3966
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 87966,
-          "tx_bytes-r": 1732
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 87966,
-          "tx_bytes-r": 1732
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 794,
-          "tx_bytes-r": 4640
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 794,
-          "tx_bytes-r": 4640
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 16596,
-          "tx_bytes-r": 104792
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 16596,
-          "tx_bytes-r": 104792
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 94261,
-          "tx_bytes-r": 30639
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 94261,
-          "tx_bytes-r": 30639
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 8955,
-          "tx_bytes-r": 5822
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 8955,
-          "tx_bytes-r": 5822
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 96382,
-          "tx_bytes-r": 5974
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 96382,
-          "tx_bytes-r": 5974
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 4133,
-          "tx_bytes-r": 862
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 4133,
-          "tx_bytes-r": 862
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 147578,
-          "tx_bytes-r": 89762
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 147578,
-          "tx_bytes-r": 89762
-        }
-      ]
-    },
-    {
-      "data": [
-        {
-          "subsystem": "wan",
-          "rx_bytes-r": 94202,
-          "tx_bytes-r": 26564
-        },
-        {
-          "subsystem": "www",
-          "rx_bytes-r": 94202,
-          "tx_bytes-r": 26564
+          "id": "11111111-1111-1111-1111-111111111111",
+          "internalReference": "default"
         }
       ]
     }
   ],
-  "/proxy/network/api/s/default/stat/device": [
+  "/proxy/network/integration/v1/sites/11111111-1111-1111-1111-111111111111/devices": [
     {
       "data": [
         {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1000000000,
-            "tx_bytes": 1000000000
-          }
+          "id": "22222222-2222-2222-2222-222222222222",
+          "model": "UDM Pro",
+          "features": [
+            "switching"
+          ]
         }
       ]
+    }
+  ],
+  "/proxy/network/integration/v1/sites/11111111-1111-1111-1111-111111111111/devices/22222222-2222-2222-2222-222222222222/statistics/latest": [
+    {
+      "uplink": {
+        "rxRateBps": 548608,
+        "txRateBps": 122864
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1001584566,
-            "tx_bytes": 1002451470
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 3982688,
+        "txRateBps": 4139104
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1003630935,
-            "tx_bytes": 1004337693
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 6270992,
+        "txRateBps": 6489040
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1005564513,
-            "tx_bytes": 1004616741
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 1039480,
+        "txRateBps": 916816
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1008653373,
-            "tx_bytes": 1005003699
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 1709072,
+        "txRateBps": 916816
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1010012658,
-            "tx_bytes": 1005156919
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 873904,
+        "txRateBps": 723600
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1010756932,
-            "tx_bytes": 1005274646
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 175448,
+        "txRateBps": 127848
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1012853448,
-            "tx_bytes": 1005536777
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 242712,
+        "txRateBps": 113416
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1013841958,
-            "tx_bytes": 1005672990
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 14225816,
+        "txRateBps": 13874576
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1014994862,
-            "tx_bytes": 1005821226
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 1232168,
+        "txRateBps": 1132072
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1015988220,
-            "tx_bytes": 1006252138
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 13704392,
+        "txRateBps": 13874872
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1017329591,
-            "tx_bytes": 1006696167
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 601224,
+        "txRateBps": 556056
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1019973489,
-            "tx_bytes": 1007610005
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 1845888,
+        "txRateBps": 1114256
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1021051273,
-            "tx_bytes": 1007833555
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 1053000,
+        "txRateBps": 1114256
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1023856743,
-            "tx_bytes": 1008180555
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 10739096,
+        "txRateBps": 11202296
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1024840557,
-            "tx_bytes": 1008296835
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 20704624,
+        "txRateBps": 21180616
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1029583843,
-            "tx_bytes": 1009277292
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 416096,
+        "txRateBps": 455864
+      }
     },
     {
-      "data": [
-        {
-          "type": "udm",
-          "uplink": {
-            "rx_bytes": 1030864192,
-            "tx_bytes": 1009974201
-          }
-        }
-      ]
+      "uplink": {
+        "rxRateBps": 703672,
+        "txRateBps": 718272
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 431144,
+        "txRateBps": 455864
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1106920,
+        "txRateBps": 1093888
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 914624,
+        "txRateBps": 138448
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 3875144,
+        "txRateBps": 3997568
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 7416744,
+        "txRateBps": 7691392
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 8167312,
+        "txRateBps": 8449848
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1450592,
+        "txRateBps": 717600
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 688384,
+        "txRateBps": 717600
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 345680,
+        "txRateBps": 289872
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1350488,
+        "txRateBps": 1410896
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 4737384,
+        "txRateBps": 4260520
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 12082216,
+        "txRateBps": 12433664
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 556640,
+        "txRateBps": 518176
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 97104,
+        "txRateBps": 191832
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 363664,
+        "txRateBps": 191832
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 8966696,
+        "txRateBps": 9252552
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1122136,
+        "txRateBps": 1137112
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 799192,
+        "txRateBps": 108416
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1167504,
+        "txRateBps": 1159440
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1164520,
+        "txRateBps": 1159440
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 13540104,
+        "txRateBps": 13974728
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 4730328,
+        "txRateBps": 4164312
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1490272,
+        "txRateBps": 1543336
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 48424,
+        "txRateBps": 71312
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 840032,
+        "txRateBps": 876824
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 56544,
+        "txRateBps": 71312
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 7630608,
+        "txRateBps": 7894472
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 3172544,
+        "txRateBps": 3302024
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 3172000,
+        "txRateBps": 3302024
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 275016,
+        "txRateBps": 239656
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1881112,
+        "txRateBps": 1086424
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 380352,
+        "txRateBps": 167856
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 3324176,
+        "txRateBps": 3131400
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 16466208,
+        "txRateBps": 16382888
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 215456,
+        "txRateBps": 139008
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 9374928,
+        "txRateBps": 9638936
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 9417128,
+        "txRateBps": 9638936
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1937024,
+        "txRateBps": 1041456
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 214168,
+        "txRateBps": 90088
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 629128,
+        "txRateBps": 543056
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 655048,
+        "txRateBps": 543056
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 435984,
+        "txRateBps": 96784
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 164712,
+        "txRateBps": 137208
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 206152,
+        "txRateBps": 137208
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 15368984,
+        "txRateBps": 15003320
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1366216,
+        "txRateBps": 1298752
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1345664,
+        "txRateBps": 1298752
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 217744,
+        "txRateBps": 171824
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 937496,
+        "txRateBps": 160640
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 166592,
+        "txRateBps": 160640
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 3348640,
+        "txRateBps": 3426960
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 14614384,
+        "txRateBps": 15095672
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 2724216,
+        "txRateBps": 2744136
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 3377720,
+        "txRateBps": 2743848
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 814944,
+        "txRateBps": 842616
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 203584,
+        "txRateBps": 259944
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 857312,
+        "txRateBps": 847608
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 10511312,
+        "txRateBps": 10848184
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 834320,
+        "txRateBps": 847608
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 8070248,
+        "txRateBps": 8304008
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 2259552,
+        "txRateBps": 1538896
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 505064,
+        "txRateBps": 545768
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 125424,
+        "txRateBps": 130048
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 104472,
+        "txRateBps": 157752
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1262280,
+        "txRateBps": 545776
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 586016,
+        "txRateBps": 545776
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 3914048,
+        "txRateBps": 4159856
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 3893296,
+        "txRateBps": 4159856
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 3456552,
+        "txRateBps": 2797856
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 118672,
+        "txRateBps": 144120
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 203976,
+        "txRateBps": 222432
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 203384,
+        "txRateBps": 222752
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1867616,
+        "txRateBps": 1146456
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 692184,
+        "txRateBps": 830320
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 15826448,
+        "txRateBps": 16123912
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1633704,
+        "txRateBps": 1650840
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 17124944,
+        "txRateBps": 16123592
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1193736,
+        "txRateBps": 932784
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 51192,
+        "txRateBps": 75080
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1437368,
+        "txRateBps": 1020520
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 392608,
+        "txRateBps": 144408
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 2391728,
+        "txRateBps": 2533864
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 9561880,
+        "txRateBps": 9853752
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 9682432,
+        "txRateBps": 9854032
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 12593736,
+        "txRateBps": 12120600
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1512392,
+        "txRateBps": 1298136
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1490408,
+        "txRateBps": 1298136
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 711320,
+        "txRateBps": 91336
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1158224,
+        "txRateBps": 671480
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 8555000,
+        "txRateBps": 8925784
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 3953984,
+        "txRateBps": 3947760
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 939384,
+        "txRateBps": 209288
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 184896,
+        "txRateBps": 209288
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 498448,
+        "txRateBps": 524968
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 96848,
+        "txRateBps": 112440
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 240864,
+        "txRateBps": 260368
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 904944,
+        "txRateBps": 260368
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1775048,
+        "txRateBps": 1831360
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 2075040,
+        "txRateBps": 1989936
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 846560,
+        "txRateBps": 244112
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 578280,
+        "txRateBps": 607360
+      }
+    },
+    {
+      "uplink": {
+        "rxRateBps": 1436712,
+        "txRateBps": 1446264
+      }
     }
   ]
 }

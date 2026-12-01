@@ -5,71 +5,82 @@ import Testing
 
 /// The responses in this file are written by hand to cover the parser's branches. They aren't recorded.
 struct UniFiPluginTests {
-    private let health = "/proxy/network/api/s/default/stat/health"
-    private let device = "/proxy/network/api/s/default/stat/device"
+    private static let site = "11111111-1111-1111-1111-111111111111"
+    private static let otherSite = "22222222-2222-2222-2222-222222222222"
+    private static let gateway = "abcdef33-3333-3333-3333-333333333333"
+    private static let aSwitch = "44444444-4444-4444-4444-444444444444"
+    private static let base = "/proxy/network/integration/v1/sites"
 
-    @Test func readsRateOfMainWAN() async throws {
-        let plugin = try plugin([health: #"""
-            {"data": [{"subsystem": "wan", "rx_bytes-r": 1, "tx_bytes-r": 2},
-                      {"subsystem": "www", "rx_bytes-r": 1500.5, "tx_bytes-r": "250"}]}
-            """#])
-        #expect(try await plugin.reading(of: "wan").value == .rate(received: 1500.5, transmitted: 250))
-    }
+    private let streamID = "\(site)/\(gateway)"
+    private let statisticsPath = "\(base)/\(site)/devices/\(gateway)/statistics/latest"
+    private let signIn = ["address": "console.test", "apiKey": "key"]
 
-    @Test func readsRateOfOlderFirmware() async throws {
-        let plugin = try plugin([health: #"""
-            {"data": [{"subsystem": "www", "rx_bytes-r": null, "tx_bytes-r": {}},
-                      {"subsystem": "wan", "rx_bytes-r": 10, "tx_bytes-r": 20}]}
-            """#])
-        #expect(try await plugin.reading(of: "wan").value == .rate(received: 10, transmitted: 20))
-    }
-
-    @Test func fallsBackToCountersOfGateway() async throws {
-        let plugin = try plugin([
-            health: #"{"data": [{"subsystem": "www"}]}"#,
-            device: #"""
-                {"data": [{"type": "usw", "uplink": {"rx_bytes": 1, "tx_bytes": 2}},
-                          {"type": "udm", "uplink": {"rx_bytes": 18446744073709551615, "tx_bytes": "42"}}]}
-                """#,
-        ])
-        #expect(try await plugin.reading(of: "wan").value == .counter(received: .max, transmitted: 42))
-    }
-
-    @Test(arguments: [
-        #"{"data": []}"#,
-        #"{"data": [{"type": "usw", "uplink": {"rx_bytes": 1, "tx_bytes": 2}}]}"#,
-        #"{"data": [{"type": "udm", "uplink": {"rx_bytes": -1, "tx_bytes": 2}}]}"#,
-        #"{"data": [{"type": "udm"}]}"#,
-    ])
-    func responseWithoutThroughputIsReported(devices: String) async throws {
-        let plugin = try plugin([health: #"{"data": []}"#, device: devices])
-        await #expect(throws: PluginError.noThroughput) { try await plugin.reading(of: "wan") }
-    }
-
-    @Test func signInReturnsOneStreamThatIsSelectedAutomatically() async throws {
-        let plugin = try plugin([health: #"{"data": [{"subsystem": "www", "rx_bytes-r": 1, "tx_bytes-r": 2}]}"#])
+    @Test func signInFindsTheGatewayOfTheDefaultSite() async throws {
+        let plugin = try plugin(responses())
         let connection = Connection(id: UUID(), pluginID: UniFiPlugin.id, tree: try await plugin.signIn())
-        #expect(connection.automaticStream?.id == "wan")
+        #expect(connection.automaticStream?.id == streamID)
         #expect(connection.automaticStream?.pointOfView == .internetLine)
     }
 
-    @Test func unknownStreamHasNoThroughput() async throws {
-        let plugin = try plugin([:])
-        await #expect(throws: PluginError.noThroughput) { try await plugin.reading(of: "other") }
+    @Test(arguments: ["UDM Pro", "Dream Machine Pro", "UCG Ultra"])
+    func signInFindsAGatewayByItsModel(model: String) async throws {
+        let plugin = try plugin(responses(devices: """
+            {"data": [{"id": "\(Self.aSwitch)", "model": "U7 Pro", "features": ["accessPoint"]},
+                      {"id": "\(Self.gateway)", "model": "\(model)", "features": ["switching"]}]}
+            """))
+        #expect(try await plugin.signIn().flatMap(\.streams).map(\.id) == [streamID])
+    }
+
+    @Test func signInTakesTheFirstSiteWithoutADefaultSite() async throws {
+        let plugin = try plugin(responses(
+            sites: #"{"data": [{"id": "\#(Self.site)", "internalReference": "abc"}]}"#))
+        #expect(try await plugin.signIn().flatMap(\.streams).map(\.id) == [streamID])
     }
 
     @Test(arguments: [
-        (401, "", PluginError.unauthorized),
+        (#"{"data": []}"#, nil),
+        (nil, #"{"data": []}"#),
+        (nil, #"{"data": [{"id": "\#(aSwitch)", "model": "USW Pro 24", "features": ["switching", "accessPoint"]}]}"#),
+    ] as [(String?, String?)])
+    func consoleWithoutAGatewayHasNoThroughput(sites: String?, devices: String?) async throws {
+        let plugin = try plugin(responses(sites: sites, devices: devices))
+        await #expect(throws: PluginError.noThroughput) { try await plugin.signIn() }
+    }
+
+    @Test func idThatIsNoUUIDIsRejected() async throws {
+        let plugin = try plugin(responses(sites: #"{"data": [{"id": "../users", "internalReference": "default"}]}"#))
+        await #expect(throws: PluginError.unexpectedResponse) { try await plugin.signIn() }
+    }
+
+    @Test func readsTheRateInBytes() async throws {
+        let plugin = try plugin(responses(statistics: #"{"uplink": {"rxRateBps": 8000, "txRateBps": 12}, "uptimeSec": 1}"#))
+        #expect(try await plugin.reading(of: streamID).value == .rate(received: 1_000, transmitted: 1.5))
+    }
+
+    @Test(arguments: [
+        "{}", #"{"uplink": {}}"#, #"{"uplink": {"rxRateBps": 1}}"#, #"{"uplink": {"rxRateBps": null, "txRateBps": 1}}"#,
+    ])
+    func statisticsWithoutARateHaveNoThroughput(statistics: String) async throws {
+        let plugin = try plugin(responses(statistics: statistics))
+        await #expect(throws: PluginError.noThroughput) { try await plugin.reading(of: streamID) }
+    }
+
+    @Test(arguments: ["other", "", "\(site)", "\(site)/..", "\(site)/\(gateway)/\(gateway)"])
+    func unknownStreamHasNoThroughput(id: String) async throws {
+        let plugin = try plugin([:])
+        await #expect(throws: PluginError.noThroughput) { try await plugin.reading(of: id) }
+    }
+
+    @Test(arguments: [
+        (401, #"{"code": "api.authentication.missing-credentials", "statusCode": 401}"#, PluginError.unauthorized),
         (403, "", .forbidden),
         (404, "", .unexpectedResponse),
+        (429, "", .rateLimited(retryAfter: nil)),
         (503, "<html></html>", .deviceBusy),
         (200, "", .unexpectedResponse),
         (200, "<html>Login</html>", .unexpectedResponse),
-        (200, "{}", .unexpectedResponse),
-        (200, #"{"data": [{"subsystem": "www", "rx_by"#, .unexpectedResponse),
-        (200, #"{"meta": {"rc": "error", "msg": "api.err.LoginRequired"}, "data": []}"#, .unauthorized),
-        (400, #"{"meta": {"rc": "error", "msg": "api.err.NoPermission"}, "data": []}"#, .forbidden),
-        (400, #"{"meta": {"rc": "error", "msg": "api.err.NoSiteContext"}, "data": []}"#, .unexpectedResponse),
+        (200, "[]", .unexpectedResponse),
+        (200, #"{"data": [{"id": "1111"#, .unexpectedResponse),
     ])
     func errorResponseIsReported(code: Int, body: String, expected: PluginError) async throws {
         let plugin = try #require(UniFiPlugin(signIn: signIn) { request in
@@ -77,16 +88,7 @@ struct UniFiPluginTests {
                 url: request.url!, statusCode: code, httpVersion: nil, headerFields: nil)!)
         })
         await #expect(throws: expected) { try await plugin.signIn() }
-    }
-
-    @Test func errorOfCounterFallbackIsReported() async throws {
-        let health = health
-        let plugin = try #require(UniFiPlugin(signIn: signIn) { request in
-            guard request.url?.path() == health else { throw URLError(.timedOut) }
-            return (Data(#"{"data": []}"#.utf8), HTTPURLResponse(
-                url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
-        })
-        await #expect(throws: PluginError.unreachable) { try await plugin.reading(of: "wan") }
+        await #expect(throws: expected) { try await plugin.reading(of: streamID) }
     }
 
     @Test(arguments: [PluginError.untrustedCertificate(fingerprint: "AA"), .cancelled, .hostNotFound])
@@ -104,8 +106,9 @@ struct UniFiPluginTests {
         })
         _ = try? await plugin.signIn()
         let request = try #require(sent.withLock { $0 })
-        #expect(request.url?.absoluteString == "https://console.test:8443\(health)")
+        #expect(request.url?.absoluteString == "https://console.test:8443\(Self.base)?limit=200")
         #expect(request.value(forHTTPHeaderField: "X-API-Key") == "key")
+        #expect(request.httpMethod == "GET")
     }
 
     @Test(arguments: [
@@ -135,7 +138,21 @@ struct UniFiPluginTests {
         #expect(UniFiPlugin.signInFields.map(\.isSecret) == [false, true])
     }
 
-    private let signIn = ["address": "console.test", "apiKey": "key"]
+    private func responses(
+        sites: String? = nil, devices: String? = nil, statistics: String? = nil
+    ) -> [String: String] {
+        [
+            Self.base: sites ?? """
+                {"data": [{"id": "\(Self.otherSite)", "internalReference": "abc"},
+                          {"id": "\(Self.site)", "internalReference": "default"}]}
+                """,
+            "\(Self.base)/\(Self.site)/devices": devices ?? """
+                {"data": [{"id": "\(Self.aSwitch)", "model": "USW Pro 24", "features": ["switching"]},
+                          {"id": "\(Self.gateway)", "model": "New", "features": ["switching", "gateway"]}]}
+                """,
+            statisticsPath: statistics ?? #"{"uplink": {"rxRateBps": 8, "txRateBps": 16}}"#,
+        ]
+    }
 
     private func plugin(_ responses: [String: String]) throws -> UniFiPlugin {
         let json = responses.map { #""\#($0)": [\#($1)]"# }.joined(separator: ",")

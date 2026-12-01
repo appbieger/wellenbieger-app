@@ -24,7 +24,7 @@ echo "SHA-256 fingerprint of the certificate: $fingerprint"
 read -rp "Is this your console? The API key is sent to it. [y/N] " answer
 [ "$answer" = y ] || exit 1
 
-# Tells a wrong key from an API that doesn't accept keys, before the tests send more requests.
+# Finds out about a wrong key before the tests send more requests.
 # The public key is pinned, so the API key goes only to the console confirmed above.
 pin=$(openssl x509 -noout -pubkey <<< "$certificate" | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)
 status_of() {
@@ -33,10 +33,9 @@ status_of() {
       --write-out '%{http_code}' "https://$UNIFI_HOST$1" || true
 }
 official=$(status_of /proxy/network/integration/v1/sites)
-legacy=$(status_of /proxy/network/api/s/default/stat/health)
-echo "API key: ${#UNIFI_API_KEY} characters, official API answers $official, legacy API answers $legacy"
-if [ "$legacy" != 200 ]; then
-  echo "The plugin needs the legacy API to answer 200, so the tests don't run." >&2
+echo "API key: ${#UNIFI_API_KEY} characters, the API answers $official"
+if [ "$official" != 200 ]; then
+  echo "The plugin needs the answer 200, so the tests don't run." >&2
   exit 1
 fi
 

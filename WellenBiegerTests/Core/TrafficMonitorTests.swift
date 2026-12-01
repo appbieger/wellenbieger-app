@@ -17,7 +17,7 @@ struct TrafficMonitorTests {
         #expect(monitor.connection.state == .connected)
         #expect(monitor.window.samples.count == 2)
         #expect(monitor.current == monitor.window.samples.last)
-        #expect(monitor.scale == Bandwidth(download: 1_500_000, upload: 1_000_000))
+        #expect(monitor.scale == Bandwidth(download: 25_000_000, upload: 25_000_000))
     }
 
     @Test func lostConnectionKeepsSamplesButHasNoCurrentTraffic() async {
@@ -68,6 +68,29 @@ struct TrafficMonitorTests {
         #expect(!monitor.isStale)
     }
 
+    @Test func looksForTheDeviceAgainAfterAnUnexpectedResponse() async {
+        let plugin = StubPlugin()
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        _ = await monitor.poll()
+        #expect(plugin.signIns.withLock { $0 } == 1)
+        plugin.result.withLock { $0 = .failure(.unreachable) }
+        _ = await monitor.poll()
+        plugin.result.withLock { $0 = .failure(.unexpectedResponse) }
+        _ = await monitor.poll()
+        #expect(plugin.signIns.withLock { $0 } == 1)
+        _ = await monitor.poll()
+        #expect(plugin.signIns.withLock { $0 } == 2)
+    }
+
+    @Test func frozenWindowIsLive() async {
+        let monitor = TrafficMonitor(plugin: StubPlugin(), manualScale: nil, isDemo: false)
+        _ = await monitor.poll()
+        var window = SampleWindow()
+        window.append(Sample(date: .distantPast, download: 1, upload: 1))
+        monitor.freeze(window)
+        #expect(monitor.isLive)
+    }
+
     @Test func cancelledRequestKeepsTheState() async {
         let plugin = StubPlugin()
         let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
@@ -108,6 +131,8 @@ private struct StubPlugin: Plugin {
 
     let result = OSAllocatedUnfairLock<Result<Reading, PluginError>>(initialState: reading(second: 1))
 
+    let signIns = OSAllocatedUnfairLock(initialState: 0)
+
     init() {}
     init?(signIn values: [String: String], transport: @escaping Transport) { self.init() }
 
@@ -117,7 +142,8 @@ private struct StubPlugin: Plugin {
     }
 
     func signIn() async throws(PluginError) -> [StreamNode] {
-        [.stream(WellenBieger.Stream(
+        signIns.withLock { $0 += 1 }
+        return [.stream(WellenBieger.Stream(
             id: "line", name: "Line", pointOfView: .internetLine, bandwidth: Bandwidth(download: 100, upload: 40)))]
     }
 

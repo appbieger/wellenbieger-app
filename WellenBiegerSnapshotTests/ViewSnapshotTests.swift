@@ -87,7 +87,12 @@ final class ViewSnapshotTests: XCTestCase {
         ) { credentials in
             UniFiPlugin(signIn: credentials.values) { request in
                 if let error { throw error }
-                let body = #"{"data": [{"subsystem": "www", "rx_bytes-r": 1, "tx_bytes-r": 2}]}"#
+                // Fits every request of the plugin.
+                let body = #"""
+                    {"data": [{"id": "11111111-1111-1111-1111-111111111111", "internalReference": "default",
+                               "model": "UDM Pro", "features": ["gateway"]}],
+                     "uplink": {"rxRateBps": 8, "txRateBps": 16}}
+                    """#
                 return (Data(body.utf8), HTTPURLResponse(
                     url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
             }

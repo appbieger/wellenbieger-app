@@ -12,4 +12,4 @@ Der Maßstab ist die Bandbreite deiner Leitung. Reicht der Graph bis an den Rand
 • Kein Tracking, keine Analyse, kein Verlauf
 • Open Source, auf Deutsch und Englisch
 
-Erfordert eine UniFi-Konsole in deinem lokalen Netz und einen lokalen API-Schlüssel. Die Werte stammen aus einer Schnittstelle, die Ubiquiti nicht dokumentiert. Ein Firmware-Update kann sie ändern. WellenBieger ist ein unabhängiges Projekt und steht in keiner Verbindung zu Ubiquiti Inc.
+Erfordert eine UniFi-Konsole mit UniFi Network 9.0.120 oder neuer in deinem lokalen Netz und einen lokalen API-Schlüssel. Die Konsole setzt ihre Messung zeitweise aus. WellenBieger zeigt dann an, dass es keine neuen Werte gibt. WellenBieger ist ein unabhängiges Projekt und steht in keiner Verbindung zu Ubiquiti Inc.

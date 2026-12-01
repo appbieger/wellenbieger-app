@@ -4,7 +4,7 @@
 
 Version 1 does one thing: it shows the main WAN line of one UniFi console live in the menu bar.
 
-- **UniFi only**, tested with a UniFi Dream Machine Pro. Sign-in with address and API key, both stored in the Keychain (see [ADR 0010](adr/0010-read-unifi-throughput-from-the-local-legacy-api.md)).
+- **UniFi only**, tested with a UniFi Dream Machine Pro. Sign-in with address and API key, both stored in the Keychain (see [ADR 0014](adr/0014-read-unifi-throughput-from-the-official-local-api.md)).
 - **One stream:** the main WAN line, selected automatically.
 - **Menu bar:** a mini graph or numbers for upload and download. A right-click opens a menu to switch between them, a left-click opens the popover.
 - **Popover:** a smooth graph of the last 20 seconds, download and upload in fixed colors.
@@ -34,5 +34,5 @@ Ideas that are out of scope for version 1 live in [IDEAS.md](../IDEAS.md).
 
 ## Known risks
 
-- **Unofficial API:** The UniFi throughput comes from an undocumented endpoint. A firmware update can break it. The simulator can't detect that, so an optional test runs against the developer's own devices.
+- **Vendor API:** The UniFi throughput comes from the official local API (see [ADR 0014](adr/0014-read-unifi-throughput-from-the-official-local-api.md)). A firmware update can still change it. The simulator can't detect that, so an optional test runs against the developer's own devices.
 - **Update rate:** Measured on a UDM Pro on 2026-12-01 over ten minutes. The console changes its values every 1 to 2 seconds, but pauses at times: 19 % of the time, mostly for 5 to 10 seconds, at most for 30 seconds, and 45 seconds in another run. The official `statistics/latest` endpoint gives the same values with the same pauses, and an open event stream doesn't prevent them. The app treats a value repeated for more than five seconds as no new value.

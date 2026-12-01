@@ -72,6 +72,8 @@ final class TrafficMonitor {
                 connection.state = state
                 self.error = error
             }
+            // The device may have been replaced, so the next poll looks for it again.
+            if error == .unexpectedResponse || error == .noThroughput { connection.tree = [] }
             switch error {
             case .rateLimited(let seconds?): return max(regularPause, .seconds(min(seconds, 60)))
             // The key doesn't become valid by itself, and many failed attempts could lock the user out.
@@ -87,6 +89,7 @@ extension TrafficMonitor {
     /// Replaces the samples and the state, for screenshots.
     func freeze(_ window: SampleWindow) {
         self.window = window
+        lastReading = window.samples.last?.date
     }
 
     func freeze(state: Connection.State, error: PluginError) {

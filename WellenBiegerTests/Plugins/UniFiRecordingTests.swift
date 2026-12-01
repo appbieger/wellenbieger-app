@@ -4,8 +4,6 @@ import Testing
 
 /// Runs the plugin against the responses recorded from a UDM Pro with `scripts/record-unifi-fixtures.sh`.
 struct UniFiRecordingTests {
-    private let health = "/proxy/network/api/s/default/stat/health"
-    private let device = "/proxy/network/api/s/default/stat/device"
     private let recording: Data
 
     init() throws {
@@ -13,56 +11,43 @@ struct UniFiRecordingTests {
         recording = try Data(contentsOf: url)
     }
 
-    @Test func everyRecordedRateGivesASample() async throws {
-        let plugin = try plugin(recording)
-        var calculator = RateCalculator(pointOfView: .internetLine)
-        let readings = try await readings(of: plugin, count: try responses(health).count)
-        #expect(readings.first?.value == .rate(received: 8_628, transmitted: 41_066))
-        for reading in readings { #expect(calculator.sample(for: reading) != nil) }
-    }
-
-    @Test func everyRecordedCounterGivesASampleInTheFallback() async throws {
-        let onlyCounters = try JSONSerialization.data(
-            withJSONObject: [health: [["data": [Any]()]], device: try responses(device)])
-        let readings = try await readings(of: plugin(onlyCounters), count: try responses(device).count)
-        #expect(readings.prefix(2).map(\.value) == [
-            .counter(received: 1_000_000_000, transmitted: 1_000_000_000),
-            .counter(received: 1_001_584_566, transmitted: 1_002_451_470),
-        ])
-        var calculator = RateCalculator(pointOfView: .internetLine)
-        let samples = readings.enumerated().compactMap { index, reading in
-            // The replay is faster than the recording.
-            calculator.sample(for: Reading(
-                date: Date(timeIntervalSinceReferenceDate: Double(index)), value: reading.value))
-        }
-        #expect(samples.count == readings.count - 1)
-    }
-
-    @Test func recordingHoldsOnlyFieldsThePluginReads() throws {
-        for path in [health, device] {
-            #expect(try keys(in: responses(path)).isSubset(of: [
-                "data", "subsystem", "rx_bytes-r", "tx_bytes-r", "type", "uplink", "rx_bytes", "tx_bytes",
-            ]))
-        }
-    }
-
-    private func plugin(_ recording: Data) throws -> UniFiPlugin {
+    @Test func everyRecordedRateGivesItsSample() async throws {
         let simulator = try Simulator(recording: recording)
-        return try #require(UniFiPlugin(signIn: ["address": "console.test", "apiKey": "key"]) {
+        let plugin = try #require(UniFiPlugin(signIn: ["address": "console.test", "apiKey": "key"]) {
             try simulator.respond(to: $0)
         })
+        let stream = try #require(
+            Connection(id: UUID(), pluginID: UniFiPlugin.id, tree: try await plugin.signIn()).automaticStream)
+        var calculator = RateCalculator(pointOfView: stream.pointOfView)
+
+        // Signing in reads the first response.
+        let expected = try rates().dropFirst()
+        #expect(expected.count >= 20)
+        for rate in expected {
+            let sample = calculator.sample(for: try await plugin.reading(of: stream.id))
+            #expect(sample?.download == rate.received)
+            #expect(sample?.upload == rate.transmitted)
+        }
     }
 
-    private func readings(of plugin: UniFiPlugin, count: Int) async throws -> [Reading] {
-        #expect(count > 1)
-        var readings: [Reading] = []
-        for _ in 0..<count { readings.append(try await plugin.reading(of: "wan")) }
-        return readings
+    @Test func recordingHoldsOnlyFieldsThePluginReadsAndNoRealIDs() throws {
+        let paths = try #require(try JSONSerialization.jsonObject(with: recording) as? [String: Any])
+        #expect(paths.count == 3)
+        #expect(Set(paths.values.flatMap(keys)).isSubset(of: [
+            "data", "id", "internalReference", "model", "features", "uplink", "rxRateBps", "txRateBps",
+        ]))
+        let text = String(decoding: recording, as: UTF8.self)
+        let ids = Set(text.matches(of: /[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}/).map { String($0.output.0) })
+        #expect(ids == ["11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"])
     }
 
-    private func responses(_ path: String) throws -> [[String: Any]] {
+    private func rates() throws -> [(received: Double, transmitted: Double)] {
         let paths = try #require(try JSONSerialization.jsonObject(with: recording) as? [String: [[String: Any]]])
-        return try #require(paths[path])
+        let statistics = try #require(paths.first { $0.key.hasSuffix("statistics/latest") }?.value)
+        return try statistics.map {
+            let uplink = try #require($0["uplink"] as? [String: Double])
+            return (try #require(uplink["rxRateBps"]), try #require(uplink["txRateBps"]))
+        }
     }
 
     private func keys(in value: Any) -> Set<String> {

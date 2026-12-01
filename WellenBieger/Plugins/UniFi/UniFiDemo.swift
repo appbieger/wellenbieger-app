@@ -11,8 +11,8 @@ extension TrafficMonitor {
         guard let plugin = UniFiPlugin(
             signIn: ["address": "demo.invalid", "apiKey": "demo"], transport: { try simulator.respond(to: $0) })
         else { throw CocoaError(.featureUnsupported) }
-        // Fits the little traffic of the recording.
+        // Fits the traffic of the recording.
         return TrafficMonitor(
-            plugin: plugin, manualScale: Bandwidth(download: 1_500_000, upload: 1_000_000), isDemo: isDemo)
+            plugin: plugin, manualScale: Bandwidth(download: 25_000_000, upload: 25_000_000), isDemo: isDemo)
     }
 }

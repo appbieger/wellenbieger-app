@@ -1,14 +1,12 @@
 import Foundation
 
-/// Reads the main WAN line of a UniFi console from its local legacy API (ADR 0010).
+/// Reads the main WAN line of a UniFi console from its official local API (ADR 0014).
 struct UniFiPlugin: Plugin {
     static let id = "unifi"
     static let signInFields = [
         SignInField(id: "address", label: "unifi.address", isSecret: false),
         SignInField(id: "apiKey", label: "unifi.apiKey", isSecret: true),
     ]
-
-    private static let mainWAN = Stream(id: "wan", name: "WAN", pointOfView: .internetLine)
 
     private let baseURL: URL
     private let apiKey: String
@@ -41,41 +39,40 @@ struct UniFiPlugin: Plugin {
     }
 
     func signIn() async throws(PluginError) -> [StreamNode] {
-        _ = try await reading(of: Self.mainWAN.id)
-        return [.stream(Self.mainWAN)]
+        let sites = try await get("sites?limit=200", as: Page<Site>.self).data
+        guard let site = sites.first(where: { $0.internalReference == "default" }) ?? sites.first else {
+            throw .noThroughput
+        }
+        let devices = try await get("sites/\(Self.path(site.id))/devices?limit=200", as: Page<Device>.self).data
+        guard let gateway = devices.first(where: \.hasGatewayFeature) ?? devices.first(where: \.hasGatewayModel) else {
+            throw .noThroughput
+        }
+        let wan = Stream(id: "\(Self.path(site.id))/\(Self.path(gateway.id))", name: "WAN", pointOfView: .internetLine)
+        _ = try await reading(of: wan.id)
+        return [.stream(wan)]
     }
 
     func reading(of streamID: Stream.ID) async throws(PluginError) -> Reading {
-        guard streamID == Self.mainWAN.id else { throw .noThroughput }
-        if let rate = Self.rate(in: try await get("stat/health", as: Health.self)) {
-            return Reading(date: .now, value: rate)
-        }
-        guard let counter = Self.counter(in: try await get("stat/device", as: Device.self)) else {
+        let ids = streamID.split(separator: "/").compactMap { UUID(uuidString: String($0)) }
+        guard ids.count == 2 else { throw .noThroughput }
+        let statistics = try await get(
+            "sites/\(Self.path(ids[0]))/devices/\(Self.path(ids[1]))/statistics/latest", as: Statistics.self)
+        guard let received = statistics.uplink?.rxRateBps, let transmitted = statistics.uplink?.txRateBps else {
             throw .noThroughput
         }
-        return Reading(date: .now, value: counter)
+        return Reading(date: .now, value: .rate(received: received / 8, transmitted: transmitted / 8))
     }
 
-    /// The WAN rate is in the subsystem `www`. Older firmware uses `wan`.
-    private static func rate(in health: [Health]) -> Reading.Value? {
-        for name in ["www", "wan"] {
-            if let entry = health.first(where: { $0.subsystem?.value == name }),
-                let received = entry.received?.value, let transmitted = entry.transmitted?.value {
-                return .rate(received: received, transmitted: transmitted)
-            }
+    /// The API writes IDs in lower case, unlike `UUID`.
+    private static func path(_ id: UUID) -> String {
+        id.uuidString.lowercased()
+    }
+
+    private func get<Value: Decodable>(_ path: String, as type: Value.Type) async throws(PluginError) -> Value {
+        guard let url = URL(string: "proxy/network/integration/v1/\(path)", relativeTo: baseURL) else {
+            throw .unexpectedResponse
         }
-        return nil
-    }
-
-    private static func counter(in devices: [Device]) -> Reading.Value? {
-        let gateway = devices.first { ["udm", "ugw", "uxg"].contains($0.type?.value) }
-        guard let received = gateway?.uplink?.received?.value, let transmitted = gateway?.uplink?.transmitted?.value
-        else { return nil }
-        return .counter(received: received, transmitted: transmitted)
-    }
-
-    private func get<Entry: Decodable>(_ path: String, as type: Entry.Type) async throws(PluginError) -> [Entry] {
-        var request = URLRequest(url: baseURL.appending(path: "proxy/network/api/s/default/\(path)"))
+        var request = URLRequest(url: url.absoluteURL)
         request.setValue(apiKey, forHTTPHeaderField: "X-API-Key")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let data: Data
@@ -85,70 +82,45 @@ struct UniFiPlugin: Plugin {
         } catch {
             throw PluginError(transportError: error)
         }
-        // The API sends its own error code with various status codes.
-        switch try? JSONDecoder().decode(ErrorEnvelope.self, from: data).meta.msg {
-        case "api.err.LoginRequired": throw .unauthorized
-        case "api.err.NoPermission": throw .forbidden
-        default: break
-        }
         if let error = PluginError(response: response) { throw error }
         do {
-            return try JSONDecoder().decode(Envelope<Entry>.self, from: data).data
+            return try JSONDecoder().decode(type, from: data)
         } catch {
             throw .unexpectedResponse
         }
     }
 }
 
-private struct ErrorEnvelope: Decodable {
-    struct Meta: Decodable {
-        let msg: String
-    }
-
-    let meta: Meta
-}
-
-private struct Envelope<Entry: Decodable>: Decodable {
+private struct Page<Entry: Decodable>: Decodable {
     let data: [Entry]
 }
 
-private struct Health: Decodable {
-    let subsystem: Lenient<String>?
-    let received: Lenient<Double>?
-    let transmitted: Lenient<Double>?
-
-    enum CodingKeys: String, CodingKey {
-        case subsystem
-        case received = "rx_bytes-r"
-        case transmitted = "tx_bytes-r"
-    }
+/// IDs are decoded as UUIDs, so nothing else can get into the path of a request.
+private struct Site: Decodable {
+    let id: UUID
+    let internalReference: String
 }
 
 private struct Device: Decodable {
-    struct Uplink: Decodable {
-        let received: Lenient<UInt64>?
-        let transmitted: Lenient<UInt64>?
+    let id: UUID
+    let model: String
+    let features: [String]
 
-        enum CodingKeys: String, CodingKey {
-            case received = "rx_bytes"
-            case transmitted = "tx_bytes"
-        }
+    var hasGatewayFeature: Bool { features.contains("gateway") }
+
+    /// A UDM Pro doesn't report the documented feature.
+    // ponytail: a list of names, which new gateways may not match. Find the root of the topology if that happens.
+    var hasGatewayModel: Bool {
+        ["UDM", "UDR", "UDW", "UCG", "UXG", "USG", "EFG", "Dream", "Gateway", "Express"].contains(where: model.contains)
     }
-
-    let type: Lenient<String>?
-    let uplink: Uplink?
 }
 
-/// A value the API sends as itself or as a string. Anything else is `nil`, so it can't invalidate the whole response.
-private struct Lenient<Value: Decodable & LosslessStringConvertible>: Decodable {
-    let value: Value?
-
-    init(from decoder: any Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        if let value = try? container.decode(Value.self) {
-            self.value = value
-        } else {
-            value = (try? container.decode(String.self)).flatMap(Value.init)
-        }
+private struct Statistics: Decodable {
+    struct Uplink: Decodable {
+        /// Bits per second.
+        let rxRateBps: Double?
+        let txRateBps: Double?
     }
+
+    let uplink: Uplink?
 }
