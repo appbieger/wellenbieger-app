@@ -18,7 +18,8 @@ The plugin model with connections, trees, and streams exists in the code from th
 
 ## After 1.0.0
 
-- **FRITZ!Box plugin** through IGD, without a password, with a choice of the plugin in the settings (see [ADR 0016](adr/0016-read-fritzbox-throughput-through-igd.md)). One connection at a time, as in the MVP. Version 1.0.0 stays UniFi only.
+- **FRITZ!Box plugin** through IGD, without a password, (see [ADR 0016](adr/0016-read-fritzbox-throughput-through-igd.md)).
+- **Several connections in parallel**, such as a UniFi console and a FRITZ!Box, in the settings, the popover, and the menu bar (see [ADR 0017](adr/0017-run-several-connections-in-parallel.md)). Version 1.0.0 stays UniFi only.
 
 ## Later
 

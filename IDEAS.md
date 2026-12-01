@@ -5,7 +5,7 @@ Ideas that are out of scope for the MVP in `docs/roadmap.md`.
 - FRITZ!Box: test the old box the developer owns.
 - FRITZ!Box through TR-064, for boxes that transmit no status information over UPnP (see ADR 0016).
 - Find a FRITZ!Box through SSDP.
-- Several streams and several routers at once, for example home and office.
+- Several streams of one router at once.
 - More WAN lines, such as a Starlink or LTE backup.
 - Switch ports as streams.
 - A separate menu bar item per stream, told apart by a short label or a color.
