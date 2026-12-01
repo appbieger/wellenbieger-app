@@ -98,6 +98,35 @@ struct AppSessionTests {
         #expect(session.monitor == nil)
     }
 
+    @Test func eachPluginKeepsItsOwnCredentials() {
+        let stores = [PluginKind.unifi: MemoryStore(), .fritzbox: MemoryStore()]
+        let session = AppSession(settings: settings, makeStore: { stores[$0]! }) { $0.makePlugin($1) }
+        #expect(session.plugin == .unifi)
+        #expect(session.connect(with: values))
+        session.plugin = .fritzbox
+        #expect(session.credentials == nil)
+        #expect(session.monitor == nil)
+        let box = ["address": "box.test"]
+        #expect(session.connect(with: box))
+        #expect(stores[.fritzbox]!.content.withLock { $0 }?.values == box)
+        #expect(session.monitor?.connection.pluginID == FritzBoxPlugin.id)
+
+        session.plugin = .unifi
+        #expect(session.credentials?.values == values)
+        session.removeConnection()
+        #expect(stores[.fritzbox]!.content.withLock { $0 } != nil)
+        session.stop()
+    }
+
+    @Test func pluginChoiceIsStored() {
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        #expect(AppSettings(defaults: defaults).plugin == .unifi)
+        AppSettings(defaults: defaults).plugin = .fritzbox
+        #expect(AppSettings(defaults: defaults).plugin == .fritzbox)
+        defaults.set("gone", forKey: "plugin")
+        #expect(AppSettings(defaults: defaults).plugin == .unifi)
+    }
+
     @Test func keychainFailureIsReported() {
         store.fails.withLock { $0 = true }
         let session = session()
@@ -114,7 +143,7 @@ struct AppSessionTests {
 
     /// A console that answers only after its certificate AA was confirmed.
     private func session() -> AppSession {
-        AppSession(settings: settings, store: store) { credentials in
+        AppSession(settings: settings, makeStore: { [store] _ in store }) { _, credentials in
             UniFiPlugin(signIn: credentials.values) { request in
                 guard credentials.confirmedFingerprint == "AA" else {
                     throw PluginError.untrustedCertificate(fingerprint: "AA")

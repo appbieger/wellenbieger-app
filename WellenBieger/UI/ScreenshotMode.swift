@@ -11,6 +11,8 @@ enum ScreenshotMode {
     /// The moment the graph shows, or `nil` outside of screenshots.
     static let end = screen == nil ? nil : Date(timeIntervalSinceReferenceDate: 25.5)
 
+    private static let fritzboxCredentials = Credentials(
+        values: ["address": "fritz.box"])
     private static let credentials = Credentials(values: ["address": "console.example", "apiKey": "0123456789abcdef"])
 
     /// A session that never touches the user's settings, Keychain, or network.
@@ -21,7 +23,8 @@ enum ScreenshotMode {
         let settings = AppSettings(defaults: defaults)
         settings.downloadMegabits = 250
         settings.uploadMegabits = 40
-        return AppSession(settings: settings, store: EmptyStore(), makePlugin: { _ in nil })
+        if screen == "fritzbox" { settings.plugin = .fritzbox }
+        return AppSession(settings: settings, makeStore: { _ in EmptyStore() }, makePlugin: { _, _ in nil })
     }
 
     static func apply(to session: AppSession) {
@@ -38,6 +41,8 @@ enum ScreenshotMode {
                 session.show(monitor, credentials: nil)
             case "settings":
                 session.show(monitor, credentials: credentials)
+            case "fritzbox":
+                session.show(monitor, credentials: fritzboxCredentials)
             case "certificate":
                 let fingerprint = Array(repeating: "AB:CD:EF:12", count: 8).joined(separator: ":")
                 monitor.freeze(state: .unreachable, error: .untrustedCertificate(fingerprint: fingerprint))

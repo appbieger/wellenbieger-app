@@ -1,6 +1,6 @@
 # WellenBieger user guide
 
-WellenBieger shows the traffic of your internet line live in the macOS menu bar: download and upload of the last 20 seconds, read directly from your UniFi console instead of your Mac. Requires macOS 14 Sonoma or later.
+WellenBieger shows the traffic of your internet line live in the macOS menu bar: download and upload of the last 20 seconds, read directly from your UniFi console or FRITZ!Box instead of your Mac. Requires macOS 14 Sonoma or later.
 
 > The UI tests generate the screenshots in this guide from recorded traffic. Until a screenshot exists, its image is missing.
 
@@ -8,29 +8,34 @@ WellenBieger shows the traffic of your internet line live in the macOS menu bar:
 
 ## Set up
 
-You need a UniFi console with UniFi Network 9.0.120 or later in your local network and an API key. WellenBieger is tested with recorded responses of a UniFi Dream Machine Pro. Other consoles are community-supported, without warranty.
+You need one of these in your local network:
 
-Create the key in UniFi Network under **Settings > Control Plane > Integrations**. It's shown only once.
+- **UniFi:** a UniFi console with UniFi Network 9.0.120 or later and an API key. Create the key in UniFi Network under **Settings > Control Plane > Integrations**. It's shown only once. WellenBieger is tested with a UniFi Dream Machine Pro.
+- **FRITZ!Box:** a FRITZ!Box that transmits status information over UPnP. You need no password. Turn on the option in the FRITZ!Box if it's off. WellenBieger is tested with recorded responses of a FRITZ!Box 5530 Fiber with FRITZ!OS 8.25.
+
+Other devices are community-supported, without warranty.
 
 1. Click the WellenBieger icon in the menu bar and then **Settings…**. WellenBieger has no Dock icon.
 
    ![Popover before the setup](screenshots/en-light/01-not-set-up.png)
 
-2. Enter the address of the console, for example its host name, and the API key. Click **Connect**. macOS may ask once for access to your local network. Allow it, or WellenBieger can't reach the console.
+2. Choose the router. Enter its address, for example its host name, and for UniFi the API key. Click **Connect**. macOS may ask once for access to your local network. Allow it, or WellenBieger can't reach the router.
+
+   ![Settings for a FRITZ!Box](screenshots/en-light/08-fritzbox.png)
 
    ![Settings](screenshots/en-light/02-settings.png)
 
-3. macOS usually doesn't know the console's certificate. WellenBieger then shows its SHA-256 fingerprint. Click **Trust Certificate** only if it belongs to your console. The API key is sent only after that. If the certificate changes later, or if you change the address or the key, WellenBieger asks again.
+3. macOS usually doesn't know the router's certificate. WellenBieger then shows its SHA-256 fingerprint. Click **Trust Certificate** only if it belongs to your router. WellenBieger connects only after that. If the certificate changes later, or if you change the address or the key, WellenBieger asks again.
 
    ![Certificate confirmation](screenshots/en-light/03-certificate.png)
 
-4. Enter the bandwidth of your line for download and upload in Mbit/s. It's the maximum of the graph. Without both values, WellenBieger shows only numbers.
+4. Enter the bandwidth of your line for download and upload in Mbit/s. It's the maximum of the graph. Without both values, WellenBieger uses the bandwidth the router reports, as a FRITZ!Box does, or else shows only numbers.
 
-To try the app without a console, click **Start demo** or turn on **Demo mode** in the settings. The demo replays recorded traffic.
+To try the app without a router, click **Start demo** or turn on **Demo mode** in the settings. The demo replays recorded traffic.
 
 ## Graph
 
-Click the menu bar item to open the graph of the last 20 seconds. Download is blue and above the line, upload is orange and below it. Each direction has its own maximum: if the graph reaches the edge, the line is full. A gap means that WellenBieger got no values for more than five seconds.
+Click the menu bar item to open the graph of the last 20 seconds. Download is blue and above the line, upload is orange and below it. Each direction has its own maximum: if the graph reaches the edge, the line is full. A gap means that WellenBieger got no values for more than five seconds. A FRITZ!Box gives a new value about every three seconds, so its graph has fewer points and runs about three seconds behind.
 
 ![Graph of the last 20 seconds](screenshots/en-light/04-popover.png)
 
@@ -51,25 +56,26 @@ Right-click the menu bar item, or click **More** (…) in the graph, to open the
 
 ## Solve problems
 
-Without a connection, the graph turns gray, and the numbers show a dash. WellenBieger keeps trying once per second, or every 30 seconds if the console rejects the API key.
+Without a connection, the graph turns gray, and the numbers show a dash. WellenBieger keeps trying once per second, or every 30 seconds if the router rejects the sign-in.
 
 ### No connection
 
 ![No connection](screenshots/en-light/05-no-connection.png)
 
-- Check that your Mac is in the same network as the console and that the address is correct.
+- Check that your Mac is in the same network as the router and that the address is correct.
+- For a FRITZ!Box, check that it transmits status information over UPnP.
 - Open **System Settings > Privacy & Security > Local Network** and allow access for WellenBieger.
 - Open the settings. If WellenBieger shows a certificate there, it wants you to confirm it.
 
 ### No new values
 
-The console answers, but repeats the same values. UniFi consoles pause their measurement at times: on a UDM Pro, pauses of up to 45 seconds were measured. The graph continues by itself with the next new value. Until then, the numbers show a dash.
+The router answers, but repeats the same values. UniFi consoles pause their measurement at times: on a UDM Pro, pauses of up to 45 seconds were measured. The graph continues by itself with the next new value. Until then, the numbers show a dash.
 
 ### Sign-in failed
 
 ![Sign-in failed](screenshots/en-light/06-sign-in-failed.png)
 
-The console rejects the API key. Create a new key and enter it in the settings.
+The router rejects the sign-in. For UniFi, create a new API key and enter it in the settings.
 
 ### Still stuck?
 
@@ -77,4 +83,4 @@ Ask setup questions in [GitHub Discussions](https://github.com/appbieger/wellenb
 
 ## Privacy
 
-WellenBieger only talks to your console. The address, the API key, and the confirmed certificate are stored in the Keychain of your Mac. **Remove Connection** in the settings deletes them. The app has no tracking and no analytics, and it keeps no traffic history.
+WellenBieger only talks to your router. The address, the API key for UniFi, and the confirmed certificate are stored in the Keychain of your Mac, separately for UniFi and FRITZ!Box. **Remove Connection** in the settings deletes those of the chosen router. The app has no tracking and no analytics, and it keeps no traffic history.

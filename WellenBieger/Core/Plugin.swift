@@ -8,6 +8,10 @@ protocol Plugin: Sendable {
     static var id: String { get }
     /// What the user enters to sign in. The app builds the settings form from it.
     static var signInFields: [SignInField] { get }
+    /// How long to wait between two readings.
+    static var pollInterval: Duration { get }
+    /// How far the graph runs behind the clock in seconds, so that new samples slide in instead of appearing.
+    static var graphDelay: TimeInterval { get }
 
     /// Takes the values of `signInFields` by field ID. Returns `nil` if one is missing or invalid.
     init?(signIn values: [String: String], transport: @escaping Transport)
@@ -15,6 +19,11 @@ protocol Plugin: Sendable {
     /// Signs in and returns what the plugin found.
     func signIn() async throws(PluginError) -> [StreamNode]
     func reading(of streamID: Stream.ID) async throws(PluginError) -> Reading
+}
+
+extension Plugin {
+    static var pollInterval: Duration { .seconds(1) }
+    static var graphDelay: TimeInterval { 1 }
 }
 
 /// One value the user enters to sign in. All values are stored in the Keychain.

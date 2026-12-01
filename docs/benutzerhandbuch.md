@@ -1,6 +1,6 @@
 # WellenBieger-Benutzerhandbuch
 
-WellenBieger zeigt den Datenverkehr deiner Internetleitung live in der macOS-Menüleiste: Download und Upload der letzten 20 Sekunden, direkt aus deiner UniFi-Konsole statt aus deinem Mac gelesen. Erfordert macOS 14 Sonoma oder neuer.
+WellenBieger zeigt den Datenverkehr deiner Internetleitung live in der macOS-Menüleiste: Download und Upload der letzten 20 Sekunden, direkt aus deiner UniFi-Konsole oder FRITZ!Box statt aus deinem Mac gelesen. Erfordert macOS 14 Sonoma oder neuer.
 
 > Die UI-Tests erzeugen die Screenshots in diesem Handbuch aus aufgezeichnetem Datenverkehr. Solange es einen Screenshot noch nicht gibt, fehlt das Bild.
 
@@ -8,29 +8,34 @@ WellenBieger zeigt den Datenverkehr deiner Internetleitung live in der macOS-Men
 
 ## Einrichten
 
-Du brauchst eine UniFi-Konsole mit UniFi Network 9.0.120 oder neuer in deinem lokalen Netz und einen API-Schlüssel. WellenBieger ist mit aufgezeichneten Antworten einer UniFi Dream Machine Pro getestet. Andere Konsolen werden von der Community unterstützt, ohne Gewähr.
+Du brauchst eines davon in deinem lokalen Netz:
 
-Den Schlüssel legst du in UniFi Network unter **Settings > Control Plane > Integrations** an. Er wird nur einmal angezeigt.
+- **UniFi:** eine UniFi-Konsole mit UniFi Network 9.0.120 oder neuer und einen API-Schlüssel. Den Schlüssel legst du in UniFi Network unter **Settings > Control Plane > Integrations** an. Er wird nur einmal angezeigt. WellenBieger ist mit einer UniFi Dream Machine Pro getestet.
+- **FRITZ!Box:** eine FRITZ!Box, die Statusinformationen über UPnP überträgt. Ein Kennwort brauchst du nicht. Schalte die Einstellung in der FRITZ!Box ein, falls sie aus ist. WellenBieger ist mit aufgezeichneten Antworten einer FRITZ!Box 5530 Fiber mit FRITZ!OS 8.25 getestet.
+
+Andere Geräte werden von der Community unterstützt, ohne Gewähr.
 
 1. Klick in der Menüleiste auf das WellenBieger-Symbol und dann auf **Einstellungen …**. WellenBieger hat kein Dock-Symbol.
 
    ![Popover vor dem Einrichten](screenshots/de-light/01-not-set-up.png)
 
-2. Gib die Adresse der Konsole, zum Beispiel ihren Hostnamen, und den API-Schlüssel ein. Klick auf **Verbinden**. macOS fragt möglicherweise einmal nach dem Zugriff auf dein lokales Netz. Erlaube ihn, sonst erreicht WellenBieger die Konsole nicht.
+2. Wähle den Router. Gib seine Adresse, zum Beispiel seinen Hostnamen, und bei UniFi den API-Schlüssel ein. Klick auf **Verbinden**. macOS fragt möglicherweise einmal nach dem Zugriff auf dein lokales Netz. Erlaube ihn, sonst erreicht WellenBieger den Router nicht.
+
+   ![Einstellungen für eine FRITZ!Box](screenshots/de-light/08-fritzbox.png)
 
    ![Einstellungen](screenshots/de-light/02-settings.png)
 
-3. Meist kennt macOS das Zertifikat der Konsole nicht. WellenBieger zeigt dann den SHA-256-Fingerabdruck. Klick nur auf **Zertifikat vertrauen**, wenn er zu deiner Konsole gehört. Der API-Schlüssel wird erst danach gesendet. Ändert sich das Zertifikat später oder änderst du Adresse oder Schlüssel, fragt WellenBieger erneut.
+3. Meist kennt macOS das Zertifikat des Routers nicht. WellenBieger zeigt dann den SHA-256-Fingerabdruck. Klick nur auf **Zertifikat vertrauen**, wenn er zu deinem Router gehört. WellenBieger verbindet sich erst danach. Ändert sich das Zertifikat später oder änderst du Adresse oder Schlüssel, fragt WellenBieger erneut.
 
    ![Zertifikat bestätigen](screenshots/de-light/03-certificate.png)
 
-4. Trag die Bandbreite deiner Leitung für Download und Upload in Mbit/s ein. Sie ist das Maximum des Graphen. Ohne beide Werte zeigt WellenBieger nur Zahlen.
+4. Trag die Bandbreite deiner Leitung für Download und Upload in Mbit/s ein. Sie ist das Maximum des Graphen. Ohne beide Werte nimmt WellenBieger die Bandbreite, die der Router meldet, wie es eine FRITZ!Box tut, oder zeigt sonst nur Zahlen.
 
-Um die App ohne Konsole auszuprobieren, klick auf **Demo starten** oder schalte in den Einstellungen den **Demo-Modus** ein. Die Demo spielt aufgezeichneten Datenverkehr ab.
+Um die App ohne Router auszuprobieren, klick auf **Demo starten** oder schalte in den Einstellungen den **Demo-Modus** ein. Die Demo spielt aufgezeichneten Datenverkehr ab.
 
 ## Graph
 
-Klick auf den Eintrag in der Menüleiste, um den Graphen der letzten 20 Sekunden zu öffnen. Der Download ist blau und steht über der Linie, der Upload ist orange und steht darunter. Jede Richtung hat ihr eigenes Maximum: Reicht der Graph bis an den Rand, ist die Leitung voll. Eine Lücke bedeutet, dass WellenBieger länger als fünf Sekunden keine Werte bekam.
+Klick auf den Eintrag in der Menüleiste, um den Graphen der letzten 20 Sekunden zu öffnen. Der Download ist blau und steht über der Linie, der Upload ist orange und steht darunter. Jede Richtung hat ihr eigenes Maximum: Reicht der Graph bis an den Rand, ist die Leitung voll. Eine Lücke bedeutet, dass WellenBieger länger als fünf Sekunden keine Werte bekam. Eine FRITZ!Box liefert etwa alle drei Sekunden einen neuen Wert. Deshalb hat ihr Graph weniger Punkte und läuft etwa drei Sekunden hinterher.
 
 ![Graph der letzten 20 Sekunden](screenshots/de-light/04-popover.png)
 
@@ -51,25 +56,26 @@ Klick mit der rechten Maustaste auf den Eintrag in der Menüleiste oder im Graph
 
 ## Probleme lösen
 
-Ohne Verbindung wird der Graph grau, und statt der Zahlen steht ein Strich. WellenBieger versucht es jede Sekunde erneut. Lehnt die Konsole den API-Schlüssel ab, nur alle 30 Sekunden.
+Ohne Verbindung wird der Graph grau, und statt der Zahlen steht ein Strich. WellenBieger versucht es jede Sekunde erneut. Lehnt der Router die Anmeldung ab, nur alle 30 Sekunden.
 
 ### Keine Verbindung
 
 ![Keine Verbindung](screenshots/de-light/05-no-connection.png)
 
-- Prüf, ob dein Mac im selben Netz wie die Konsole ist und ob die Adresse stimmt.
+- Prüf, ob dein Mac im selben Netz wie der Router ist und ob die Adresse stimmt.
+- Prüf bei einer FRITZ!Box, ob sie Statusinformationen über UPnP überträgt.
 - Öffne **Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk** und erlaube WellenBieger den Zugriff.
 - Öffne die Einstellungen. Zeigt WellenBieger dort ein Zertifikat, musst du es bestätigen.
 
 ### Keine neuen Werte
 
-Die Konsole antwortet, wiederholt aber dieselben Werte. UniFi-Konsolen setzen die Messung zeitweise aus: An einer UDM Pro wurden Pausen von bis zu 45 Sekunden gemessen. Mit dem nächsten neuen Wert läuft der Graph von selbst weiter. Bis dahin steht statt der Zahlen ein Strich.
+Der Router antwortet, wiederholt aber dieselben Werte. UniFi-Konsolen setzen die Messung zeitweise aus: An einer UDM Pro wurden Pausen von bis zu 45 Sekunden gemessen. Mit dem nächsten neuen Wert läuft der Graph von selbst weiter. Bis dahin steht statt der Zahlen ein Strich.
 
 ### Anmeldung fehlgeschlagen
 
 ![Anmeldung fehlgeschlagen](screenshots/de-light/06-sign-in-failed.png)
 
-Die Konsole lehnt den API-Schlüssel ab. Leg einen neuen Schlüssel an und trag ihn in den Einstellungen ein.
+Der Router lehnt die Anmeldung ab. Leg bei UniFi einen neuen API-Schlüssel an und trag ihn in den Einstellungen ein.
 
 ### Hilft das nicht?
 
@@ -77,4 +83,4 @@ Stell Fragen zur Einrichtung in den [GitHub Discussions](https://github.com/appb
 
 ## Datenschutz
 
-WellenBieger spricht nur mit deiner Konsole. Adresse, API-Schlüssel und bestätigtes Zertifikat liegen im Schlüsselbund deines Macs. **Verbindung entfernen** in den Einstellungen löscht sie. Die App enthält kein Tracking und keine Analyse und speichert keinen Verlauf des Datenverkehrs.
+WellenBieger spricht nur mit deinem Router. Adresse, API-Schlüssel (bei UniFi) und bestätigtes Zertifikat liegen im Schlüsselbund deines Macs, getrennt für UniFi und FRITZ!Box. **Verbindung entfernen** in den Einstellungen löscht die des gewählten Routers. Die App enthält kein Tracking und keine Analyse und speichert keinen Verlauf des Datenverkehrs.

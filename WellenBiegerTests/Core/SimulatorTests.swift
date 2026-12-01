@@ -19,8 +19,19 @@ struct SimulatorTests {
         #expect(try respond(path).1.statusCode == 404)
     }
 
-    @Test func rejectsInvalidRecording() {
-        #expect(throws: (any Error).self) { try Simulator(recording: Data("[]".utf8)) }
+    @Test func replaysTextByAction() throws {
+        let simulator = try Simulator(recording: Data(##"{"/a": ["plain"], "/a#Get": ["<x/>"]}"##.utf8))
+        var request = URLRequest(url: try #require(URL(string: "https://console.test/a")))
+        #expect(try simulator.respond(to: request).0 == Data("plain".utf8))
+        request.setValue("urn:x:1#Get", forHTTPHeaderField: "SOAPAction")
+        #expect(try simulator.respond(to: request).0 == Data("<x/>".utf8))
+        request.setValue("urn:x:1#Set", forHTTPHeaderField: "SOAPAction")
+        #expect(try simulator.respond(to: request).1.statusCode == 404)
+    }
+
+    @Test(arguments: ["[]", #"{"/a": [1]}"#])
+    func rejectsInvalidRecording(json: String) {
+        #expect(throws: (any Error).self) { try Simulator(recording: Data(json.utf8)) }
     }
 
     private func respond(_ path: String) throws -> (Data, HTTPURLResponse) {

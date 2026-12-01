@@ -40,6 +40,7 @@ final class ScreenshotUITests: XCTestCase {
         capture("04-popover", popover)
         capture("05-no-connection", popover)
         capture("06-sign-in-failed", popover)
+        capture("08-fritzbox", settings)
         capture("07-menu") { app in
             app.openMenu()
             return app.menus.containing(.menuItem, identifier: "showSettings").firstMatch

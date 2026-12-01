@@ -68,6 +68,26 @@ struct TrafficMonitorTests {
         #expect(!monitor.isStale)
     }
 
+    @Test func repeatedCountersAreStaleOnlyAfterSevenSeconds() async {
+        let plugin = StubPlugin()
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        func poll(_ second: TimeInterval, _ received: UInt64) async {
+            plugin.result.withLock {
+                $0 = .success(Reading(
+                    date: Date(timeIntervalSinceReferenceDate: second), value: .counter(received: received, transmitted: 1)))
+            }
+            _ = await monitor.poll()
+        }
+        await poll(0, 1_000)
+        await poll(3, 4_000)
+        #expect(monitor.current?.download == 8_000)
+        // A device that counts every three seconds repeats its values in between.
+        await poll(5.9, 4_000)
+        #expect(monitor.isLive)
+        await poll(10.1, 4_000)
+        #expect(monitor.isStale)
+    }
+
     @Test func looksForTheDeviceAgainAfterAnUnexpectedResponse() async {
         let plugin = StubPlugin()
         let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)

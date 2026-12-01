@@ -27,10 +27,11 @@ Record new snapshot reference images only for intended UI changes, on the macOS 
 TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all xcodebuild test -project WellenBieger.xcodeproj -scheme WellenBieger -destination platform=macOS -only-testing:WellenBiegerSnapshotTests CODE_SIGN_ENTITLEMENTS=
 ```
 
-Test the UniFi plugin against your own console and measure how often its values change. The scheme `WellenBiegerDeviceTests` isn't part of the normal tests and never runs in GitHub Actions:
+Test a plugin against your own device and measure how often its values change. The scheme `WellenBiegerDeviceTests` isn't part of the normal tests and never runs in GitHub Actions:
 
 ```sh
 scripts/test-unifi-device.sh
+scripts/test-fritzbox-device.sh
 ```
 
 ## Feedback

@@ -32,13 +32,21 @@ struct SettingsView: View {
         .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { values = session.credentials?.values ?? [:] }
+        .onChange(of: session.plugin) {
+            values = session.credentials?.values ?? [:]
+            isInvalid = false
+        }
         .onChange(of: session.credentials) { values = session.credentials?.values ?? [:] }
     }
 
     @ViewBuilder
     private var connection: some View {
         Section {
-            ForEach(UniFiPlugin.signInFields) { field in
+            Picker("settings.plugin", selection: Bindable(session).plugin) {
+                ForEach(PluginKind.allCases) { Text(verbatim: $0.name).tag($0) }
+            }
+            .accessibilityIdentifier("settings.plugin")
+            ForEach(session.plugin.signInFields) { field in
                 let value = Binding(get: { values[field.id, default: ""] }, set: { values[field.id] = $0 })
                 if field.isSecret {
                     SecureField(text: value) { Text(field.label) }
@@ -74,7 +82,7 @@ struct SettingsView: View {
         } header: {
             Text("settings.connection")
         } footer: {
-            Text("settings.connection.help")
+            Text(session.plugin.help)
         }
         .confirmationDialog("settings.remove.question", isPresented: $isRemoving) {
             Button("settings.remove", role: .destructive) { session.removeConnection() }

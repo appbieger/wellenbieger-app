@@ -27,8 +27,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         return AppSession(
             settings: AppSettings(),
-            store: KeychainStore(service: "com.appbieger.WellenBieger", account: UniFiPlugin.id),
-            makePlugin: { UniFiPlugin(credentials: $0) })
+            makeStore: { KeychainStore(service: "com.appbieger.WellenBieger", account: $0.rawValue) },
+            makePlugin: { $0.makePlugin($1) })
     }()
 
     func applicationDidFinishLaunching(_ notification: Notification) {

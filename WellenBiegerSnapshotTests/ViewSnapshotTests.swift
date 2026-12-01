@@ -54,6 +54,12 @@ final class ViewSnapshotTests: XCTestCase {
         try assertSnapshots(SettingsView(session: session(credentials: nil)))
     }
 
+    func testSettingsFritzBox() throws {
+        let session = session(credentials: nil)
+        session.settings.plugin = .fritzbox
+        try assertSnapshots(SettingsView(session: session))
+    }
+
     func testSettingsConnected() async throws {
         let session = session(credentials: Credentials(values: ["address": "console.test", "apiKey": "key"]))
         session.settings.downloadMegabits = 250
@@ -83,8 +89,8 @@ final class ViewSnapshotTests: XCTestCase {
     private func session(credentials: Credentials?, error: PluginError? = nil, storeFails: Bool = false) -> AppSession {
         AppSession(
             settings: AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!),
-            store: FixedStore(credentials: credentials, fails: storeFails)
-        ) { credentials in
+            makeStore: { _ in FixedStore(credentials: credentials, fails: storeFails) }
+        ) { _, credentials in
             UniFiPlugin(signIn: credentials.values) { request in
                 if let error { throw error }
                 // Fits every request of the plugin.

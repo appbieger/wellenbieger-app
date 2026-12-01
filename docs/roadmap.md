@@ -16,6 +16,10 @@ Version 1 does one thing: it shows the main WAN line of one UniFi console live i
 
 The plugin model with connections, trees, and streams exists in the code from the start (see [ADR 0009](adr/0009-model-connections-trees-and-streams.md)), but only the UniFi plugin ships.
 
+## After 1.0.0
+
+- **FRITZ!Box plugin** through IGD, without a password, with a choice of the plugin in the settings (see [ADR 0016](adr/0016-read-fritzbox-throughput-through-igd.md)). One connection at a time, as in the MVP. Version 1.0.0 stays UniFi only.
+
 ## Later
 
 Ideas that are out of scope for version 1 live in [IDEAS.md](../IDEAS.md).
@@ -35,4 +39,5 @@ Ideas that are out of scope for version 1 live in [IDEAS.md](../IDEAS.md).
 ## Known risks
 
 - **Vendor API:** The UniFi throughput comes from the official local API (see [ADR 0014](adr/0014-read-unifi-throughput-from-the-official-local-api.md)). A firmware update can still change it. The simulator can't detect that, so an optional test runs against the developer's own devices.
-- **Update rate:** Measured on a UDM Pro on 2026-12-01 over ten minutes. The console changes its values every 1 to 2 seconds, but pauses at times: 19 % of the time, mostly for 5 to 10 seconds, at most for 30 seconds, and 45 seconds in another run. The official `statistics/latest` endpoint gives the same values with the same pauses, and an open event stream doesn't prevent them. The app treats a value repeated for more than five seconds as no new value.
+- **Update rate of a FRITZ!Box:** A FRITZ!Box 5530 Fiber changes its counters every 3 seconds (see [ADR 0016](adr/0016-read-fritzbox-throughput-through-igd.md)).
+- **Update rate of a UniFi console:** Measured on a UDM Pro on 2026-12-01 over ten minutes. The console changes its values every 1 to 2 seconds, but pauses at times: 19 % of the time, mostly for 5 to 10 seconds, at most for 30 seconds, and 45 seconds in another run. The official `statistics/latest` endpoint gives the same values with the same pauses, and an open event stream doesn't prevent them. The app treats a value repeated for more than five seconds as no new value.

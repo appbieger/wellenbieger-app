@@ -5,7 +5,9 @@ import Observation
 @MainActor
 @Observable
 final class AppSession {
-    typealias MakePlugin = @MainActor (Credentials) -> (any Plugin)?
+    typealias MakePlugin = @MainActor (PluginKind, Credentials) -> (any Plugin)?
+    /// Each plugin keeps its own credentials.
+    typealias MakeStore = @MainActor (PluginKind) -> any CredentialStore
 
     let settings: AppSettings
     /// `nil` until the app is set up.
@@ -14,13 +16,13 @@ final class AppSession {
     /// The Keychain refused to read, save, or delete the credentials.
     private(set) var keychainFailed = false
 
-    private let store: any CredentialStore
+    private let makeStore: MakeStore
     private let makePlugin: MakePlugin
     private var polling: Task<Void, Never>?
 
-    init(settings: AppSettings, store: any CredentialStore, makePlugin: @escaping MakePlugin) {
+    init(settings: AppSettings, makeStore: @escaping MakeStore, makePlugin: @escaping MakePlugin) {
         self.settings = settings
-        self.store = store
+        self.makeStore = makeStore
         self.makePlugin = makePlugin
     }
 
@@ -28,6 +30,18 @@ final class AppSession {
         get { settings.isDemo }
         set {
             settings.isDemo = newValue
+            start()
+        }
+    }
+
+    private var store: any CredentialStore { makeStore(settings.plugin) }
+
+    var plugin: PluginKind {
+        get { settings.plugin }
+        set {
+            guard newValue != settings.plugin else { return }
+            settings.plugin = newValue
+            credentials = nil
             start()
         }
     }
@@ -55,7 +69,7 @@ final class AppSession {
         var new = Credentials(values: values)
         // A confirmed certificate belongs to the sign-in it was confirmed for.
         if values == credentials?.values { new.confirmedFingerprint = credentials?.confirmedFingerprint }
-        guard makePlugin(new) != nil else { return false }
+        guard makePlugin(plugin, new) != nil else { return false }
         return save(new)
     }
 
@@ -87,7 +101,7 @@ final class AppSession {
         stop()
         if settings.isDemo {
             monitor = try? TrafficMonitor.demo()
-        } else if let credentials, let plugin = makePlugin(credentials) {
+        } else if let credentials, let plugin = makePlugin(settings.plugin, credentials) {
             monitor = TrafficMonitor(plugin: plugin, manualScale: settings.scale, isDemo: false)
         }
         guard let monitor else { return }

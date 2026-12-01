@@ -12,10 +12,12 @@ final class TrafficMonitor {
     /// What the user set for the line.
     var manualScale: Bandwidth?
     let isDemo: Bool
+    let graphDelay: TimeInterval
 
     private let plugin: any Plugin
     private var calculator: RateCalculator?
-    private var lastReading: Date?
+    private let pollInterval: Duration
+    private var lastReading: Reading?
     /// A single skipped reading is not worth a message.
     private static let staleDelay: TimeInterval = 2
 
@@ -23,6 +25,8 @@ final class TrafficMonitor {
         self.plugin = plugin
         self.manualScale = manualScale
         self.isDemo = isDemo
+        pollInterval = P.pollInterval
+        graphDelay = P.graphDelay
         connection = Connection(id: UUID(), pluginID: P.id)
     }
 
@@ -34,7 +38,12 @@ final class TrafficMonitor {
     /// The device answers, but its values haven't changed for too long to be current.
     var isStale: Bool {
         guard connection.state == .connected, let lastReading, let lastSample = window.samples.last else { return false }
-        return lastReading.timeIntervalSince(lastSample.date) > Self.staleDelay
+        // Repeated rates give samples until the maximum gap, repeated counters give none at all.
+        let delay = switch lastReading.value {
+        case .rate: Self.staleDelay
+        case .counter: Self.staleDelay + RateCalculator.maximumGap
+        }
+        return lastReading.date.timeIntervalSince(lastSample.date) > delay
     }
 
     /// Whether the app is connected and gets new values.
@@ -45,7 +54,7 @@ final class TrafficMonitor {
         isLive ? window.samples.last : nil
     }
 
-    /// Polls once per second until the task is cancelled.
+    /// Polls until the task is cancelled.
     func run() async {
         while !Task.isCancelled {
             let pause = await poll()
@@ -61,12 +70,12 @@ final class TrafficMonitor {
             guard let stream = connection.automaticStream else { return regularPause }
             let reading = try await plugin.reading(of: stream.id)
             connection.state = .connected
-            lastReading = reading.date
+            lastReading = reading
             self.error = nil
             var calculator = calculator ?? RateCalculator(pointOfView: stream.pointOfView)
             if let sample = calculator.sample(for: reading) { window.append(sample) }
             self.calculator = calculator
-            return regularPause
+            return pollInterval
         } catch {
             if let state = error.connectionState {
                 connection.state = state
@@ -89,7 +98,8 @@ extension TrafficMonitor {
     /// Replaces the samples and the state, for screenshots.
     func freeze(_ window: SampleWindow) {
         self.window = window
-        lastReading = window.samples.last?.date
+        // The value doesn't matter: a rate at the time of the last sample isn't stale.
+        lastReading = window.samples.last.map { Reading(date: $0.date, value: .rate(received: 0, transmitted: 0)) }
     }
 
     func freeze(state: Connection.State, error: PluginError) {

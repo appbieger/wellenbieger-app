@@ -2,7 +2,9 @@
 
 Ideas that are out of scope for the MVP in `docs/roadmap.md`.
 
-- FRITZ!Box plugin (TR-064). The developer owns an old and a new FRITZ!Box for testing.
+- FRITZ!Box: test the old box the developer owns.
+- FRITZ!Box through TR-064, for boxes that transmit no status information over UPnP (see ADR 0016).
+- Find a FRITZ!Box through SSDP.
 - Several streams and several routers at once, for example home and office.
 - More WAN lines, such as a Starlink or LTE backup.
 - Switch ports as streams.

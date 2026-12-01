@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct PopoverView: View {
-    /// The graph runs one poll behind, so that new samples slide in instead of appearing.
-    private static let delay: TimeInterval = 1
     /// The graph moves about 15 points per second, so more frames only cost power.
     private static let frame: TimeInterval = 1.0 / 15
 
@@ -23,7 +21,7 @@ struct PopoverView: View {
                 PopoverContent(
                     window: monitor.window, current: monitor.current, state: monitor.connection.state,
                     isStale: monitor.isStale,
-                    scale: monitor.scale, isDemo: monitor.isDemo, end: end(at: context.date),
+                    scale: monitor.scale, isDemo: monitor.isDemo, end: end(at: context.date, delay: monitor.graphDelay),
                     showMenu: menu.showAtMouse)
             }
         } else {
@@ -31,11 +29,11 @@ struct PopoverView: View {
         }
     }
 
-    private func end(at date: Date) -> Date {
+    private func end(at date: Date, delay: TimeInterval) -> Date {
         #if DEBUG
         if let end = ScreenshotMode.end { return end }
         #endif
-        return date - Self.delay
+        return date - delay
     }
 }
 

@@ -18,6 +18,23 @@
         }
       }
     },
+    "fritzbox.address" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        }
+      }
+    },
     "graph.maximum %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -313,13 +330,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde WellenBieger in den Einstellungen mit deiner UniFi-Konsole, oder sieh dir die App mit aufgezeichnetem Datenverkehr an."
+            "value" : "Verbinde WellenBieger in den Einstellungen mit deiner UniFi-Konsole oder FRITZ!Box, oder sieh dir die App mit aufgezeichnetem Datenverkehr an."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect WellenBieger to your UniFi console in the settings, or try the app with recorded traffic."
+            "value" : "Connect WellenBieger to your UniFi console or FRITZ!Box in the settings, or try the app with recorded traffic."
           }
         }
       }
@@ -364,13 +381,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS kennt das Zertifikat der Konsole nicht. Das ist bei UniFi-Konsolen üblich. Bestätige es nur, wenn der SHA-256-Fingerabdruck zu deiner Konsole gehört. Der API-Schlüssel wird erst danach gesendet."
+            "value" : "macOS kennt das Zertifikat des Geräts nicht. Das ist bei UniFi-Konsolen und FRITZ!Boxen üblich. Bestätige es nur, wenn der SHA-256-Fingerabdruck zu deinem Gerät gehört. WellenBieger verbindet sich erst danach."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS doesn't know the console's certificate, which is common for UniFi consoles. Confirm it only if the SHA-256 fingerprint belongs to your console. The API key is sent only after that."
+            "value" : "macOS doesn't know the device's certificate, which is common for UniFi consoles and FRITZ!Boxes. Confirm it only if the SHA-256 fingerprint belongs to your device. WellenBieger connects only after that."
           }
         }
       }
@@ -415,18 +432,35 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UniFi-Konsole"
+            "value" : "Verbindung"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UniFi console"
+            "value" : "Connection"
           }
         }
       }
     },
-    "settings.connection.help" : {
+    "settings.connection.help.fritzbox" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du brauchst kein Kennwort. In der FRITZ!Box muss „Statusinformationen über UPnP übertragen“ eingeschaltet sein. Die Adresse liegt im Schlüsselbund."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need no password. The FRITZ!Box setting to transmit status information over UPnP has to be on. The address is stored in the Keychain."
+          }
+        }
+      }
+    },
+    "settings.connection.help.unifi" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -500,13 +534,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib eine Adresse ohne http:// und einen API-Schlüssel ein."
+            "value" : "Gib eine gültige Adresse ein, für UniFi ohne http:// und mit einem API-Schlüssel."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter an address without http:// and an API key."
+            "value" : "Enter a valid address, for UniFi without http:// and with an API key."
           }
         }
       }
@@ -545,6 +579,23 @@
         }
       }
     },
+    "settings.plugin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Router"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Router"
+          }
+        }
+      }
+    },
     "settings.remove" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -568,13 +619,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adresse und API-Schlüssel aus dem Schlüsselbund löschen?"
+            "value" : "Anmeldedaten aus dem Schlüsselbund löschen?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete the address and the API key from the Keychain?"
+            "value" : "Delete the sign-in details from the Keychain?"
           }
         }
       }
