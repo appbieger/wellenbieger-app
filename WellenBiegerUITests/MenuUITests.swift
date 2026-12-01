@@ -39,7 +39,9 @@ final class MenuUITests: XCTestCase {
     func testMenuOpensSettings() {
         launch(language: "en")
         openMenu()
-        app.menuItems["Settings…"].click()
+        // The app's own main menu, which is never visible, has a Settings item, too.
+        XCTAssertEqual(app.menuItems["showSettings"].title, "Settings…")
+        app.menuItems["showSettings"].click()
 
         XCTAssertTrue(app.switches["settings.demo"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Connect"].exists)

@@ -42,7 +42,8 @@ final class ViewSnapshotTests: XCTestCase {
     func testSettingsDemo() throws {
         let session = session(credentials: nil)
         session.settings.isDemo = true
-        try assertSnapshots(SettingsView(session: session))
+        // The knob of the switch is one pixel off on the CI runner, which weighs more in a small image.
+        try assertSnapshots(SettingsView(session: session), precision: 0.997)
     }
 
     func testSettingsNew() throws {
@@ -114,7 +115,7 @@ final class ViewSnapshotTests: XCTestCase {
             isDemo: true, end: end, showMenu: {})
     }
 
-    private func assertSnapshots(_ content: some View, testName: String = #function) throws {
+    private func assertSnapshots(_ content: some View, precision: Float = 0.999, testName: String = #function) throws {
         for language in ["de", "en"] {
             for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                 let view = NSHostingView(rootView: content
@@ -127,7 +128,7 @@ final class ViewSnapshotTests: XCTestCase {
 
                 // System controls such as switches render slightly differently on the CI runner's 1x display.
                 assertSnapshot(
-                    of: try render(view), as: .image(precision: 0.999), named: "\(language)-\(name)",
+                    of: try render(view), as: .image(precision: precision), named: "\(language)-\(name)",
                     testName: testName)
             }
         }
