@@ -1,0 +1,1 @@
+unifi,network,bandwidth,monitor,traffic,router,wan,download,upload,speed,graph,internet

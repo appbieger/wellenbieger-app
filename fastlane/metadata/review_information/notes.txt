@@ -1,1 +1,5 @@
-WellenBieger has a built-in demo mode that works offline and needs no account or device. Choose "Try the demo" in the setup assistant.
+WellenBieger is a menu bar app without a Dock icon. Click its icon in the menu bar to open it.
+
+No router or account is needed for the review: click "Start demo" in the popover, or turn on "Demo mode" in the settings. The demo is part of the app, replays recorded traffic, and works offline. Right-click the menu bar item for the menu with the settings.
+
+Outside of the demo, the app connects only to the UniFi console the user enters, in the user's own local network. This is why it asks for local network access.

@@ -1,0 +1,15 @@
+WellenBieger zeigt den Datenverkehr deiner Internetleitung live in der Menüleiste deines Macs: Download und Upload der letzten 20 Sekunden als Graph. Die Werte kommen aus deinem Router. So siehst du, was dein ganzes Netz verbraucht, nicht nur dein Mac.
+
+Der Maßstab ist die Bandbreite deiner Leitung. Reicht der Graph bis an den Rand, ist die Leitung voll.
+
+• Mini-Graph oder Zahlen in der Menüleiste
+• Geglätteter Graph der letzten 20 Sekunden, Download und Upload in festen Farben
+• Liest direkt aus deiner UniFi-Konsole im lokalen Netz, ohne Cloud-Dienst
+• Adresse und API-Schlüssel bleiben im Schlüsselbund deines Macs
+• Selbstsignierte Zertifikate erst nach deiner Bestätigung
+• Wird grau, sobald die Verbindung abbricht
+• Eingebaute Demo ohne Router
+• Kein Tracking, keine Analyse, kein Verlauf
+• Open Source, auf Deutsch und Englisch
+
+Erfordert eine UniFi-Konsole in deinem lokalen Netz und einen lokalen API-Schlüssel. Die Werte stammen aus einer Schnittstelle, die Ubiquiti nicht dokumentiert. Ein Firmware-Update kann sie ändern. WellenBieger ist ein unabhängiges Projekt und steht in keiner Verbindung zu Ubiquiti Inc.

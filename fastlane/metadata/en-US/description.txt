@@ -1,0 +1,15 @@
+WellenBieger shows the traffic of your internet line live in the menu bar of your Mac: download and upload of the last 20 seconds as a graph. It reads the values from your router, so you see what your whole network uses, not just your Mac.
+
+The scale is the bandwidth of your line. If the graph reaches the edge, the line is full.
+
+• Mini graph or numbers in the menu bar
+• Smooth graph of the last 20 seconds, with download and upload in fixed colors
+• Reads directly from your UniFi console in the local network, with no cloud service
+• Address and API key stay in the Keychain of your Mac
+• Self-signed certificates only after you confirm them
+• Turns gray as soon as the connection is lost
+• Built-in demo without a router
+• No tracking, no analytics, no traffic history
+• Open source, in English and German
+
+Requires a UniFi console in your local network and a local API key. The values come from an interface that Ubiquiti doesn't document, so a firmware update can change it. WellenBieger is an independent project and isn't affiliated with Ubiquiti Inc.

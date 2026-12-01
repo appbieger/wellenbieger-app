@@ -7,6 +7,11 @@ struct AppBundleTests {
         #expect(Bundle.main.object(forInfoDictionaryKey: "LSUIElement") as? Bool == true)
     }
 
+    /// Only Apple's HTTPS and SHA-256, both exempt from export documentation.
+    @Test func appDeclaresNoNonExemptEncryption() {
+        #expect(Bundle.main.object(forInfoDictionaryKey: "ITSAppUsesNonExemptEncryption") as? Bool == false)
+    }
+
     @Test func germanAndEnglishStringsHaveTheSameKeys() throws {
         let german = try strings(for: "de")
         let english = try strings(for: "en")

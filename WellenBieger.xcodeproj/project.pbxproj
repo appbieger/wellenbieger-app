@@ -464,6 +464,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = WellenBieger/WellenBieger.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "WellenBieger reads the traffic from your router in the local network.";
@@ -481,6 +482,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = WellenBieger/WellenBieger.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "WellenBieger reads the traffic from your router in the local network.";
