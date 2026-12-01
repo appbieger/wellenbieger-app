@@ -22,6 +22,13 @@ struct UniFiPlugin: Plugin {
         self.transport = transport
     }
 
+    /// Connects to a real console.
+    init?(credentials: Credentials) {
+        guard let host = Self.baseURL(address: credentials.values["address", default: ""])?.host() else { return nil }
+        let network = NetworkTransport(host: host, confirmedFingerprint: credentials.confirmedFingerprint)
+        self.init(signIn: credentials.values, transport: { try await network.send($0) })
+    }
+
     /// Accepts a host with an optional port, with or without `https://`.
     static func baseURL(address: String) -> URL? {
         var host = address.trimmingCharacters(in: .whitespacesAndNewlines)

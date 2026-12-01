@@ -6,24 +6,29 @@ struct WellenBiegerApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            PopoverView(monitor: delegate.monitor, showMenu: delegate.menu.showAtMouse)
+            PopoverView(session: delegate.session, menu: delegate.menu)
         } label: {
-            MenuBarLabel(monitor: delegate.monitor)
+            MenuBarLabel(session: delegate.session, menu: delegate.menu)
         }
         .menuBarExtraStyle(.window)
+
+        Settings {
+            SettingsView(session: delegate.session)
+        }
     }
 }
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let menu = AppMenu()
-    /// Demo mode only, until the settings can hold a connection.
-    let monitor: TrafficMonitor = {
-        do { return try .demo() } catch { fatalError("The recording in the app bundle is damaged: \(error)") }
-    }()
+    let session = AppSession(
+        settings: AppSettings(),
+        store: KeychainStore(service: "com.appbieger.WellenBieger", account: UniFiPlugin.id),
+        makePlugin: { UniFiPlugin(credentials: $0) })
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         menu.handleRightClicks()
-        Task { await monitor.run() }
+        // Unit tests run inside the app and must not use the developer's own connection.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil { session.start() }
     }
 }

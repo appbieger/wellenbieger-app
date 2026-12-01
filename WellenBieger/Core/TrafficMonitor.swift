@@ -7,10 +7,13 @@ import Observation
 final class TrafficMonitor {
     private(set) var connection: Connection
     private(set) var window = SampleWindow()
+    /// Why the last poll failed, or `nil` if it succeeded.
+    private(set) var error: PluginError?
+    /// What the user set for the line.
+    var manualScale: Bandwidth?
     let isDemo: Bool
 
     private let plugin: any Plugin
-    private let manualScale: Bandwidth?
     private var calculator: RateCalculator?
 
     init<P: Plugin>(plugin: P, manualScale: Bandwidth?, isDemo: Bool) {
@@ -46,12 +49,16 @@ final class TrafficMonitor {
             guard let stream = connection.automaticStream else { return regularPause }
             let reading = try await plugin.reading(of: stream.id)
             connection.state = .connected
+            self.error = nil
             var calculator = calculator ?? RateCalculator(pointOfView: stream.pointOfView)
             if let sample = calculator.sample(for: reading) { window.append(sample) }
             self.calculator = calculator
             return regularPause
         } catch {
-            if let state = error.connectionState { connection.state = state }
+            if let state = error.connectionState {
+                connection.state = state
+                self.error = error
+            }
             if case .rateLimited(let seconds?) = error {
                 return max(regularPause, .seconds(min(seconds, 60)))
             }

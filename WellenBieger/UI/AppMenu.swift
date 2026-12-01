@@ -3,6 +3,7 @@ import AppKit
 /// The menu of the menu bar item: a right-click or the More button opens it.
 @MainActor
 final class AppMenu: NSObject {
+    var openSettings: () -> Void = {}
     private var monitor: Any?
 
     /// `MenuBarExtra` has no menu for the right mouse button, so the app handles clicks on its status item itself.
@@ -34,10 +35,18 @@ final class AppMenu: NSObject {
         }
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(
+            title: String(localized: "menu.settings"), action: #selector(showSettings), keyEquivalent: ","))
+        menu.addItem(NSMenuItem(
             title: String(localized: "menu.feedback"), action: #selector(giveFeedback), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: String(localized: "menu.quit"), action: #selector(quit), keyEquivalent: "q"))
         for item in menu.items { item.target = self }
         return menu
+    }
+
+    /// Without a Dock icon, the app has to come to the front itself.
+    @objc func showSettings() {
+        NSApp.activate()
+        openSettings()
     }
 
     @objc private func selectStyle(_ item: NSMenuItem) {

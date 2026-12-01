@@ -4,16 +4,21 @@ struct PopoverView: View {
     /// The graph runs one poll behind, so that new samples slide in instead of appearing.
     private static let delay: TimeInterval = 1
 
-    let monitor: TrafficMonitor
-    let showMenu: () -> Void
+    let session: AppSession
+    let menu: AppMenu
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: reduceMotion ? 1 : 1.0 / 30)) { context in
-            PopoverContent(
-                window: monitor.window, current: monitor.current, state: monitor.connection.state,
-                scale: monitor.scale, isDemo: monitor.isDemo, end: context.date - Self.delay, showMenu: showMenu)
+        if let monitor = session.monitor {
+            TimelineView(.animation(minimumInterval: reduceMotion ? 1 : 1.0 / 30)) { context in
+                PopoverContent(
+                    window: monitor.window, current: monitor.current, state: monitor.connection.state,
+                    scale: monitor.scale, isDemo: monitor.isDemo, end: context.date - Self.delay,
+                    showMenu: menu.showAtMouse)
+            }
+        } else {
+            NotSetUpView(openSettings: menu.showSettings, startDemo: { session.isDemo = true })
         }
     }
 }
@@ -101,7 +106,7 @@ struct PopoverContent: View {
             } else if state == .connected {
                 Text("graph.noScale").foregroundStyle(.secondary)
             }
-            if let message {
+            if let message = state.message {
                 Label(message.text, systemImage: message.symbol)
                     .padding(8)
                     .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
@@ -115,13 +120,37 @@ struct PopoverContent: View {
             .font(.caption)
             .foregroundStyle(.secondary)
     }
+}
 
-    private var message: (text: LocalizedStringKey, symbol: String)? {
-        switch state {
+extension Optional<Connection.State> {
+    /// What the app says about a connection, or `nil` if it works.
+    var message: (text: LocalizedStringKey, symbol: String)? {
+        switch self {
         case .connected: nil
         case .unreachable: ("state.unreachable", "wifi.slash")
         case .unauthorized: ("state.unauthorized", "key.slash")
         case nil: ("state.connecting", "ellipsis")
         }
+    }
+}
+
+/// What the popover shows before the app is set up.
+struct NotSetUpView: View {
+    let openSettings: () -> Void
+    let startDemo: () -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("notSetUp.title").font(.headline)
+            Text("notSetUp.help")
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("menu.settings", action: openSettings)
+                .buttonStyle(.borderedProminent)
+            Button("notSetUp.demo", action: startDemo)
+        }
+        .padding()
+        .frame(width: 320)
     }
 }

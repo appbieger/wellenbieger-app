@@ -35,6 +35,62 @@ final class ViewSnapshotTests: XCTestCase {
         }.padding(4))
     }
 
+    func testNotSetUp() throws {
+        try assertSnapshots(NotSetUpView(openSettings: {}, startDemo: {}))
+    }
+
+    func testSettingsDemo() throws {
+        let session = session(credentials: nil)
+        session.settings.isDemo = true
+        try assertSnapshots(SettingsView(session: session))
+    }
+
+    func testSettingsNew() throws {
+        try assertSnapshots(SettingsView(session: session(credentials: nil)))
+    }
+
+    func testSettingsConnected() async throws {
+        let session = session(credentials: Credentials(values: ["address": "console.test", "apiKey": "key"]))
+        session.settings.downloadMegabits = 250
+        session.settings.uploadMegabits = 40
+        session.start()
+        _ = await session.monitor?.poll()
+        try assertSnapshots(SettingsView(session: session))
+        session.stop()
+    }
+
+    func testSettingsCertificate() async throws {
+        let session = session(
+            credentials: Credentials(values: ["address": "console.test", "apiKey": "key"]),
+            error: .untrustedCertificate(fingerprint: Array(repeating: "A1", count: 32).joined(separator: ":")))
+        session.start()
+        _ = await session.monitor?.poll()
+        try assertSnapshots(SettingsView(session: session))
+        session.stop()
+    }
+
+    private func session(credentials: Credentials?, error: PluginError? = nil) -> AppSession {
+        AppSession(
+            settings: AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!),
+            store: FixedStore(credentials: credentials)
+        ) { credentials in
+            UniFiPlugin(signIn: credentials.values) { request in
+                if let error { throw error }
+                let body = #"{"data": [{"subsystem": "www", "rx_bytes-r": 1, "tx_bytes-r": 2}]}"#
+                return (Data(body.utf8), HTTPURLResponse(
+                    url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            }
+        }
+    }
+
+    private struct FixedStore: CredentialStore {
+        let credentials: Credentials?
+
+        func load() -> Credentials? { credentials }
+        func save(_ credentials: Credentials) {}
+        func delete() {}
+    }
+
     private let scale = Bandwidth(download: 100_000_000, upload: 40_000_000)!
 
     /// Peaks, a full line, and a gap.
@@ -63,7 +119,9 @@ final class ViewSnapshotTests: XCTestCase {
             for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                 let view = NSHostingView(rootView: content
                     .background(Color(nsColor: .windowBackgroundColor))
-                    .environment(\.locale, Locale(identifier: language)))
+                    .environment(\.locale, Locale(identifier: language))
+                    // Not the settings of whoever runs the tests.
+                    .defaultAppStorage(UserDefaults(suiteName: UUID().uuidString)!))
                 view.appearance = NSAppearance(named: appearance)
                 view.frame.size = view.fittingSize
 

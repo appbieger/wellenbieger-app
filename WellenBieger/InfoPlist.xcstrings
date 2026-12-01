@@ -1,0 +1,23 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellenBieger liest den Datenverkehr aus deinem Router im lokalen Netz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellenBieger reads the traffic from your router in the local network."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

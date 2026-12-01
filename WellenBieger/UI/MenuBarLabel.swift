@@ -16,9 +16,35 @@ enum MenuBarStyle: String, CaseIterable {
         case .numbers: String(localized: "menu.style.numbers")
         }
     }
+
+    var titleKey: LocalizedStringKey {
+        switch self {
+        case .graph: "menu.style.graph"
+        case .numbers: "menu.style.numbers"
+        }
+    }
 }
 
 struct MenuBarLabel: View {
+    let session: AppSession
+    let menu: AppMenu
+    @Environment(\.openSettings) private var openSettings
+
+    var body: some View {
+        Group {
+            if let monitor = session.monitor {
+                TrafficLabel(monitor: monitor)
+            } else {
+                Image(systemName: "waveform.path.ecg")
+                    .accessibilityLabel(Text("menuBar.accessibility.notSetUp"))
+            }
+        }
+        // The label is the one view that always exists, so it passes the action on to the AppKit menu.
+        .onAppear { menu.openSettings = { openSettings() } }
+    }
+}
+
+private struct TrafficLabel: View {
     let monitor: TrafficMonitor
     @AppStorage(MenuBarStyle.key) private var style = MenuBarStyle.graph
 

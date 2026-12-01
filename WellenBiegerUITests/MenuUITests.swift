@@ -36,6 +36,15 @@ final class MenuUITests: XCTestCase {
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 5))
     }
 
+    func testMenuOpensSettings() {
+        launch(language: "en")
+        openMenu()
+        app.menuItems["Settings…"].click()
+
+        XCTAssertTrue(app.switches["settings.demo"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Connect"].exists)
+    }
+
     func testQuitQuitsApp() {
         launch(language: "en")
         openMenu()
@@ -47,7 +56,7 @@ final class MenuUITests: XCTestCase {
     private var statusItem: XCUIElement { app.menuBars.statusItems.firstMatch }
 
     private func launch(language: String) {
-        app.launchArguments = ["-AppleLanguages", "(\(language))"]
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-isDemo", "YES"]
         app.launch()
     }
 
