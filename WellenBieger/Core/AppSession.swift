@@ -1,26 +1,34 @@
 import Foundation
 import Observation
 
-/// Runs the monitor that fits the settings and the stored credentials.
+/// Runs all connections, or the demo (ADR 0017).
 @MainActor
 @Observable
 final class AppSession {
-    typealias MakePlugin = @MainActor (PluginKind, Credentials) -> (any Plugin)?
-    /// Each plugin keeps its own credentials.
-    typealias MakeStore = @MainActor (PluginKind) -> any CredentialStore
+    /// The store for the credentials of the connection with an ID.
+    typealias MakeStore = @MainActor (String) -> any CredentialStore
+
+    /// A running connection as the popover and the menu bar show it.
+    struct Chart: Identifiable {
+        let id: String
+        let name: String
+        let monitor: TrafficMonitor
+        let isInMenuBar: Bool
+    }
 
     let settings: AppSettings
-    /// `nil` until the app is set up.
-    private(set) var monitor: TrafficMonitor?
-    private(set) var credentials: Credentials?
-    /// The Keychain refused to read, save, or delete the credentials.
+    private(set) var connections: [ConnectionController] = []
+    /// The Keychain refused to read the connection from before ADR 0017.
     private(set) var keychainFailed = false
 
     private let makeStore: MakeStore
-    private let makePlugin: MakePlugin
-    private var polling: Task<Void, Never>?
+    private let makePlugin: ConnectionController.MakePlugin
+    private var demo: [Chart] = []
+    private var demoPolling: [Task<Void, Never>] = []
 
-    init(settings: AppSettings, makeStore: @escaping MakeStore, makePlugin: @escaping MakePlugin) {
+    init(
+        settings: AppSettings, makeStore: @escaping MakeStore, makePlugin: @escaping ConnectionController.MakePlugin
+    ) {
         self.settings = settings
         self.makeStore = makeStore
         self.makePlugin = makePlugin
@@ -34,99 +42,112 @@ final class AppSession {
         }
     }
 
-    private var store: any CredentialStore { makeStore(settings.plugin) }
-
-    var plugin: PluginKind {
-        get { settings.plugin }
-        set {
-            guard newValue != settings.plugin else { return }
-            settings.plugin = newValue
-            credentials = nil
-            start()
+    /// Everything that runs. Empty until the app is set up.
+    var charts: [Chart] {
+        if settings.isDemo { return demo }
+        return connections.compactMap { connection in
+            connection.monitor.map {
+                Chart(
+                    id: connection.id, name: connection.settings.name, monitor: $0,
+                    isInMenuBar: connection.settings.isInMenuBar)
+            }
         }
-    }
-
-    /// The certificate the user has to confirm before the app can connect.
-    var fingerprintToConfirm: String? {
-        guard case .untrustedCertificate(let fingerprint) = monitor?.error else { return nil }
-        return fingerprint
     }
 
     /// Demo mode doesn't touch the Keychain.
     func start() {
-        if !settings.isDemo { access { credentials = try store.load() } }
-        restart()
+        stop()
+        if settings.isDemo {
+            startDemo()
+        } else {
+            load()
+            for connection in connections { connection.start() }
+        }
     }
 
     func stop() {
-        polling?.cancel()
-        polling = nil
-        monitor = nil
+        for connection in connections { connection.stop() }
+        for task in demoPolling { task.cancel() }
+        demoPolling = []
+        demo = []
     }
 
-    /// Stores the values and connects. Returns `false` if the plugin can't use them or the Keychain can't store them.
-    func connect(with values: [String: String]) -> Bool {
-        var new = Credentials(values: values)
-        // A confirmed certificate belongs to the sign-in it was confirmed for.
-        if values == credentials?.values { new.confirmedFingerprint = credentials?.confirmedFingerprint }
-        guard makePlugin(plugin, new) != nil else { return false }
-        return save(new)
+    /// Adds a connection without a sign-in. Returns `nil` while the former connection can't be read, because a new list
+    /// would hide it.
+    func add(_ plugin: PluginKind) -> ConnectionController? {
+        load()
+        guard settings.connections != nil else { return nil }
+        let connection = controller(ConnectionSettings(
+            id: UUID().uuidString, plugin: plugin, name: freeName(for: plugin)))
+        connections.append(connection)
+        save()
+        return connection
     }
 
-    func confirmCertificate(_ fingerprint: String) {
-        guard var new = credentials else { return }
-        new.confirmedFingerprint = fingerprint
-        _ = save(new)
+    /// Deletes the connection and its credentials, unless the Keychain refuses.
+    func remove(_ connection: ConnectionController) {
+        guard connection.delete() else { return }
+        connections.removeAll { $0.id == connection.id }
+        save()
     }
 
-    func removeConnection() {
-        guard access({ try store.delete() }) else { return }
-        credentials = nil
-        restart()
+    func move(from offsets: IndexSet, to offset: Int) {
+        // Without SwiftUI's own `move`, which this file doesn't import.
+        let moved = offsets.map { connections[$0] }
+        let before = connections[..<offset].filter { item in !moved.contains { $0.id == item.id } }
+        let after = connections[offset...].filter { item in !moved.contains { $0.id == item.id } }
+        connections = before + moved + after
+        save()
     }
 
-    func applyScale() {
-        guard let monitor, !monitor.isDemo else { return }
-        monitor.manualScale = settings.scale
-    }
-
-    private func save(_ new: Credentials) -> Bool {
-        guard access({ try store.save(new) }) else { return false }
-        credentials = new
-        restart()
-        return true
-    }
-
-    private func restart() {
-        stop()
-        if settings.isDemo {
-            monitor = try? TrafficMonitor.demo()
-        } else if let credentials, let plugin = makePlugin(settings.plugin, credentials) {
-            monitor = TrafficMonitor(plugin: plugin, manualScale: settings.scale, isDemo: false)
+    /// Builds the list once. Takes over the connections from before ADR 0017 first.
+    private func load() {
+        guard connections.isEmpty else { return }
+        if settings.connections == nil {
+            do {
+                let former = try PluginKind.allCases.filter { try makeStore($0.rawValue).load() != nil }
+                settings.adopt(former)
+                keychainFailed = false
+            } catch {
+                keychainFailed = true
+            }
         }
-        guard let monitor else { return }
-        polling = Task { await monitor.run() }
+        connections = settings.connections?.map(controller) ?? []
     }
 
-    @discardableResult
-    private func access(_ body: () throws -> Void) -> Bool {
-        do {
-            try body()
-            keychainFailed = false
-        } catch {
-            keychainFailed = true
+    private func controller(_ settings: ConnectionSettings) -> ConnectionController {
+        ConnectionController(
+            settings: settings, store: makeStore(settings.id), makePlugin: makePlugin,
+            settingsChanged: { [weak self] in self?.save() })
+    }
+
+    private func save() {
+        settings.connections = connections.map(\.settings)
+    }
+
+    private func freeName(for plugin: PluginKind) -> String {
+        let taken = Set(connections.map(\.settings.name))
+        if !taken.contains(plugin.name) { return plugin.name }
+        return (2...).lazy.map { "\(plugin.name) \($0)" }.first { !taken.contains($0) } ?? plugin.name
+    }
+
+    private func startDemo() {
+        let monitors: [(PluginKind, () throws -> TrafficMonitor)] = [
+            (.unifi, { try .demo() }), (.fritzbox, { try .fritzBoxDemo() }),
+        ]
+        demo = monitors.compactMap { plugin, make in
+            (try? make()).map { Chart(id: plugin.rawValue, name: plugin.name, monitor: $0, isInMenuBar: true) }
         }
-        return !keychainFailed
+        demoPolling = demo.map { chart in Task { await chart.monitor.run() } }
     }
 }
 
 #if DEBUG
 extension AppSession {
-    /// Shows a monitor without polling it, for screenshots.
-    func show(_ monitor: TrafficMonitor, credentials: Credentials?) {
+    /// Shows connections without starting them, for screenshots.
+    func show(demo: [Chart]) {
         stop()
-        self.monitor = monitor
-        self.credentials = credentials
+        self.demo = demo
     }
 }
 #endif

@@ -1,6 +1,6 @@
 # WellenBieger user guide
 
-WellenBieger shows the traffic of your internet line live in the macOS menu bar: download and upload of the last 20 seconds, read directly from your UniFi console or FRITZ!Box instead of your Mac. Requires macOS 14 Sonoma or later.
+WellenBieger shows the traffic of your internet line live in the macOS menu bar: download and upload of the last 20 seconds, read directly from your UniFi consoles and FRITZ!Boxes instead of your Mac. Requires macOS 14 Sonoma or later.
 
 > The UI tests generate the screenshots in this guide from recorded traffic. Until a screenshot exists, its image is missing.
 
@@ -19,7 +19,7 @@ Other devices are community-supported, without warranty.
 
    ![Popover before the setup](screenshots/en-light/01-not-set-up.png)
 
-2. Choose the router. Enter its address, for example its host name, and for UniFi the API key. Click **Connect**. macOS may ask once for access to your local network. Allow it, or WellenBieger can't reach the router.
+2. In the settings, open **Connections**, click **Add**, and choose the kind of router. Enter its address, for example its host name, and for UniFi the API key. Click **Connect**. macOS may ask once for access to your local network. Allow it, or WellenBieger can't reach the router.
 
    ![Settings for a FRITZ!Box](screenshots/en-light/08-fritzbox.png)
 
@@ -29,19 +29,27 @@ Other devices are community-supported, without warranty.
 
    ![Certificate confirmation](screenshots/en-light/03-certificate.png)
 
-4. Enter the bandwidth of your line for download and upload in Mbit/s. It's the maximum of the graph. Without both values, WellenBieger uses the bandwidth the router reports, as a FRITZ!Box does, or else shows only numbers.
+4. Give the connection a name if you like, and choose whether it appears in the menu bar. Enter the bandwidth of your line for download and upload in Mbit/s. It's the maximum of the graph. Without both values, WellenBieger uses the bandwidth the router reports, as a FRITZ!Box does, or else shows only numbers.
+
+You can add as many connections as you like, also several of the same kind, and drag them into the order you want. To delete one, select it and click **–** below the list.
 
 To try the app without a router, click **Start demo** or turn on **Demo mode** in the settings. The demo replays recorded traffic.
 
+## General settings
+
+Under **General**, choose what the menu bar shows, and turn the demo on or off.
+
+![General settings](screenshots/en-light/09-general.png)
+
 ## Graph
 
-Click the menu bar item to open the graph of the last 20 seconds. Download is blue and above the line, upload is orange and below it. Each direction has its own maximum: if the graph reaches the edge, the line is full. A gap means that WellenBieger got no values for more than five seconds. A FRITZ!Box gives a new value about every three seconds, so its graph has fewer points and runs about three seconds behind.
+Click the menu bar item to open the graphs of the last 20 seconds, one for each connection. Traffic isn't added up: if one router is behind the other, both show the same traffic. Download is blue and above the line, upload is orange and below it. Each direction has its own maximum: if the graph reaches the edge, the line is full. A gap means that WellenBieger got no values for more than five seconds. A FRITZ!Box gives a new value about every three seconds, so its graph has fewer points and runs about three seconds behind.
 
 ![Graph of the last 20 seconds](screenshots/en-light/04-popover.png)
 
 ## Menu bar
 
-The menu bar shows a small graph or the current download (↓) and upload (↑) in Mbit/s.
+The menu bar shows a small graph or the current download (↓) and upload (↑) in Mbit/s. With several connections, they stand side by side, with the first three letters of their names. If macOS hides the item because the menu bar is full, turn off **Show in the menu bar** for some connections.
 
 ## Menu
 
@@ -83,4 +91,4 @@ Ask setup questions in [GitHub Discussions](https://github.com/appbieger/wellenb
 
 ## Privacy
 
-WellenBieger only talks to your router. The address, the API key for UniFi, and the confirmed certificate are stored in the Keychain of your Mac, separately for UniFi and FRITZ!Box. **Remove Connection** in the settings deletes those of the chosen router. The app has no tracking and no analytics, and it keeps no traffic history.
+WellenBieger only talks to your router. The address, the API key for UniFi, and the confirmed certificate are stored in the Keychain of your Mac, separately for each connection. Removing a connection deletes them. Names, bandwidths, and the order of the connections are stored in the settings of the app. The app has no tracking and no analytics, and it keeps no traffic history.

@@ -23,11 +23,11 @@
 ## User interface
 
 - `TrafficMonitor` polls the stream at the interval of its plugin, once per second by default, and keeps the samples of the last 20 seconds in a `SampleWindow`.
-- `MenuBarLabel` draws the mini graph as an image, because `MenuBarExtra` shows only text and images in the menu bar.
+- `MenuBarLabel` draws the mini graphs, and the numbers of several connections, as one image, because `MenuBarExtra` shows only text and images in the menu bar.
 - `PopoverView` renders the graph one new value behind the clock, so new samples slide in. It stops while the popover is closed, which `WindowVisibility` reports. `TrafficGraph` scales each direction to its own bandwidth (see [ADR 0011](adr/0011-scale-the-graph-manual-then-router.md)).
 - `MenuBarExtra` has no right-click menu. `AppMenu` watches the app's own clicks on the status item window and opens an `NSMenu`.
-- `AppSession` runs the monitor that fits the settings: the demo, the stored connection, or none. It asks for a confirmation when a monitor reports an untrusted certificate.
-- The settings form chooses a plugin and is built from its `signInFields`. `KeychainStore` keeps all values and the confirmed certificate of a plugin in one Keychain item. A change of the sign-in values drops the confirmed certificate.
-- `AppSettings` keeps the demo switch, the chosen plugin, and the manual scale in `UserDefaults`.
+- `AppSession` holds the list of connections and runs them all, or the demo (see [ADR 0017](adr/0017-run-several-connections-in-parallel.md)). A `ConnectionController` runs one connection with its own credentials and monitor, and asks for a confirmation when the monitor reports an untrusted certificate. Connections from before ADR 0017 keep their Keychain item.
+- The form of a connection is built from the `signInFields` of its plugin. `KeychainStore` keeps all values and the confirmed certificate of a connection in one Keychain item. A change of the sign-in values drops the confirmed certificate.
+- `AppSettings` keeps the demo switch and the list of connections, with names and manual scales, in `UserDefaults`.
 - `MenuBarLabel` passes SwiftUI's `openSettings` to `AppMenu`, because an `NSMenu` can't open the `Settings` scene.
 - `ScreenshotMode` (debug builds only) shows fixed states for `ScreenshotUITests`. The graph stands still, so an unchanged screen gives an unchanged image and CI commits nothing.

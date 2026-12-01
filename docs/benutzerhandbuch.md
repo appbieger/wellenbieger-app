@@ -1,6 +1,6 @@
 # WellenBieger-Benutzerhandbuch
 
-WellenBieger zeigt den Datenverkehr deiner Internetleitung live in der macOS-Menüleiste: Download und Upload der letzten 20 Sekunden, direkt aus deiner UniFi-Konsole oder FRITZ!Box statt aus deinem Mac gelesen. Erfordert macOS 14 Sonoma oder neuer.
+WellenBieger zeigt den Datenverkehr deiner Internetleitung live in der macOS-Menüleiste: Download und Upload der letzten 20 Sekunden, direkt aus deinen UniFi-Konsolen und FRITZ!Boxen statt aus deinem Mac gelesen. Erfordert macOS 14 Sonoma oder neuer.
 
 > Die UI-Tests erzeugen die Screenshots in diesem Handbuch aus aufgezeichnetem Datenverkehr. Solange es einen Screenshot noch nicht gibt, fehlt das Bild.
 
@@ -19,7 +19,7 @@ Andere Geräte werden von der Community unterstützt, ohne Gewähr.
 
    ![Popover vor dem Einrichten](screenshots/de-light/01-not-set-up.png)
 
-2. Wähle den Router. Gib seine Adresse, zum Beispiel seinen Hostnamen, und bei UniFi den API-Schlüssel ein. Klick auf **Verbinden**. macOS fragt möglicherweise einmal nach dem Zugriff auf dein lokales Netz. Erlaube ihn, sonst erreicht WellenBieger den Router nicht.
+2. Öffne in den Einstellungen **Verbindungen**, klick auf **Hinzufügen** und wähle die Art des Routers. Gib seine Adresse, zum Beispiel seinen Hostnamen, und bei UniFi den API-Schlüssel ein. Klick auf **Verbinden**. macOS fragt möglicherweise einmal nach dem Zugriff auf dein lokales Netz. Erlaube ihn, sonst erreicht WellenBieger den Router nicht.
 
    ![Einstellungen für eine FRITZ!Box](screenshots/de-light/08-fritzbox.png)
 
@@ -29,19 +29,27 @@ Andere Geräte werden von der Community unterstützt, ohne Gewähr.
 
    ![Zertifikat bestätigen](screenshots/de-light/03-certificate.png)
 
-4. Trag die Bandbreite deiner Leitung für Download und Upload in Mbit/s ein. Sie ist das Maximum des Graphen. Ohne beide Werte nimmt WellenBieger die Bandbreite, die der Router meldet, wie es eine FRITZ!Box tut, oder zeigt sonst nur Zahlen.
+4. Gib der Verbindung auf Wunsch einen Namen und leg fest, ob sie in der Menüleiste erscheint. Trag die Bandbreite deiner Leitung für Download und Upload in Mbit/s ein. Sie ist das Maximum des Graphen. Ohne beide Werte nimmt WellenBieger die Bandbreite, die der Router meldet, wie es eine FRITZ!Box tut, oder zeigt sonst nur Zahlen.
+
+Du kannst beliebig viele Verbindungen hinzufügen, auch mehrere der gleichen Art, und sie in die gewünschte Reihenfolge ziehen. Um eine zu löschen, wähl sie aus und klick unter der Liste auf **–**.
 
 Um die App ohne Router auszuprobieren, klick auf **Demo starten** oder schalte in den Einstellungen den **Demo-Modus** ein. Die Demo spielt aufgezeichneten Datenverkehr ab.
 
+## Allgemeine Einstellungen
+
+Unter **Allgemein** legst du fest, was die Menüleiste zeigt, und schaltest die Demo ein oder aus.
+
+![Allgemeine Einstellungen](screenshots/de-light/09-general.png)
+
 ## Graph
 
-Klick auf den Eintrag in der Menüleiste, um den Graphen der letzten 20 Sekunden zu öffnen. Der Download ist blau und steht über der Linie, der Upload ist orange und steht darunter. Jede Richtung hat ihr eigenes Maximum: Reicht der Graph bis an den Rand, ist die Leitung voll. Eine Lücke bedeutet, dass WellenBieger länger als fünf Sekunden keine Werte bekam. Eine FRITZ!Box liefert etwa alle drei Sekunden einen neuen Wert. Deshalb hat ihr Graph weniger Punkte und läuft etwa drei Sekunden hinterher.
+Klick auf den Eintrag in der Menüleiste, um die Graphen der letzten 20 Sekunden zu öffnen, einen je Verbindung. Der Verkehr wird nicht addiert: Hängt ein Router hinter dem anderen, zeigen beide denselben Verkehr. Der Download ist blau und steht über der Linie, der Upload ist orange und steht darunter. Jede Richtung hat ihr eigenes Maximum: Reicht der Graph bis an den Rand, ist die Leitung voll. Eine Lücke bedeutet, dass WellenBieger länger als fünf Sekunden keine Werte bekam. Eine FRITZ!Box liefert etwa alle drei Sekunden einen neuen Wert. Deshalb hat ihr Graph weniger Punkte und läuft etwa drei Sekunden hinterher.
 
 ![Graph der letzten 20 Sekunden](screenshots/de-light/04-popover.png)
 
 ## Menüleiste
 
-Die Menüleiste zeigt einen kleinen Graphen oder den aktuellen Download (↓) und Upload (↑) in Mbit/s.
+Die Menüleiste zeigt einen kleinen Graphen oder den aktuellen Download (↓) und Upload (↑) in Mbit/s. Mehrere Verbindungen stehen nebeneinander, mit den ersten drei Buchstaben ihres Namens. Blendet macOS den Eintrag aus, weil die Menüleiste voll ist, schalte bei einigen Verbindungen **In der Menüleiste zeigen** aus.
 
 ## Menü
 
@@ -83,4 +91,4 @@ Stell Fragen zur Einrichtung in den [GitHub Discussions](https://github.com/appb
 
 ## Datenschutz
 
-WellenBieger spricht nur mit deinem Router. Adresse, API-Schlüssel (bei UniFi) und bestätigtes Zertifikat liegen im Schlüsselbund deines Macs, getrennt für UniFi und FRITZ!Box. **Verbindung entfernen** in den Einstellungen löscht die des gewählten Routers. Die App enthält kein Tracking und keine Analyse und speichert keinen Verlauf des Datenverkehrs.
+WellenBieger spricht nur mit deinem Router. Adresse, API-Schlüssel (bei UniFi) und bestätigtes Zertifikat liegen im Schlüsselbund deines Macs, getrennt für jede Verbindung. Wenn du eine Verbindung entfernst, werden sie gelöscht. Namen, Bandbreiten und die Reihenfolge der Verbindungen stehen in den Einstellungen der App. Die App enthält kein Tracking und keine Analyse und speichert keinen Verlauf des Datenverkehrs.

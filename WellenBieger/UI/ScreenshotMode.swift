@@ -11,9 +11,15 @@ enum ScreenshotMode {
     /// The moment the graph shows, or `nil` outside of screenshots.
     static let end = screen == nil ? nil : Date(timeIntervalSinceReferenceDate: 25.5)
 
-    private static let fritzboxCredentials = Credentials(
-        values: ["address": "fritz.box"])
-    private static let credentials = Credentials(values: ["address": "console.example", "apiKey": "0123456789abcdef"])
+    static var settingsTab: SettingsTab? {
+        switch screen {
+        case nil, "not-set-up": nil
+        case "general": .general
+        default: .connections
+        }
+    }
+
+    static var selectedConnection: String? { screen == "fritzbox" ? PluginKind.fritzbox.rawValue : nil }
 
     /// A session that never touches the user's settings, Keychain, or network.
     static func makeSession() -> AppSession {
@@ -21,9 +27,14 @@ enum ScreenshotMode {
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         let settings = AppSettings(defaults: defaults)
-        settings.downloadMegabits = 250
-        settings.uploadMegabits = 40
-        if screen == "fritzbox" { settings.plugin = .fritzbox }
+        settings.connections = []
+        if screen != "not-set-up", screen != "popover", screen != "menu" {
+            settings.connections = PluginKind.allCases.map {
+                ConnectionSettings(
+                    id: $0.rawValue, plugin: $0, name: $0.name, downloadMegabits: $0 == .unifi ? 250 : nil,
+                    uploadMegabits: $0 == .unifi ? 40 : nil)
+            }
+        }
         return AppSession(settings: settings, makeStore: { _ in EmptyStore() }, makePlugin: { _, _ in nil })
     }
 
@@ -34,41 +45,45 @@ enum ScreenshotMode {
         default: break
         }
         hideTextCursor()
+        if screen != "not-set-up" { session.start() }
         Task {
-            let monitor = try await recordedMonitor()
+            let unifi = try await recordedMonitor(.demo(isDemo: false), step: 1)
+            let fritzBox = try await recordedMonitor(.fritzBoxDemo(isDemo: false), step: 3)
             switch screen {
             case "popover", "menu":
-                session.show(monitor, credentials: nil)
-            case "settings":
-                session.show(monitor, credentials: credentials)
-            case "fritzbox":
-                session.show(monitor, credentials: fritzboxCredentials)
+                session.settings.isDemo = true
+                session.show(demo: [
+                    .init(id: "unifi", name: PluginKind.unifi.name, monitor: unifi, isInMenuBar: true),
+                    .init(id: "fritzbox", name: PluginKind.fritzbox.name, monitor: fritzBox, isInMenuBar: true),
+                ])
+                return
             case "certificate":
                 let fingerprint = Array(repeating: "AB:CD:EF:12", count: 8).joined(separator: ":")
-                monitor.freeze(state: .unreachable, error: .untrustedCertificate(fingerprint: fingerprint))
-                session.show(monitor, credentials: credentials)
+                unifi.freeze(state: .unreachable, error: .untrustedCertificate(fingerprint: fingerprint))
             case "no-connection":
-                monitor.freeze(state: .unreachable, error: .unreachable)
-                session.show(monitor, credentials: credentials)
+                unifi.freeze(state: .unreachable, error: .unreachable)
             case "sign-in-failed":
-                monitor.freeze(state: .unauthorized, error: .unauthorized)
-                session.show(monitor, credentials: credentials)
+                unifi.freeze(state: .unauthorized, error: .unauthorized)
             default:
                 break
+            }
+            for connection in session.connections {
+                switch connection.settings.plugin {
+                case .unifi: connection.show(unifi, credentials: Credentials(
+                    values: ["address": "console.example", "apiKey": "0123456789abcdef"]))
+                case .fritzbox: connection.show(fritzBox, credentials: Credentials(values: ["address": "fritz.box"]))
+                }
             }
         }
     }
 
-    /// The recording of the demo, at fixed times.
-    private static func recordedMonitor() async throws -> TrafficMonitor {
-        let monitor = try TrafficMonitor.demo(isDemo: screen == "popover" || screen == "menu")
+    /// The recording of a demo, at fixed times.
+    private static func recordedMonitor(_ monitor: TrafficMonitor, step: Int) async throws -> TrafficMonitor {
         var window = SampleWindow()
-        for second in 0...26 {
-            _ = await monitor.poll()
-            guard let sample = monitor.window.samples.last else { continue }
-            window.append(Sample(
-                date: Date(timeIntervalSinceReferenceDate: Double(second)), download: sample.download,
-                upload: sample.upload))
+        for second in stride(from: 0, through: 27, by: step) {
+            let date = Date(timeIntervalSinceReferenceDate: Double(second))
+            guard let sample = await monitor.poll(at: date) else { continue }
+            window.append(sample)
         }
         monitor.freeze(window)
         return monitor

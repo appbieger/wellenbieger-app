@@ -9,25 +9,40 @@ struct AppSettingsTests {
     @Test func startsEmptyAndKeepsValues() {
         let settings = AppSettings(defaults: defaults)
         #expect(!settings.isDemo)
-        #expect(settings.scale == nil)
+        #expect(settings.connections == nil)
 
+        let connection = ConnectionSettings(
+            id: "a", plugin: .fritzbox, name: "Home", downloadMegabits: 250, uploadMegabits: 40.5, isInMenuBar: false)
         settings.isDemo = true
-        settings.downloadMegabits = 250
-        settings.uploadMegabits = 40.5
+        settings.connections = [connection]
 
         let reloaded = AppSettings(defaults: defaults)
         #expect(reloaded.isDemo)
-        #expect(reloaded.scale == Bandwidth(download: 250_000_000, upload: 40_500_000))
+        #expect(reloaded.connections == [connection])
+        #expect(reloaded.connections?.first?.scale == Bandwidth(download: 250_000_000, upload: 40_500_000))
 
-        reloaded.uploadMegabits = nil
-        #expect(AppSettings(defaults: defaults).uploadMegabits == nil)
+        reloaded.connections = []
+        #expect(AppSettings(defaults: defaults).connections == [])
     }
 
     @Test(arguments: [(250, nil), (nil, 40), (0, 40), (250, -1)] as [(Double?, Double?)])
     func scaleNeedsTwoValidValues(download: Double?, upload: Double?) {
+        let connection = ConnectionSettings(
+            id: "a", plugin: .unifi, name: "", downloadMegabits: download, uploadMegabits: upload)
+        #expect(connection.scale == nil)
+    }
+
+    @Test(arguments: [
+        ([.unifi, .fritzbox], [100, nil]), ([.unifi], [100]), ([.fritzbox], [100]), ([], []),
+    ] as [([PluginKind], [Double?])])
+    func adoptsTheFormerScale(plugins: [PluginKind], download: [Double?]) {
+        defaults.set(100.0, forKey: "scaleDownload")
+        defaults.set(50.0, forKey: "scaleUpload")
         let settings = AppSettings(defaults: defaults)
-        settings.downloadMegabits = download
-        settings.uploadMegabits = upload
-        #expect(settings.scale == nil)
+        settings.adopt(plugins)
+        #expect(settings.connections?.map(\.downloadMegabits) == download)
+        #expect(settings.connections?.map(\.id) == plugins.map(\.rawValue))
+        #expect(settings.connections?.allSatisfy(\.isInMenuBar) == true)
+        #expect(AppSettings(defaults: defaults).connections == settings.connections)
     }
 }

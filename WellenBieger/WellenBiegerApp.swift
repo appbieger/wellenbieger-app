@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         return AppSession(
             settings: AppSettings(),
-            makeStore: { KeychainStore(service: "com.appbieger.WellenBieger", account: $0.rawValue) },
+            makeStore: { KeychainStore(service: "com.appbieger.WellenBieger", account: $0) },
             makePlugin: { $0.makePlugin($1) })
     }()
 

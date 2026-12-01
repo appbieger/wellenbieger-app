@@ -5,150 +5,206 @@ import Testing
 
 @MainActor
 struct AppSessionTests {
-    private let settings = AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!)
-    private let store = MemoryStore()
+    private let defaults = UserDefaults(suiteName: UUID().uuidString)!
+    private let stores = Stores()
     private let values = ["address": "console.test", "apiKey": "key"]
+    private let box = ["address": "box.test"]
 
     @Test func isNotSetUpWithoutCredentials() {
         let session = session()
         session.start()
-        #expect(session.monitor == nil)
-        #expect(session.credentials == nil)
+        #expect(session.charts.isEmpty)
+        #expect(session.settings.connections == [])
     }
 
-    @Test func startsWithStoredCredentialsAndScale() {
-        store.content.withLock { $0 = Credentials(values: values) }
-        settings.downloadMegabits = 100
-        settings.uploadMegabits = 40
+    @Test func takesOverFormerConnectionsWithoutMovingThem() {
+        stores["unifi"].content.withLock { $0 = Credentials(values: values, confirmedFingerprint: "AA") }
+        stores["fritzbox"].content.withLock { $0 = Credentials(values: box) }
+        defaults.set(100.0, forKey: "scaleDownload")
+        defaults.set(40.0, forKey: "scaleUpload")
         let session = session()
         session.start()
-        #expect(session.monitor?.isDemo == false)
-        #expect(session.monitor?.scale == settings.scale)
-
-        settings.uploadMegabits = 50
-        session.applyScale()
-        #expect(session.monitor?.scale?.upload == 50_000_000)
+        #expect(session.charts.map(\.id) == ["unifi", "fritzbox"])
+        #expect(session.charts.map(\.name) == ["UniFi", "FRITZ!Box"])
+        #expect(session.connections.first?.credentials?.confirmedFingerprint == "AA")
+        #expect(session.charts[0].monitor.scale == Bandwidth(download: 100_000_000, upload: 40_000_000))
+        #expect(session.charts[1].monitor.scale == nil)
+        #expect(stores["unifi"].content.withLock { $0 }?.values == values)
         session.stop()
     }
 
-    @Test func demoDoesNotReadTheKeychainAndKeepsItsScale() {
-        store.fails.withLock { $0 = true }
-        settings.isDemo = true
-        let session = session()
-        session.start()
-        session.applyScale()
-        #expect(session.monitor?.isDemo == true)
-        #expect(session.monitor?.scale != nil)
-        #expect(!session.keychainFailed)
-
-        store.fails.withLock { $0 = false }
-        session.isDemo = false
-        #expect(session.monitor == nil)
-        #expect(!settings.isDemo)
-    }
-
-    @Test func connectStoresValidValues() {
-        let session = session()
-        #expect(session.connect(with: values))
-        #expect(store.content.withLock { $0 } == Credentials(values: values))
-        #expect(session.monitor != nil)
-        session.stop()
-    }
-
-    @Test func connectRejectsInvalidValues() {
-        let session = session()
-        #expect(!session.connect(with: ["address": "http://console.test", "apiKey": "key"]))
-        #expect(!session.connect(with: ["address": "console.test", "apiKey": ""]))
-        #expect(store.content.withLock { $0 } == nil)
-        #expect(session.monitor == nil)
-        #expect(!session.keychainFailed)
-    }
-
-    @Test func untrustedCertificateNeedsConfirmation() async {
-        let session = session()
-        #expect(session.connect(with: values))
-        _ = await session.monitor?.poll()
-        #expect(session.fingerprintToConfirm == "AA")
-
-        session.confirmCertificate("AA")
-        #expect(store.content.withLock { $0 }?.confirmedFingerprint == "AA")
-        _ = await session.monitor?.poll()
-        #expect(session.fingerprintToConfirm == nil)
-        #expect(session.monitor?.connection.state == .connected)
-        session.stop()
-    }
-
-    @Test func confirmedCertificateEndsWithTheSignIn() {
-        let session = session()
-        _ = session.connect(with: values)
-        session.confirmCertificate("AA")
-        _ = session.connect(with: values)
-        #expect(session.credentials?.confirmedFingerprint == "AA")
-        _ = session.connect(with: ["address": "other.test", "apiKey": "key"])
-        #expect(session.credentials?.confirmedFingerprint == nil)
-        session.stop()
-    }
-
-    @Test func removeConnectionDeletesCredentials() {
-        let session = session()
-        _ = session.connect(with: values)
-        session.removeConnection()
-        #expect(store.content.withLock { $0 } == nil)
-        #expect(session.credentials == nil)
-        #expect(session.monitor == nil)
-    }
-
-    @Test func eachPluginKeepsItsOwnCredentials() {
-        let stores = [PluginKind.unifi: MemoryStore(), .fritzbox: MemoryStore()]
-        let session = AppSession(settings: settings, makeStore: { stores[$0]! }) { $0.makePlugin($1) }
-        #expect(session.plugin == .unifi)
-        #expect(session.connect(with: values))
-        session.plugin = .fritzbox
-        #expect(session.credentials == nil)
-        #expect(session.monitor == nil)
-        let box = ["address": "box.test"]
-        #expect(session.connect(with: box))
-        #expect(stores[.fritzbox]!.content.withLock { $0 }?.values == box)
-        #expect(session.monitor?.connection.pluginID == FritzBoxPlugin.id)
-
-        session.plugin = .unifi
-        #expect(session.credentials?.values == values)
-        session.removeConnection()
-        #expect(stores[.fritzbox]!.content.withLock { $0 } != nil)
-        session.stop()
-    }
-
-    @Test func pluginChoiceIsStored() {
-        let defaults = UserDefaults(suiteName: UUID().uuidString)!
-        #expect(AppSettings(defaults: defaults).plugin == .unifi)
-        AppSettings(defaults: defaults).plugin = .fritzbox
-        #expect(AppSettings(defaults: defaults).plugin == .fritzbox)
-        defaults.set("gone", forKey: "plugin")
-        #expect(AppSettings(defaults: defaults).plugin == .unifi)
-    }
-
-    @Test func keychainFailureIsReported() {
-        store.fails.withLock { $0 = true }
+    @Test func failedTakeoverIsRepeatedAndHidesNothing() {
+        stores["unifi"].content.withLock { $0 = Credentials(values: values) }
+        stores["fritzbox"].fails.withLock { $0 = true }
         let session = session()
         session.start()
         #expect(session.keychainFailed)
-        #expect(!session.connect(with: values))
-        #expect(session.monitor == nil)
+        #expect(session.settings.connections == nil)
+        // A new list would hide the former connection.
+        #expect(session.add(.unifi) == nil)
+        #expect(session.settings.connections == nil)
 
-        store.fails.withLock { $0 = false }
-        #expect(session.connect(with: values))
+        stores["fritzbox"].fails.withLock { $0 = false }
+        session.start()
         #expect(!session.keychainFailed)
+        #expect(session.charts.map(\.id) == ["unifi"])
         session.stop()
     }
 
-    /// A console that answers only after its certificate AA was confirmed.
+    @Test func connectionsRunInParallelWithTheirOwnCredentials() async throws {
+        let session = session()
+        session.start()
+        let unifi = try #require(session.add(.unifi))
+        let second = try #require(session.add(.unifi))
+        let fritzBox = try #require(session.add(.fritzbox))
+        #expect(session.connections.map(\.settings.name) == ["UniFi", "UniFi 2", "FRITZ!Box"])
+        #expect(Set(session.connections.map(\.id)).count == 3)
+        // Nothing is shown before the sign-in.
+        #expect(session.charts.isEmpty)
+
+        #expect(unifi.connect(with: values))
+        #expect(fritzBox.connect(with: box))
+        #expect(session.charts.map(\.id) == [unifi.id, fritzBox.id])
+        #expect(stores[unifi.id].content.withLock { $0 }?.values == values)
+        #expect(stores[fritzBox.id].content.withLock { $0 }?.values == box)
+        #expect(stores[second.id].content.withLock { $0 } == nil)
+
+        // The problem of one connection doesn't touch the other.
+        unifi.confirmCertificate("AA")
+        _ = await unifi.monitor?.poll()
+        _ = await fritzBox.monitor?.poll()
+        #expect(unifi.monitor?.connection.state == .connected)
+        #expect(fritzBox.fingerprintToConfirm == "AA")
+        session.stop()
+    }
+
+    @Test func listSurvivesARestart() throws {
+        let session = session()
+        session.start()
+        let unifi = try #require(session.add(.unifi))
+        #expect(unifi.connect(with: values))
+        unifi.settings.name = "Home"
+        unifi.settings.isInMenuBar = false
+        session.stop()
+
+        let restarted = self.session()
+        restarted.start()
+        #expect(restarted.charts.map(\.name) == ["Home"])
+        #expect(restarted.charts.map(\.isInMenuBar) == [false])
+        restarted.stop()
+    }
+
+    @Test func scaleBelongsToOneConnection() throws {
+        let session = session()
+        session.start()
+        let first = try #require(session.add(.unifi))
+        let second = try #require(session.add(.unifi))
+        #expect(first.connect(with: values) && second.connect(with: values))
+        first.settings.downloadMegabits = 100
+        first.settings.uploadMegabits = 50
+        #expect(first.monitor?.scale == Bandwidth(download: 100_000_000, upload: 50_000_000))
+        #expect(second.monitor?.scale == nil)
+        session.stop()
+    }
+
+    @Test func removingDeletesOnlyThatConnection() throws {
+        let session = session()
+        session.start()
+        let first = try #require(session.add(.unifi))
+        let second = try #require(session.add(.fritzbox))
+        #expect(first.connect(with: values) && second.connect(with: box))
+
+        stores[first.id].fails.withLock { $0 = true }
+        session.remove(first)
+        #expect(session.connections.count == 2)
+        #expect(first.keychainFailed)
+        #expect(first.monitor != nil)
+
+        stores[first.id].fails.withLock { $0 = false }
+        session.remove(first)
+        #expect(session.connections.map(\.id) == [second.id])
+        #expect(session.settings.connections?.map(\.id) == [second.id])
+        #expect(stores[first.id].content.withLock { $0 } == nil)
+        #expect(stores[second.id].content.withLock { $0 } != nil)
+        session.stop()
+    }
+
+    @Test(arguments: [(0, 3, [1, 2, 0]), (2, 0, [2, 0, 1]), (1, 1, [0, 1, 2]), (0, 2, [1, 0, 2])])
+    func movingChangesTheOrder(from: Int, to: Int, expected: [Int]) throws {
+        let session = session()
+        session.start()
+        let ids = try (0..<3).map { _ in try #require(session.add(.unifi)).id }
+        session.move(from: [from], to: to)
+        #expect(session.connections.map(\.id) == expected.map { ids[$0] })
+        #expect(session.settings.connections?.map(\.id) == expected.map { ids[$0] })
+    }
+
+    @Test func demoShowsBothRoutersAndDoesNotReadTheKeychain() async throws {
+        stores["unifi"].fails.withLock { $0 = true }
+        let session = session()
+        session.isDemo = true
+        #expect(session.charts.map(\.name) == ["UniFi", "FRITZ!Box"])
+        #expect(session.charts.allSatisfy { $0.monitor.scale != nil && $0.monitor.isDemo })
+        #expect(!session.keychainFailed)
+        #expect(session.settings.connections == nil)
+
+        stores["unifi"].fails.withLock { $0 = false }
+        session.isDemo = false
+        #expect(session.charts.isEmpty)
+        #expect(session.settings.connections == [])
+    }
+
+    @Test func connectRejectsInvalidValues() throws {
+        let session = session()
+        session.start()
+        let connection = try #require(session.add(.unifi))
+        #expect(!connection.connect(with: ["address": "http://console.test", "apiKey": "key"]))
+        #expect(!connection.connect(with: ["address": "console.test", "apiKey": ""]))
+        #expect(stores[connection.id].content.withLock { $0 } == nil)
+        #expect(connection.monitor == nil)
+        #expect(!connection.keychainFailed)
+    }
+
+    @Test func confirmedCertificateEndsWithTheSignIn() throws {
+        let session = session()
+        session.start()
+        let connection = try #require(session.add(.unifi))
+        _ = connection.connect(with: values)
+        connection.confirmCertificate("AA")
+        _ = connection.connect(with: values)
+        #expect(connection.credentials?.confirmedFingerprint == "AA")
+        _ = connection.connect(with: ["address": "other.test", "apiKey": "key"])
+        #expect(connection.credentials?.confirmedFingerprint == nil)
+        session.stop()
+    }
+
+    @Test func keychainFailureIsReportedPerConnection() throws {
+        let session = session()
+        session.start()
+        let first = try #require(session.add(.unifi))
+        let second = try #require(session.add(.unifi))
+        stores[first.id].fails.withLock { $0 = true }
+        #expect(!first.connect(with: values))
+        #expect(first.keychainFailed)
+        #expect(second.connect(with: values))
+        #expect(!second.keychainFailed)
+
+        stores[first.id].fails.withLock { $0 = false }
+        #expect(first.connect(with: values))
+        #expect(!first.keychainFailed)
+        session.stop()
+    }
+
+    /// Devices that answer only after their certificate AA was confirmed.
     private func session() -> AppSession {
-        AppSession(settings: settings, makeStore: { [store] _ in store }) { _, credentials in
-            UniFiPlugin(signIn: credentials.values) { request in
+        AppSession(
+            settings: AppSettings(defaults: defaults), makeStore: { [stores] in stores[$0] }
+        ) { plugin, credentials in
+            let transport: Transport = { request in
                 guard credentials.confirmedFingerprint == "AA" else {
                     throw PluginError.untrustedCertificate(fingerprint: "AA")
                 }
-                // Fits every request of the plugin.
+                // Fits every request of the UniFi plugin.
                 let body = #"""
                     {"data": [{"id": "11111111-1111-1111-1111-111111111111", "internalReference": "default",
                                "model": "UDM Pro", "features": ["gateway"]}],
@@ -157,7 +213,23 @@ struct AppSessionTests {
                 return (Data(body.utf8), HTTPURLResponse(
                     url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
             }
+            return switch plugin {
+            case .unifi: UniFiPlugin(signIn: credentials.values, transport: transport)
+            case .fritzbox: FritzBoxPlugin(signIn: credentials.values, transport: transport)
+            }
         }
+    }
+}
+
+@MainActor
+private final class Stores {
+    private var stores: [String: MemoryStore] = [:]
+
+    subscript(id: String) -> MemoryStore {
+        if let store = stores[id] { return store }
+        let store = MemoryStore()
+        stores[id] = store
+        return store
     }
 }
 

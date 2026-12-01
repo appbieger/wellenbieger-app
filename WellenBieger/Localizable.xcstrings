@@ -358,6 +358,23 @@
         }
       }
     },
+    "settings.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
     "settings.certificate.confirm" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -432,13 +449,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbindung"
+            "value" : "Anmeldung"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connection"
+            "value" : "Sign-in"
           }
         }
       }
@@ -473,6 +490,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create the API key in UniFi Network under Settings > Control Plane > Integrations. The address and the key are stored in the Keychain."
+          }
+        }
+      }
+    },
+    "settings.connections" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connections"
+          }
+        }
+      }
+    },
+    "settings.connections.demo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Demo-Modus sind deine Verbindungen ausgeblendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your connections are hidden in demo mode."
+          }
+        }
+      }
+    },
+    "settings.connections.none" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füg eine Verbindung hinzu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a connection."
           }
         }
       }
@@ -545,6 +613,23 @@
         }
       }
     },
+    "settings.isInMenuBar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Menüleiste zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in the menu bar"
+          }
+        }
+      }
+    },
     "settings.keychainFailed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -575,6 +660,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show in the menu bar"
+          }
+        }
+      }
+    },
+    "settings.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
           }
         }
       }
@@ -619,13 +721,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anmeldedaten aus dem Schlüsselbund löschen?"
+            "value" : "Verbindung entfernen und ihre Anmeldedaten aus dem Schlüsselbund löschen?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete the sign-in details from the Keychain?"
+            "value" : "Remove the connection and delete its sign-in details from the Keychain?"
           }
         }
       }

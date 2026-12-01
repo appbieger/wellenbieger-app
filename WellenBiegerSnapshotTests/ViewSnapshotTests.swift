@@ -34,8 +34,8 @@ final class ViewSnapshotTests: XCTestCase {
 
     func testMiniGraph() throws {
         try assertSnapshots(HStack {
-            MiniGraph(segments: window.segments, scale: scale, end: end, isLive: true)
-            MiniGraph(segments: window.segments, scale: scale, end: end, isLive: false)
+            MiniGraph(segments: window.segments, scale: scale, end: end, isLive: true).frame(width: 40)
+            MiniGraph(segments: window.segments, scale: scale, end: end, isLive: false).frame(width: 40)
         }.padding(4))
     }
 
@@ -43,53 +43,87 @@ final class ViewSnapshotTests: XCTestCase {
         try assertSnapshots(NotSetUpView(openSettings: {}, startDemo: {}))
     }
 
-    func testSettingsDemo() throws {
-        let session = session(credentials: nil)
-        session.settings.isDemo = true
+    func testPopoverTwoConnections() throws {
+        try assertSnapshots(PopoverContent(
+            charts: [
+                chart(id: "a", name: "UniFi", state: .connected),
+                chart(id: "b", name: "FRITZ!Box", state: .unreachable),
+            ],
+            isDemo: false, showMenu: {}))
+    }
+
+    func testMenuBarTwoConnections() throws {
+        let item = { (id: String, name: String, scale: Bandwidth?) in
+            MenuBarGraphs.Item(
+                id: id, name: name, segments: self.window.segments, scale: scale, end: self.end, isLive: scale != nil)
+        }
+        try assertSnapshots(MenuBarGraphs(items: [item("a", "Uni", scale), item("b", "FRI", nil)]).padding(4))
+    }
+
+    func testMenuBarTwoConnectionsAsNumbers() throws {
+        try assertSnapshots(MenuBarNumbers(items: [
+            .init(id: "a", name: "Uni", download: "12,3", upload: "4,5"),
+            .init(id: "b", name: "FRI", download: "–", upload: "–"),
+        ]).padding(4))
+    }
+
+    func testSettingsGeneral() throws {
         // The knob of the switch is one pixel off on the CI runner, which weighs more in a small image.
-        try assertSnapshots(SettingsView(session: session), precision: 0.997)
+        try assertSnapshots(GeneralSettings(session: session([])), precision: 0.997)
+    }
+
+    func testSettingsNoConnection() throws {
+        try assertSnapshots(ConnectionsSettings(session: session([])))
     }
 
     func testSettingsNew() throws {
-        try assertSnapshots(SettingsView(session: session(credentials: nil)))
+        try assertSnapshots(form(session([nil])))
     }
 
     func testSettingsFritzBox() throws {
-        let session = session(credentials: nil)
-        session.settings.plugin = .fritzbox
-        try assertSnapshots(SettingsView(session: session))
+        try assertSnapshots(form(session([nil], plugin: .fritzbox)))
     }
 
     func testSettingsConnected() async throws {
-        let session = session(credentials: Credentials(values: ["address": "console.test", "apiKey": "key"]))
-        session.settings.downloadMegabits = 250
-        session.settings.uploadMegabits = 40
-        session.start()
-        _ = await session.monitor?.poll()
-        try assertSnapshots(SettingsView(session: session))
+        let session = session([Credentials(values: ["address": "console.test", "apiKey": "key"])])
+        session.connections[0].settings.downloadMegabits = 250
+        session.connections[0].settings.uploadMegabits = 40
+        _ = await session.connections[0].monitor?.poll()
+        try assertSnapshots(form(session))
         session.stop()
     }
 
     func testSettingsCertificate() async throws {
         let session = session(
-            credentials: Credentials(values: ["address": "console.test", "apiKey": "key"]),
+            [Credentials(values: ["address": "console.test", "apiKey": "key"])],
             error: .untrustedCertificate(fingerprint: Array(repeating: "A1", count: 32).joined(separator: ":")))
-        session.start()
-        _ = await session.monitor?.poll()
-        try assertSnapshots(SettingsView(session: session))
+        _ = await session.connections[0].monitor?.poll()
+        try assertSnapshots(form(session))
         session.stop()
     }
 
     func testSettingsKeychainFailed() throws {
-        let session = session(credentials: nil, storeFails: true)
-        session.start()
-        try assertSnapshots(SettingsView(session: session))
+        try assertSnapshots(form(session([nil], storeFails: true)))
     }
 
-    private func session(credentials: Credentials?, error: PluginError? = nil, storeFails: Bool = false) -> AppSession {
-        AppSession(
-            settings: AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!),
-            makeStore: { _ in FixedStore(credentials: credentials, fails: storeFails) }
+    private func form(_ session: AppSession) -> some View {
+        ConnectionForm(connection: session.connections[0])
+            .frame(width: 460)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func session(
+        _ credentials: [Credentials?], plugin: PluginKind = .unifi, error: PluginError? = nil, storeFails: Bool = false
+    ) -> AppSession {
+        let settings = AppSettings(defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        settings.connections = credentials.indices.map {
+            ConnectionSettings(id: "\($0)", plugin: plugin, name: plugin.name)
+        }
+        let session = AppSession(
+            settings: settings,
+            makeStore: { id in
+                FixedStore(credentials: Int(id).flatMap { credentials[$0] }, fails: storeFails)
+            }
         ) { _, credentials in
             UniFiPlugin(signIn: credentials.values) { request in
                 if let error { throw error }
@@ -103,6 +137,8 @@ final class ViewSnapshotTests: XCTestCase {
                     url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
             }
         }
+        session.start()
+        return session
     }
 
     private struct FixedStore: CredentialStore {
@@ -134,11 +170,19 @@ final class ViewSnapshotTests: XCTestCase {
         window: SampleWindow? = nil, state: Connection.State?, isStale: Bool = false, scale: Bandwidth? = Bandwidth(
             download: 100_000_000, upload: 40_000_000)
     ) -> some View {
+        PopoverContent(
+            charts: [chart(window: window, state: state, isStale: isStale, scale: scale)], isDemo: true, showMenu: {})
+    }
+
+    private func chart(
+        id: String = "a", name: String = "UniFi", window: SampleWindow? = nil, state: Connection.State?,
+        isStale: Bool = false, scale: Bandwidth? = Bandwidth(download: 100_000_000, upload: 40_000_000)
+    ) -> PopoverChart {
         let window = window ?? self.window
-        return PopoverContent(
-            window: window, current: state == .connected && !isStale ? window.samples.last : nil, state: state,
-            isStale: isStale, scale: scale,
-            isDemo: true, end: end, showMenu: {})
+        return PopoverChart(
+            id: id, name: name, window: window,
+            current: state == .connected && !isStale ? window.samples.last : nil, state: state, isStale: isStale,
+            scale: scale, end: end)
     }
 
     private func assertSnapshots(_ content: some View, precision: Float = 0.999, testName: String = #function) throws {

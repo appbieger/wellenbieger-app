@@ -16,16 +16,21 @@ struct PopoverView: View {
 
     @ViewBuilder
     private var content: some View {
-        if let monitor = session.monitor {
+        let charts = session.charts
+        if charts.isEmpty {
+            NotSetUpView(openSettings: menu.showSettings, startDemo: { session.isDemo = true })
+        } else {
             TimelineView(.animation(minimumInterval: reduceMotion ? 1 : Self.frame, paused: !isVisible)) { context in
                 PopoverContent(
-                    window: monitor.window, current: monitor.current, state: monitor.connection.state,
-                    isStale: monitor.isStale,
-                    scale: monitor.scale, isDemo: monitor.isDemo, end: end(at: context.date, delay: monitor.graphDelay),
-                    showMenu: menu.showAtMouse)
+                    charts: charts.map { chart in
+                        let monitor = chart.monitor
+                        return PopoverChart(
+                            id: chart.id, name: chart.name, window: monitor.window, current: monitor.current,
+                            state: monitor.connection.state, isStale: monitor.isStale, scale: monitor.scale,
+                            end: end(at: context.date, delay: monitor.graphDelay))
+                    },
+                    isDemo: session.isDemo, showMenu: menu.showAtMouse)
             }
-        } else {
-            NotSetUpView(openSettings: menu.showSettings, startDemo: { session.isDemo = true })
         }
     }
 
@@ -37,28 +42,34 @@ struct PopoverView: View {
     }
 }
 
-/// The popover at one moment.
-struct PopoverContent: View {
+/// One connection at one moment.
+struct PopoverChart: Identifiable {
+    let id: String
+    let name: String
     let window: SampleWindow
     let current: Sample?
     let state: Connection.State?
     var isStale = false
     let scale: Bandwidth?
-    let isDemo: Bool
     let end: Date
-    let showMenu: () -> Void
+}
 
-    @Environment(\.locale) private var locale
+/// The popover at one moment.
+struct PopoverContent: View {
+    /// More connections than this don't fit on a small screen, so they scroll.
+    private static let maximumCharts = 3
+
+    let charts: [PopoverChart]
+    let isDemo: Bool
+    let showMenu: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
-                rate("traffic.download", symbol: "arrow.down", color: Color(.download), current?.download)
-                Spacer()
-                rate("traffic.upload", symbol: "arrow.up", color: Color(.upload), current?.upload)
+            if charts.count > Self.maximumCharts {
+                ScrollView { list }.frame(height: 600)
+            } else {
+                list
             }
-            graph
-                .frame(height: 160)
             HStack {
                 Text("graph.title")
                 if isDemo {
@@ -83,6 +94,45 @@ struct PopoverContent: View {
         }
         .padding()
         .frame(width: 320)
+    }
+
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(charts) { chart in
+                ChartView(chart: chart, showsName: charts.count > 1)
+            }
+        }
+    }
+}
+
+private struct ChartView: View {
+    let chart: PopoverChart
+    /// With a single connection, the name says nothing new.
+    let showsName: Bool
+
+    @Environment(\.locale) private var locale
+
+    private var window: SampleWindow { chart.window }
+    private var current: Sample? { chart.current }
+    private var state: Connection.State? { chart.state }
+    private var isStale: Bool { chart.isStale }
+    private var scale: Bandwidth? { chart.scale }
+    private var end: Date { chart.end }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: showsName ? 6 : 12) {
+            if showsName {
+                Text(verbatim: chart.name).font(.headline).lineLimit(1)
+            }
+            HStack(alignment: .top) {
+                rate("traffic.download", symbol: "arrow.down", color: Color(.download), current?.download)
+                Spacer()
+                rate("traffic.upload", symbol: "arrow.up", color: Color(.upload), current?.upload)
+            }
+            graph
+                .frame(height: showsName ? 110 : 160)
+        }
+        .accessibilityElement(children: .contain)
     }
 
     private func rate(_ title: LocalizedStringKey, symbol: String, color: Color, _ value: Double?) -> some View {

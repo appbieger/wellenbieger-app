@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The plugins the user can choose from.
-enum PluginKind: String, CaseIterable, Identifiable {
+enum PluginKind: String, CaseIterable, Codable, Identifiable, Sendable {
     case unifi
     case fritzbox
 
