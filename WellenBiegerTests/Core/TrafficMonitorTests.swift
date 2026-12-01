@@ -6,14 +6,13 @@ import Testing
 @MainActor
 struct TrafficMonitorTests {
     @Test func demoConnectsAndDeliversSamples() async throws {
-        let monitor = try TrafficMonitor.demo()
+        let monitor = TrafficMonitor(plugin: try #require(DemoPlugin()), manualScale: nil)
         #expect(monitor.connection.state == nil)
         #expect(monitor.current == nil)
 
         _ = await monitor.poll()
         _ = await monitor.poll()
 
-        #expect(monitor.isDemo)
         #expect(monitor.connection.state == .connected)
         #expect(monitor.window.samples.count == 2)
         #expect(monitor.current == monitor.window.samples.last)
@@ -22,7 +21,7 @@ struct TrafficMonitorTests {
 
     @Test func lostConnectionKeepsSamplesButHasNoCurrentTraffic() async {
         let plugin = StubPlugin()
-        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil)
         _ = await monitor.poll()
         #expect(monitor.current?.download == 8)
 
@@ -44,7 +43,7 @@ struct TrafficMonitorTests {
 
     @Test func repeatedValuesAreStaleAndRecover() async {
         let plugin = StubPlugin()
-        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil)
         func poll(_ second: TimeInterval, received: Double = 1) async {
             plugin.result.withLock { $0 = StubPlugin.reading(second: second, received: received) }
             _ = await monitor.poll()
@@ -70,7 +69,7 @@ struct TrafficMonitorTests {
 
     @Test func repeatedCountersAreStaleOnlyAfterSevenSeconds() async {
         let plugin = StubPlugin()
-        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil)
         func poll(_ second: TimeInterval, _ received: UInt64) async {
             plugin.result.withLock {
                 $0 = .success(Reading(
@@ -90,7 +89,7 @@ struct TrafficMonitorTests {
 
     @Test func looksForTheDeviceAgainAfterAnUnexpectedResponse() async {
         let plugin = StubPlugin()
-        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil)
         _ = await monitor.poll()
         #expect(plugin.signIns.withLock { $0 } == 1)
         plugin.result.withLock { $0 = .failure(.unreachable) }
@@ -103,7 +102,7 @@ struct TrafficMonitorTests {
     }
 
     @Test func frozenWindowIsLive() async {
-        let monitor = TrafficMonitor(plugin: StubPlugin(), manualScale: nil, isDemo: false)
+        let monitor = TrafficMonitor(plugin: StubPlugin(), manualScale: nil)
         _ = await monitor.poll()
         var window = SampleWindow()
         window.append(Sample(date: .distantPast, download: 1, upload: 1))
@@ -113,7 +112,7 @@ struct TrafficMonitorTests {
 
     @Test func cancelledRequestKeepsTheState() async {
         let plugin = StubPlugin()
-        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil)
         _ = await monitor.poll()
         plugin.result.withLock { $0 = .failure(.cancelled) }
         _ = await monitor.poll()
@@ -124,7 +123,7 @@ struct TrafficMonitorTests {
     func waitsWhenRateLimited(retryAfter: TimeInterval?, seconds: Int) async {
         let plugin = StubPlugin()
         plugin.result.withLock { $0 = .failure(.rateLimited(retryAfter: retryAfter)) }
-        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil)
         #expect(await monitor.poll() == .seconds(seconds))
     }
 
@@ -133,12 +132,12 @@ struct TrafficMonitorTests {
     func waitsLongerAfterARejectedKey(error: PluginError, seconds: Int) async {
         let plugin = StubPlugin()
         plugin.result.withLock { $0 = .failure(error) }
-        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil, isDemo: false)
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil)
         #expect(await monitor.poll() == .seconds(seconds))
     }
 
     @Test func scaleComesFromRouterWithoutManualValue() async {
-        let monitor = TrafficMonitor(plugin: StubPlugin(), manualScale: nil, isDemo: false)
+        let monitor = TrafficMonitor(plugin: StubPlugin(), manualScale: nil)
         #expect(monitor.scale == nil)
         _ = await monitor.poll()
         #expect(monitor.scale == Bandwidth(download: 100, upload: 40))

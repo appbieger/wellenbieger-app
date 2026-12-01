@@ -460,6 +460,23 @@
         }
       }
     },
+    "settings.connection.help.demo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spielt aufgezeichneten Datenverkehr ab, ohne Anmeldung und ohne Verbindung zu einem Router."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replays recorded traffic, without a sign-in and without connecting to a router."
+          }
+        }
+      }
+    },
     "settings.connection.help.fritzbox" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -511,23 +528,6 @@
         }
       }
     },
-    "settings.connections.demo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im Demo-Modus sind deine Verbindungen ausgeblendet."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your connections are hidden in demo mode."
-          }
-        }
-      }
-    },
     "settings.connections.none" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -541,40 +541,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a connection."
-          }
-        }
-      }
-    },
-    "settings.demo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demo-Modus"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Demo mode"
-          }
-        }
-      }
-    },
-    "settings.demo.help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spielt aufgezeichneten Datenverkehr ab, ohne Verbindung zu einem Router."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Replays recorded traffic without connecting to a router."
           }
         }
       }

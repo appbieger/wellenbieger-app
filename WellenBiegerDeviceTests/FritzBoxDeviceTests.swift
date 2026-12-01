@@ -30,7 +30,7 @@ struct FritzBoxDeviceTests {
     /// Runs the whole monitor, as the app does.
     @Test @MainActor func monitorStaysLive() async throws {
         let monitor = TrafficMonitor(
-            plugin: try plugin(fingerprint: box.fingerprint), manualScale: nil, isDemo: false)
+            plugin: try plugin(fingerprint: box.fingerprint), manualScale: nil)
         var notLive = 0
         for _ in 0..<80 {
             let pause = await monitor.poll()

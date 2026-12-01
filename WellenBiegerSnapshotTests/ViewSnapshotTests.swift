@@ -43,13 +43,14 @@ final class ViewSnapshotTests: XCTestCase {
         try assertSnapshots(NotSetUpView(openSettings: {}, startDemo: {}))
     }
 
-    func testPopoverTwoConnections() throws {
+    func testPopoverSeveralConnections() throws {
         try assertSnapshots(PopoverContent(
             charts: [
                 chart(id: "a", name: "UniFi", state: .connected),
-                chart(id: "b", name: "FRITZ!Box", state: .unreachable),
+                chart(id: "b", name: "FRITZ!Box", state: .unreachable, isDemo: false),
+                chart(id: "c", name: "Demo", state: .connected, isDemo: true),
             ],
-            isDemo: false, showMenu: {}))
+            showMenu: {}))
     }
 
     func testMenuBarTwoConnections() throws {
@@ -68,8 +69,7 @@ final class ViewSnapshotTests: XCTestCase {
     }
 
     func testSettingsGeneral() throws {
-        // The knob of the switch is one pixel off on the CI runner, which weighs more in a small image.
-        try assertSnapshots(GeneralSettings(session: session([])), precision: 0.997)
+        try assertSnapshots(GeneralSettings())
     }
 
     func testSettingsNoConnection() throws {
@@ -82,6 +82,10 @@ final class ViewSnapshotTests: XCTestCase {
 
     func testSettingsFritzBox() throws {
         try assertSnapshots(form(session([nil], plugin: .fritzbox)))
+    }
+
+    func testSettingsDemoDevice() throws {
+        try assertSnapshots(form(session([nil], plugin: .demo)))
     }
 
     func testSettingsConnected() async throws {
@@ -171,18 +175,19 @@ final class ViewSnapshotTests: XCTestCase {
             download: 100_000_000, upload: 40_000_000)
     ) -> some View {
         PopoverContent(
-            charts: [chart(window: window, state: state, isStale: isStale, scale: scale)], isDemo: true, showMenu: {})
+            charts: [chart(window: window, state: state, isStale: isStale, scale: scale, isDemo: true)], showMenu: {})
     }
 
     private func chart(
         id: String = "a", name: String = "UniFi", window: SampleWindow? = nil, state: Connection.State?,
-        isStale: Bool = false, scale: Bandwidth? = Bandwidth(download: 100_000_000, upload: 40_000_000)
+        isStale: Bool = false, scale: Bandwidth? = Bandwidth(download: 100_000_000, upload: 40_000_000),
+        isDemo: Bool = false
     ) -> PopoverChart {
         let window = window ?? self.window
         return PopoverChart(
             id: id, name: name, window: window,
             current: state == .connected && !isStale ? window.samples.last : nil, state: state, isStale: isStale,
-            scale: scale, end: end)
+            scale: scale, end: end, isDemo: isDemo)
     }
 
     private func assertSnapshots(_ content: some View, precision: Float = 0.999, testName: String = #function) throws {

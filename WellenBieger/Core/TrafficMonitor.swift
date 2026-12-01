@@ -11,24 +11,19 @@ final class TrafficMonitor {
     private(set) var error: PluginError?
     /// What the user set for the line.
     var manualScale: Bandwidth?
-    let isDemo: Bool
     let graphDelay: TimeInterval
 
     private let plugin: any Plugin
     private var calculator: RateCalculator?
     private let pollInterval: Duration
     private var lastReading: Reading?
-    #if DEBUG
-    private var frozenCalculator: RateCalculator?
-    #endif
     /// A single skipped reading is not worth a message.
     private static let staleDelay: TimeInterval = 2
 
-    init<P: Plugin>(plugin: P, manualScale: Bandwidth?, isDemo: Bool, pollInterval: Duration = P.pollInterval) {
+    init<P: Plugin>(plugin: P, manualScale: Bandwidth?) {
         self.plugin = plugin
         self.manualScale = manualScale
-        self.isDemo = isDemo
-        self.pollInterval = pollInterval
+        pollInterval = P.pollInterval
         graphDelay = P.graphDelay
         connection = Connection(id: UUID(), pluginID: P.id)
     }
@@ -98,15 +93,6 @@ final class TrafficMonitor {
 
 #if DEBUG
 extension TrafficMonitor {
-    /// Polls as if it were the given time, for screenshots. A recording doesn't know when its values were read.
-    func poll(at date: Date) async -> Sample? {
-        _ = await poll()
-        guard let lastReading, let pointOfView = connection.automaticStream?.pointOfView else { return nil }
-        var calculator = frozenCalculator ?? RateCalculator(pointOfView: pointOfView)
-        defer { frozenCalculator = calculator }
-        return calculator.sample(for: Reading(date: date, value: lastReading.value))
-    }
-
     /// Replaces the samples and the state, for screenshots.
     func freeze(_ window: SampleWindow) {
         self.window = window

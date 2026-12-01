@@ -33,11 +33,11 @@ Other devices are community-supported, without warranty.
 
 You can add as many connections as you like, also several of the same kind, and drag them into the order you want. To delete one, select it and click **–** below the list.
 
-To try the app without a router, click **Start demo** or turn on **Demo mode** in the settings. The demo replays recorded traffic.
+To try the app without a router, click **Start demo**, or add a **Demo** connection in the settings. It replays recorded traffic and runs next to your other connections.
 
 ## General settings
 
-Under **General**, choose what the menu bar shows, and turn the demo on or off.
+Under **General**, choose what the menu bar shows.
 
 ![General settings](screenshots/en-light/09-general.png)
 

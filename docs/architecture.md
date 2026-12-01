@@ -16,6 +16,7 @@
 - `NetworkTransport` accepts a certificate the system rejects only for the configured host and only with the fingerprint the user confirmed. It doesn't follow redirects, so the API key never reaches another address.
 - `UniFiPlugin` finds the gateway through the official Network Integration API and reads its `statistics/latest` (see [ADR 0014](adr/0014-read-unifi-throughput-from-the-official-local-api.md)).
 - `FritzBoxPlugin` reads byte counters and the bandwidth over IGD, without a password (see [ADR 0016](adr/0016-read-fritzbox-throughput-through-igd.md)). It sets its own poll interval and graph delay, because the box counts every three seconds.
+- `DemoPlugin` is a device without a sign-in that replays the recorded UniFi console (see [ADR 0018](adr/0018-make-the-demo-a-device.md)).
 - `PluginKind` lists the plugins the user can choose from and creates them.
 - `WellenBiegerDeviceTests` runs the plugins against real devices, started by `scripts/test-unifi-device.sh` and `scripts/test-fritzbox-device.sh`, which pass the address and the key through the environment.
 - `scripts/record-unifi-fixtures.sh` records the simulator's responses from a real console, locally or through the Site Manager connector, and keeps only the fields the plugin reads. `scripts/record-fritzbox-fixtures.sh` does the same for a FRITZ!Box.
@@ -26,8 +27,8 @@
 - `MenuBarLabel` draws the mini graphs, and the numbers of several connections, as one image, because `MenuBarExtra` shows only text and images in the menu bar.
 - `PopoverView` renders the graph one new value behind the clock, so new samples slide in. It stops while the popover is closed, which `WindowVisibility` reports. `TrafficGraph` scales each direction to its own bandwidth (see [ADR 0011](adr/0011-scale-the-graph-manual-then-router.md)).
 - `MenuBarExtra` has no right-click menu. `AppMenu` watches the app's own clicks on the status item window and opens an `NSMenu`.
-- `AppSession` holds the list of connections and runs them all, or the demo (see [ADR 0017](adr/0017-run-several-connections-in-parallel.md)). A `ConnectionController` runs one connection with its own credentials and monitor, and asks for a confirmation when the monitor reports an untrusted certificate. Connections from before ADR 0017 keep their Keychain item.
+- `AppSession` holds the list of connections and runs them all (see [ADR 0017](adr/0017-run-several-connections-in-parallel.md)). A `ConnectionController` runs one connection with its own credentials and monitor, and asks for a confirmation when the monitor reports an untrusted certificate. Connections from before ADR 0017 keep their Keychain item.
 - The form of a connection is built from the `signInFields` of its plugin. `KeychainStore` keeps all values and the confirmed certificate of a connection in one Keychain item. A change of the sign-in values drops the confirmed certificate.
-- `AppSettings` keeps the demo switch and the list of connections, with names and manual scales, in `UserDefaults`.
+- `AppSettings` keeps the list of connections, with names and manual scales, in `UserDefaults`.
 - `MenuBarLabel` passes SwiftUI's `openSettings` to `AppMenu`, because an `NSMenu` can't open the `Settings` scene.
 - `ScreenshotMode` (debug builds only) shows fixed states for `ScreenshotUITests`. The graph stands still, so an unchanged screen gives an unchanged image and CI commits nothing.

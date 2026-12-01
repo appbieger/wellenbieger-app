@@ -44,7 +44,11 @@ final class ConnectionController: Identifiable {
     }
 
     func start() {
-        access { credentials = try store.load() }
+        if settings.plugin.needsSignIn {
+            access { credentials = try store.load() }
+        } else {
+            credentials = Credentials(values: [:])
+        }
         restart()
     }
 
@@ -71,7 +75,7 @@ final class ConnectionController: Identifiable {
 
     /// Deletes the credentials and stops. Returns `false` if the Keychain can't delete them.
     func delete() -> Bool {
-        guard access({ try store.delete() }) else { return false }
+        if settings.plugin.needsSignIn { guard access({ try store.delete() }) else { return false } }
         credentials = nil
         stop()
         return true
@@ -87,7 +91,7 @@ final class ConnectionController: Identifiable {
     private func restart() {
         stop()
         guard let credentials, let plugin = makePlugin(settings.plugin, credentials) else { return }
-        let monitor = TrafficMonitor(plugin: plugin, manualScale: settings.scale, isDemo: false)
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: settings.scale)
         self.monitor = monitor
         polling = Task { await monitor.run() }
     }

@@ -18,7 +18,7 @@ struct PopoverView: View {
     private var content: some View {
         let charts = session.charts
         if charts.isEmpty {
-            NotSetUpView(openSettings: menu.showSettings, startDemo: { session.isDemo = true })
+            NotSetUpView(openSettings: menu.showSettings, startDemo: { _ = session.add(.demo) })
         } else {
             TimelineView(.animation(minimumInterval: reduceMotion ? 1 : Self.frame, paused: !isVisible)) { context in
                 PopoverContent(
@@ -27,9 +27,9 @@ struct PopoverView: View {
                         return PopoverChart(
                             id: chart.id, name: chart.name, window: monitor.window, current: monitor.current,
                             state: monitor.connection.state, isStale: monitor.isStale, scale: monitor.scale,
-                            end: end(at: context.date, delay: monitor.graphDelay))
+                            end: end(at: context.date, delay: monitor.graphDelay), isDemo: chart.isDemo)
                     },
-                    isDemo: session.isDemo, showMenu: menu.showAtMouse)
+                    showMenu: menu.showAtMouse)
             }
         }
     }
@@ -52,6 +52,7 @@ struct PopoverChart: Identifiable {
     var isStale = false
     let scale: Bandwidth?
     let end: Date
+    var isDemo = false
 }
 
 /// The popover at one moment.
@@ -60,7 +61,6 @@ struct PopoverContent: View {
     private static let maximumCharts = 3
 
     let charts: [PopoverChart]
-    let isDemo: Bool
     let showMenu: () -> Void
 
     var body: some View {
@@ -72,11 +72,8 @@ struct PopoverContent: View {
             }
             HStack {
                 Text("graph.title")
-                if isDemo {
-                    Text("demo.badge")
-                        .padding(.horizontal, 6)
-                        .background(.quaternary, in: Capsule())
-                }
+                // Several graphs carry their own badges.
+                if charts.count == 1, charts[0].isDemo { DemoBadge() }
                 Spacer()
                 Button(action: showMenu) {
                     Label("menu.more", systemImage: "ellipsis.circle")
@@ -105,6 +102,14 @@ struct PopoverContent: View {
     }
 }
 
+private struct DemoBadge: View {
+    var body: some View {
+        Text("demo.badge")
+            .padding(.horizontal, 6)
+            .background(.quaternary, in: Capsule())
+    }
+}
+
 private struct ChartView: View {
     let chart: PopoverChart
     /// With a single connection, the name says nothing new.
@@ -122,7 +127,14 @@ private struct ChartView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: showsName ? 6 : 12) {
             if showsName {
-                Text(verbatim: chart.name).font(.headline).lineLimit(1)
+                HStack {
+                    Text(verbatim: chart.name).font(.headline).lineLimit(1)
+                    if chart.isDemo {
+                        DemoBadge()
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
             HStack(alignment: .top) {
                 rate("traffic.download", symbol: "arrow.down", color: Color(.download), current?.download)

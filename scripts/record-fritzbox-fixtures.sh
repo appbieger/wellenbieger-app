@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 seconds=${1:-90}
-output=WellenBieger/Plugins/FritzBox/fritzbox-recording.json
+output=WellenBiegerTests/Plugins/fritzbox-recording.json
 [ -n "${FRITZBOX_HOST:-}" ] || read -rp "Address of the FRITZ!Box: " FRITZBOX_HOST
 case $FRITZBOX_HOST in *:*) endpoint=$FRITZBOX_HOST ;; *) endpoint=$FRITZBOX_HOST:49443 ;; esac
 work=$(mktemp -d)

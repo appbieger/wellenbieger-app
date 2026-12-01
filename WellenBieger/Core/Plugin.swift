@@ -1,6 +1,6 @@
 import Foundation
 
-/// Sends a request to a device. Plugins talk to the network or, in demo mode and tests, to a `Simulator`.
+/// Sends a request to a device. Plugins talk to the network or, in the demo and tests, to a `Simulator`.
 typealias Transport = @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse)
 
 /// Supports one kind of device or service (ADR 0009).

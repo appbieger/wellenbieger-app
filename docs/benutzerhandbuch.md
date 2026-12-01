@@ -33,11 +33,11 @@ Andere Geräte werden von der Community unterstützt, ohne Gewähr.
 
 Du kannst beliebig viele Verbindungen hinzufügen, auch mehrere der gleichen Art, und sie in die gewünschte Reihenfolge ziehen. Um eine zu löschen, wähl sie aus und klick unter der Liste auf **–**.
 
-Um die App ohne Router auszuprobieren, klick auf **Demo starten** oder schalte in den Einstellungen den **Demo-Modus** ein. Die Demo spielt aufgezeichneten Datenverkehr ab.
+Um die App ohne Router auszuprobieren, klick auf **Demo starten** oder füg in den Einstellungen eine Verbindung **Demo** hinzu. Sie spielt aufgezeichneten Datenverkehr ab und läuft neben deinen anderen Verbindungen.
 
 ## Allgemeine Einstellungen
 
-Unter **Allgemein** legst du fest, was die Menüleiste zeigt, und schaltest die Demo ein oder aus.
+Unter **Allgemein** legst du fest, was die Menüleiste zeigt.
 
 ![Allgemeine Einstellungen](screenshots/de-light/09-general.png)
 

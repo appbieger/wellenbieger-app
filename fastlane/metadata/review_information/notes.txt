@@ -1,5 +1,5 @@
 WellenBieger is a menu bar app without a Dock icon. Click its icon in the menu bar to open it.
 
-No router or account is needed for the review: click "Start demo" in the popover, or turn on "Demo mode" in the settings. The demo is part of the app, replays recorded traffic, and works offline. Right-click the menu bar item for the menu with the settings.
+No router or account is needed for the review: click "Start demo" in the popover, or add a "Demo" connection in the settings under "Connections". The demo is part of the app, replays recorded traffic, and works offline. Right-click the menu bar item for the menu with the settings.
 
-Outside of the demo, the app connects only to the UniFi console the user enters, in the user's own local network. This is why it asks for local network access.
+Outside of the demo, the app connects only to the routers the user enters (UniFi consoles and FRITZ!Boxes), in the user's own local network. This is why it asks for local network access.

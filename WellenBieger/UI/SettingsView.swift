@@ -12,7 +12,7 @@ struct SettingsView: View {
 
     init(session: AppSession) {
         self.session = session
-        var tab: SettingsTab = session.isDemo || !session.charts.isEmpty ? .general : .connections
+        var tab: SettingsTab = session.charts.isEmpty ? .connections : .general
         #if DEBUG
         tab = ScreenshotMode.settingsTab ?? tab
         #endif
@@ -21,7 +21,7 @@ struct SettingsView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            GeneralSettings(session: session)
+            GeneralSettings()
                 .tabItem { Label("settings.general", systemImage: "gearshape") }
                 .tag(SettingsTab.general)
             ConnectionsSettings(session: session)
@@ -33,21 +33,14 @@ struct SettingsView: View {
 }
 
 struct GeneralSettings: View {
-    let session: AppSession
-
     @AppStorage(MenuBarStyle.key) private var style = MenuBarStyle.graph
 
     var body: some View {
-        @Bindable var session = session
         Form {
             Picker("settings.menuBarStyle", selection: $style) {
                 ForEach(MenuBarStyle.allCases, id: \.self) { Text($0.titleKey) }
             }
-            Toggle(isOn: $session.isDemo) {
-                Text("settings.demo")
-                Text("settings.demo.help")
-            }
-            .accessibilityIdentifier("settings.demo")
+            .accessibilityIdentifier("settings.menuBarStyle")
         }
         .formStyle(.grouped)
         .scrollIndicators(.never)
@@ -77,21 +70,15 @@ struct ConnectionsSettings: View {
     }
 
     var body: some View {
-        Group {
-            if session.isDemo {
-                message("settings.connections.demo", symbol: "play.circle")
+        HStack(spacing: 0) {
+            sidebar.frame(width: 180)
+            Divider()
+            if let selected {
+                ConnectionForm(connection: selected)
+                    .id(selected.id)
             } else {
-                HStack(spacing: 0) {
-                    sidebar.frame(width: 180)
-                    Divider()
-                    if let selected {
-                        ConnectionForm(connection: selected)
-                            .id(selected.id)
-                    } else {
-                        message(session.keychainFailed ? "settings.keychainFailed" : "settings.connections.none",
-                            symbol: session.keychainFailed ? "key.slash" : "network")
-                    }
-                }
+                message(session.keychainFailed ? "settings.keychainFailed" : "settings.connections.none",
+                    symbol: session.keychainFailed ? "key.slash" : "network")
             }
         }
         .frame(width: 640, height: 560)
@@ -172,7 +159,11 @@ struct ConnectionForm: View {
                 LabeledContent("settings.plugin") { Text(verbatim: connection.settings.plugin.name) }
                 Toggle("settings.isInMenuBar", isOn: $connection.settings.isInMenuBar)
             }
-            signIn
+            if connection.settings.plugin.needsSignIn {
+                signIn
+            } else {
+                Section {} footer: { Text(connection.settings.plugin.help) }
+            }
             // The certificate comes first, and both together don't fit on a small screen.
             if connection.fingerprintToConfirm == nil { scale }
         }

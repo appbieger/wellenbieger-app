@@ -14,7 +14,7 @@ enum ScreenshotMode {
     static var settingsTab: SettingsTab? {
         switch screen {
         case nil, "not-set-up": nil
-        case "general": .general
+        case "general", "demo": .general
         default: .connections
         }
     }
@@ -28,14 +28,16 @@ enum ScreenshotMode {
         defaults.removePersistentDomain(forName: suite)
         let settings = AppSettings(defaults: defaults)
         settings.connections = []
-        if screen != "not-set-up", screen != "popover", screen != "menu" {
-            settings.connections = PluginKind.allCases.map {
+        if screen == "demo" {
+            settings.connections = [ConnectionSettings(id: "demo", plugin: .demo, name: PluginKind.demo.name)]
+        } else if screen != "not-set-up" {
+            settings.connections = [PluginKind.unifi, .fritzbox].map {
                 ConnectionSettings(
                     id: $0.rawValue, plugin: $0, name: $0.name, downloadMegabits: $0 == .unifi ? 250 : nil,
                     uploadMegabits: $0 == .unifi ? 40 : nil)
             }
         }
-        return AppSession(settings: settings, makeStore: { _ in EmptyStore() }, makePlugin: { _, _ in nil })
+        return AppSession(settings: settings, makeStore: { _ in EmptyStore() }, makePlugin: { plugin, _ in plugin == .demo ? DemoPlugin() : nil })
     }
 
     static func apply(to session: AppSession) {
@@ -45,18 +47,11 @@ enum ScreenshotMode {
         default: break
         }
         hideTextCursor()
-        if screen != "not-set-up" { session.start() }
+        session.start()
+        if screen == "demo" { return }
         Task {
-            let unifi = try await recordedMonitor(.demo(isDemo: false), step: 1)
-            let fritzBox = try await recordedMonitor(.fritzBoxDemo(isDemo: false), step: 3)
+            guard let unifi = await recordedMonitor(), let fritzBox = await recordedMonitor(skipping: 40) else { return }
             switch screen {
-            case "popover", "menu":
-                session.settings.isDemo = true
-                session.show(demo: [
-                    .init(id: "unifi", name: PluginKind.unifi.name, monitor: unifi, isInMenuBar: true),
-                    .init(id: "fritzbox", name: PluginKind.fritzbox.name, monitor: fritzBox, isInMenuBar: true),
-                ])
-                return
             case "certificate":
                 let fingerprint = Array(repeating: "AB:CD:EF:12", count: 8).joined(separator: ":")
                 unifi.freeze(state: .unreachable, error: .untrustedCertificate(fingerprint: fingerprint))
@@ -72,18 +67,24 @@ enum ScreenshotMode {
                 case .unifi: connection.show(unifi, credentials: Credentials(
                     values: ["address": "console.example", "apiKey": "0123456789abcdef"]))
                 case .fritzbox: connection.show(fritzBox, credentials: Credentials(values: ["address": "fritz.box"]))
+                case .demo: break
                 }
             }
         }
     }
 
-    /// The recording of a demo, at fixed times.
-    private static func recordedMonitor(_ monitor: TrafficMonitor, step: Int) async throws -> TrafficMonitor {
+    /// The recording of the demo, at fixed times.
+    private static func recordedMonitor(skipping skipped: Int = 0) async -> TrafficMonitor? {
+        guard let plugin = DemoPlugin() else { return nil }
+        let monitor = TrafficMonitor(plugin: plugin, manualScale: nil)
+        for _ in 0..<skipped { _ = await monitor.poll() }
         var window = SampleWindow()
-        for second in stride(from: 0, through: 27, by: step) {
-            let date = Date(timeIntervalSinceReferenceDate: Double(second))
-            guard let sample = await monitor.poll(at: date) else { continue }
-            window.append(sample)
+        for second in 0...26 {
+            _ = await monitor.poll()
+            guard let sample = monitor.window.samples.last else { continue }
+            window.append(Sample(
+                date: Date(timeIntervalSinceReferenceDate: Double(second)), download: sample.download,
+                upload: sample.upload))
         }
         monitor.freeze(window)
         return monitor

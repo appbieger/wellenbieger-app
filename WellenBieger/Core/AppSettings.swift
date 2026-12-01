@@ -24,16 +24,15 @@ struct ConnectionSettings: Codable, Equatable, Identifiable, Sendable {
 @Observable
 final class AppSettings {
     private enum Key {
-        static let isDemo = "isDemo"
         static let connections = "connections"
-        // Before ADR 0017, there was one scale for the only connection.
+        // Before ADR 0017, there was one scale for the only connection. Before ADR 0018, the demo was a mode.
         static let download = "scaleDownload"
         static let upload = "scaleUpload"
+        static let isDemo = "isDemo"
     }
 
     private let defaults: UserDefaults
 
-    var isDemo: Bool { didSet { defaults.set(isDemo, forKey: Key.isDemo) } }
     /// `nil` until the connection from before ADR 0017 was taken over.
     var connections: [ConnectionSettings]? {
         didSet { defaults.set(connections.flatMap { try? JSONEncoder().encode($0) }, forKey: Key.connections) }
@@ -41,17 +40,18 @@ final class AppSettings {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        isDemo = defaults.bool(forKey: Key.isDemo)
         connections = defaults.data(forKey: Key.connections).flatMap {
             try? JSONDecoder().decode([ConnectionSettings].self, from: $0)
         }
     }
 
-    /// Takes over the connections from before ADR 0017. Their Keychain items stay where they are.
+    /// Takes over the connections from before ADR 0017, whose Keychain items stay where they are, and a running demo.
     func adopt(_ plugins: [PluginKind]) {
         // A FRITZ!Box reports its own bandwidth.
         let scaled = plugins.contains(.unifi) ? .unifi : plugins.first
-        connections = plugins.map { plugin in
+        let adopted = plugins + (defaults.bool(forKey: Key.isDemo) ? [.demo] : [])
+        defaults.removeObject(forKey: Key.isDemo)
+        connections = adopted.map { plugin in
             var connection = ConnectionSettings(id: plugin.rawValue, plugin: plugin, name: plugin.name)
             if plugin == scaled {
                 connection.downloadMegabits = defaults.object(forKey: Key.download) as? Double

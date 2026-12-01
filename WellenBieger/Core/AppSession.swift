@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Runs all connections, or the demo (ADR 0017).
+/// Runs all connections (ADR 0017).
 @MainActor
 @Observable
 final class AppSession {
@@ -14,6 +14,7 @@ final class AppSession {
         let name: String
         let monitor: TrafficMonitor
         let isInMenuBar: Bool
+        let isDemo: Bool
     }
 
     let settings: AppSettings
@@ -23,8 +24,6 @@ final class AppSession {
 
     private let makeStore: MakeStore
     private let makePlugin: ConnectionController.MakePlugin
-    private var demo: [Chart] = []
-    private var demoPolling: [Task<Void, Never>] = []
 
     init(
         settings: AppSettings, makeStore: @escaping MakeStore, makePlugin: @escaping ConnectionController.MakePlugin
@@ -34,45 +33,28 @@ final class AppSession {
         self.makePlugin = makePlugin
     }
 
-    var isDemo: Bool {
-        get { settings.isDemo }
-        set {
-            settings.isDemo = newValue
-            start()
-        }
-    }
-
     /// Everything that runs. Empty until the app is set up.
     var charts: [Chart] {
-        if settings.isDemo { return demo }
-        return connections.compactMap { connection in
+        connections.compactMap { connection in
             connection.monitor.map {
                 Chart(
                     id: connection.id, name: connection.settings.name, monitor: $0,
-                    isInMenuBar: connection.settings.isInMenuBar)
+                    isInMenuBar: connection.settings.isInMenuBar, isDemo: connection.settings.plugin == .demo)
             }
         }
     }
 
-    /// Demo mode doesn't touch the Keychain.
     func start() {
         stop()
-        if settings.isDemo {
-            startDemo()
-        } else {
-            load()
-            for connection in connections { connection.start() }
-        }
+        load()
+        for connection in connections { connection.start() }
     }
 
     func stop() {
         for connection in connections { connection.stop() }
-        for task in demoPolling { task.cancel() }
-        demoPolling = []
-        demo = []
     }
 
-    /// Adds a connection without a sign-in. Returns `nil` while the former connection can't be read, because a new list
+    /// Adds a connection, which starts if it needs no sign-in. Returns `nil` while the former connection can't be read, because a new list
     /// would hide it.
     func add(_ plugin: PluginKind) -> ConnectionController? {
         load()
@@ -81,6 +63,7 @@ final class AppSession {
             id: UUID().uuidString, plugin: plugin, name: freeName(for: plugin)))
         connections.append(connection)
         save()
+        if !plugin.needsSignIn { connection.start() }
         return connection
     }
 
@@ -105,7 +88,7 @@ final class AppSession {
         guard connections.isEmpty else { return }
         if settings.connections == nil {
             do {
-                let former = try PluginKind.allCases.filter { try makeStore($0.rawValue).load() != nil }
+                let former = try PluginKind.allCases.filter { try $0.needsSignIn && makeStore($0.rawValue).load() != nil }
                 settings.adopt(former)
                 keychainFailed = false
             } catch {
@@ -130,24 +113,4 @@ final class AppSession {
         if !taken.contains(plugin.name) { return plugin.name }
         return (2...).lazy.map { "\(plugin.name) \($0)" }.first { !taken.contains($0) } ?? plugin.name
     }
-
-    private func startDemo() {
-        let monitors: [(PluginKind, () throws -> TrafficMonitor)] = [
-            (.unifi, { try .demo() }), (.fritzbox, { try .fritzBoxDemo() }),
-        ]
-        demo = monitors.compactMap { plugin, make in
-            (try? make()).map { Chart(id: plugin.rawValue, name: plugin.name, monitor: $0, isInMenuBar: true) }
-        }
-        demoPolling = demo.map { chart in Task { await chart.monitor.run() } }
-    }
 }
-
-#if DEBUG
-extension AppSession {
-    /// Shows connections without starting them, for screenshots.
-    func show(demo: [Chart]) {
-        stop()
-        self.demo = demo
-    }
-}
-#endif

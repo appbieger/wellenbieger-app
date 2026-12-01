@@ -8,16 +8,13 @@ struct AppSettingsTests {
 
     @Test func startsEmptyAndKeepsValues() {
         let settings = AppSettings(defaults: defaults)
-        #expect(!settings.isDemo)
         #expect(settings.connections == nil)
 
         let connection = ConnectionSettings(
             id: "a", plugin: .fritzbox, name: "Home", downloadMegabits: 250, uploadMegabits: 40.5, isInMenuBar: false)
-        settings.isDemo = true
         settings.connections = [connection]
 
         let reloaded = AppSettings(defaults: defaults)
-        #expect(reloaded.isDemo)
         #expect(reloaded.connections == [connection])
         #expect(reloaded.connections?.first?.scale == Bandwidth(download: 250_000_000, upload: 40_500_000))
 
@@ -30,6 +27,16 @@ struct AppSettingsTests {
         let connection = ConnectionSettings(
             id: "a", plugin: .unifi, name: "", downloadMegabits: download, uploadMegabits: upload)
         #expect(connection.scale == nil)
+    }
+
+    @Test func formerDemoModeBecomesAConnectionOnce() {
+        defaults.set(true, forKey: "isDemo")
+        defaults.set(100.0, forKey: "scaleDownload")
+        let settings = AppSettings(defaults: defaults)
+        settings.adopt([])
+        #expect(settings.connections?.map(\.plugin) == [.demo])
+        #expect(settings.connections?.first?.downloadMegabits == nil)
+        #expect(defaults.object(forKey: "isDemo") == nil)
     }
 
     @Test(arguments: [

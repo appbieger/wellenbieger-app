@@ -8,7 +8,7 @@ final class MenuUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testClickOpensPopoverInDemoMode() {
+    func testClickOpensPopoverWithDemo() {
         launch(language: "de")
         app.openPopover()
 
@@ -43,7 +43,7 @@ final class MenuUITests: XCTestCase {
         XCTAssertEqual(app.menuItems["showSettings"].title, "Settings…")
         app.menuItems["showSettings"].click()
 
-        XCTAssertTrue(app.switches["settings.demo"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.popUpButtons["settings.menuBarStyle"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Connect"].exists)
     }
 
@@ -56,7 +56,8 @@ final class MenuUITests: XCTestCase {
     }
 
     private func launch(language: String) {
-        app.launchArguments = ["-AppleLanguages", "(\(language))", "-isDemo", "YES"]
+        app.launchArguments = ["-AppleLanguages", "(\(language))"]
+        app.launchEnvironment = ["WB_SCREEN": "demo"]
         app.launch()
     }
 }

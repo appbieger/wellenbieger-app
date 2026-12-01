@@ -8,7 +8,7 @@ struct FritzBoxRecordingTests {
     private let recording: Data
 
     init() throws {
-        let url = try #require(Bundle.main.url(forResource: "fritzbox-recording", withExtension: "json"))
+        let url = try #require(Bundle(for: BundleMarker.self).url(forResource: "fritzbox-recording", withExtension: "json"))
         recording = try Data(contentsOf: url)
     }
 
@@ -58,3 +58,5 @@ struct FritzBoxRecordingTests {
         }
     }
 }
+
+private final class BundleMarker {}

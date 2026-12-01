@@ -139,19 +139,28 @@ struct AppSessionTests {
         #expect(session.settings.connections?.map(\.id) == expected.map { ids[$0] })
     }
 
-    @Test func demoShowsBothRoutersAndDoesNotReadTheKeychain() async throws {
-        stores["unifi"].fails.withLock { $0 = true }
+    @Test func demoIsAConnectionWithoutTheKeychain() async throws {
         let session = session()
-        session.isDemo = true
-        #expect(session.charts.map(\.name) == ["UniFi", "FRITZ!Box"])
-        #expect(session.charts.allSatisfy { $0.monitor.scale != nil && $0.monitor.isDemo })
-        #expect(!session.keychainFailed)
-        #expect(session.settings.connections == nil)
+        session.start()
+        let unifi = try #require(session.add(.unifi))
+        #expect(unifi.connect(with: values))
+        let demo = try #require(session.add(.demo))
+        stores[demo.id].fails.withLock { $0 = true }
+        // It runs at once, next to the real connection.
+        #expect(session.charts.map(\.isDemo) == [false, true])
+        #expect(!demo.keychainFailed)
+        _ = await demo.monitor?.poll()
+        #expect(demo.monitor?.connection.state == .connected)
+        #expect(demo.monitor?.scale == Bandwidth(download: 25_000_000, upload: 25_000_000))
+        session.stop()
 
-        stores["unifi"].fails.withLock { $0 = false }
-        session.isDemo = false
-        #expect(session.charts.isEmpty)
-        #expect(session.settings.connections == [])
+        let restarted = self.session()
+        restarted.start()
+        #expect(restarted.charts.map(\.isDemo) == [false, true])
+        let stored = try #require(restarted.connections.last)
+        restarted.remove(stored)
+        #expect(restarted.charts.map(\.isDemo) == [false])
+        restarted.stop()
     }
 
     @Test func connectRejectsInvalidValues() throws {
@@ -216,6 +225,7 @@ struct AppSessionTests {
             return switch plugin {
             case .unifi: UniFiPlugin(signIn: credentials.values, transport: transport)
             case .fritzbox: FritzBoxPlugin(signIn: credentials.values, transport: transport)
+            case .demo: DemoPlugin()
             }
         }
     }
