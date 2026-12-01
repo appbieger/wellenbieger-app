@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   release:
-    uses: appbieger/mac-app-kit/.github/workflows/release.yml@v1
+    uses: appbieger/mac-app-kit/.github/workflows/release.yml@c0d5c8acdf11fd0b43a335d1396c354a154064b0 # v1
     with:
       project: WellenBieger
     secrets: inherit
