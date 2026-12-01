@@ -52,16 +52,39 @@ else
   delay=2
 fi
 
-for ((i = 1; i <= count; i++)); do
+# One round: both responses, kept only if both are complete.
+record() {
   get "$base/health" "${options[@]}" | jq -c '{data: [.data[] | select(.subsystem == "www" or .subsystem == "wan")
-    | {subsystem, "rx_bytes-r", "tx_bytes-r"} | with_entries(select(.value != null))]}' >> "$work/health"
-  get "$base/device" "${options[@]}" | jq -c '{data: [.data[] | select(.type | IN("udm", "ugw", "uxg"))
-    | {type, uplink: {rx_bytes: .uplink.rx_bytes, tx_bytes: .uplink.tx_bytes}}]}' >> "$work/device"
+    | {subsystem, "rx_bytes-r", "tx_bytes-r"} | with_entries(select(.value != null))]}' > "$work/round-health" &&
+    get "$base/device" "${options[@]}" | jq -c '{data: [.data[] | select(.type | IN("udm", "ugw", "uxg"))
+    | {type, uplink: {rx_bytes: .uplink.rx_bytes, tx_bytes: .uplink.tx_bytes}}]}' > "$work/round-device" &&
+    cat "$work/round-health" >> "$work/health" &&
+    cat "$work/round-device" >> "$work/device"
+}
+
+failures=0
+saved=0
+for ((i = 1; i <= count; i++)); do
+  if record; then
+    failures=0
+    saved=$((saved + 1))
+  else
+    failures=$((failures + 1))
+    echo "Round $i failed, skipping it." >&2
+    if [ "$failures" -eq 3 ]; then
+      echo "Three rounds in a row failed, stopping." >&2
+      break
+    fi
+  fi
   printf '\r%d/%d' "$i" "$count"
   sleep "$delay"
 done
 echo
+if [ "$saved" -eq 0 ]; then
+  echo "Nothing recorded." >&2
+  exit 1
+fi
 jq -n --arg base "$local_base" --slurpfile health "$work/health" --slurpfile device "$work/device" \
   '{"\($base)/health": $health, "\($base)/device": $device}' > "$work/recording"
 mv "$work/recording" "$output"
-echo "Saved $output. Check it before you commit."
+echo "Saved $saved rounds to $output. Check it before you commit."
