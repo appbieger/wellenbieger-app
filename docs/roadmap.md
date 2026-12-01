@@ -35,4 +35,4 @@ Ideas that are out of scope for version 1 live in [IDEAS.md](../IDEAS.md).
 ## Known risks
 
 - **Unofficial API:** The UniFi throughput comes from an undocumented endpoint. A firmware update can break it. The simulator can't detect that, so an optional test runs against the developer's own devices.
-- **Update rate:** It's still open whether the UDM Pro updates its rate field every second. The prototype in `prototype/unifi` measures it.
+- **Update rate:** Measured on a UDM Pro on 2026-12-01 over 60 seconds with about three readings per second: the rate field changed 32 times, every 1.4 seconds in the median, with 0.3 to 5.4 seconds between changes. A request took 0.09 seconds in the median. Polling once per second is enough. The graph can show a plateau of a few seconds, because the console doesn't update its value more often.
