@@ -11,6 +11,8 @@ if [ -z "${UNIFI_API_KEY:-}" ]; then
   read -rsp "API key: " UNIFI_API_KEY
   echo
 fi
+UNIFI_HOST=${UNIFI_HOST#https://}
+UNIFI_HOST=${UNIFI_HOST%/}
 case $UNIFI_HOST in *:*) endpoint=$UNIFI_HOST ;; *) endpoint=$UNIFI_HOST:443 ;; esac
 
 if ! certificate=$(openssl s_client -connect "$endpoint" < /dev/null 2> /dev/null | openssl x509 2> /dev/null); then
