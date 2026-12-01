@@ -198,7 +198,7 @@ let scenes = [
             "en": "The menu is always at hand: switch the style, open settings, give feedback.",
         ],
         layers: [
-            SceneLayer(capture: "menu", scale: 1.7, x: 0, y: 46, radius: 10, right: 32),
+            SceneLayer(capture: "menu", scale: 1.7, x: 0, y: 46, radius: 10, right: 64),
         ],
         captionY: 190, captionWidth: 520, glow: rgb(0x1D63C8)),
     Scene(
