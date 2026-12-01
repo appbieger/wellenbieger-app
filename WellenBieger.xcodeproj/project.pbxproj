@@ -32,6 +32,13 @@
 			remoteGlobalIDString = A10000000000000000000005;
 			remoteInfo = WellenBieger;
 		};
+		A10000000000000000000067 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000004 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000005;
+			remoteInfo = WellenBieger;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -39,6 +46,7 @@
 		A10000000000000000000010 /* WellenBiegerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WellenBiegerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000015 /* WellenBiegerSnapshotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WellenBiegerSnapshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1000000000000000000001B /* WellenBiegerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WellenBiegerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000061 /* WellenBiegerDeviceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WellenBiegerDeviceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -60,6 +68,11 @@
 		A1000000000000000000001C /* WellenBiegerUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = WellenBiegerUITests;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000062 /* WellenBiegerDeviceTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WellenBiegerDeviceTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -94,6 +107,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000064 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -102,6 +122,7 @@
 			children = (
 				A1000000000000000000000C /* WellenBieger */,
 				A10000000000000000000011 /* WellenBiegerTests */,
+				A10000000000000000000062 /* WellenBiegerDeviceTests */,
 				A10000000000000000000016 /* WellenBiegerSnapshotTests */,
 				A1000000000000000000001C /* WellenBiegerUITests */,
 				A10000000000000000000022 /* Products */,
@@ -113,6 +134,7 @@
 			children = (
 				A1000000000000000000000B /* WellenBieger.app */,
 				A10000000000000000000010 /* WellenBiegerTests.xctest */,
+				A10000000000000000000061 /* WellenBiegerDeviceTests.xctest */,
 				A10000000000000000000015 /* WellenBiegerSnapshotTests.xctest */,
 				A1000000000000000000001B /* WellenBiegerUITests.xctest */,
 			);
@@ -214,6 +236,29 @@
 			productReference = A1000000000000000000001B /* WellenBiegerUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		A10000000000000000000060 /* WellenBiegerDeviceTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000068 /* Build configuration list for PBXNativeTarget "WellenBiegerDeviceTests" */;
+			buildPhases = (
+				A10000000000000000000063 /* Sources */,
+				A10000000000000000000064 /* Frameworks */,
+				A10000000000000000000065 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000066 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000062 /* WellenBiegerDeviceTests */,
+			);
+			name = WellenBiegerDeviceTests;
+			packageProductDependencies = (
+			);
+			productName = WellenBiegerDeviceTests;
+			productReference = A10000000000000000000061 /* WellenBiegerDeviceTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -231,6 +276,9 @@
 						TestTargetID = A10000000000000000000005;
 					};
 					A10000000000000000000027 = {
+						TestTargetID = A10000000000000000000005;
+					};
+					A10000000000000000000060 = {
 						TestTargetID = A10000000000000000000005;
 					};
 				};
@@ -254,6 +302,7 @@
 			targets = (
 				A10000000000000000000005 /* WellenBieger */,
 				A10000000000000000000024 /* WellenBiegerTests */,
+				A10000000000000000000060 /* WellenBiegerDeviceTests */,
 				A10000000000000000000020 /* WellenBiegerSnapshotTests */,
 				A10000000000000000000027 /* WellenBiegerUITests */,
 			);
@@ -283,6 +332,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A1000000000000000000001F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000065 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -320,6 +376,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000063 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -337,6 +400,11 @@
 			isa = PBXTargetDependency;
 			target = A10000000000000000000005 /* WellenBieger */;
 			targetProxy = A10000000000000000000009 /* PBXContainerItemProxy */;
+		};
+		A10000000000000000000066 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000005 /* WellenBieger */;
+			targetProxy = A10000000000000000000067 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -477,6 +545,24 @@
 			};
 			name = Release;
 		};
+		A10000000000000000000069 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.appbieger.WellenBieger.WellenBiegerDeviceTests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WellenBieger.app/Contents/MacOS/WellenBieger";
+			};
+			name = Debug;
+		};
+		A1000000000000000000006A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.appbieger.WellenBieger.WellenBiegerDeviceTests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WellenBieger.app/Contents/MacOS/WellenBieger";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -521,6 +607,15 @@
 			buildConfigurations = (
 				A1000000000000000000002B /* Debug */,
 				A1000000000000000000002C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000068 /* Build configuration list for PBXNativeTarget "WellenBiegerDeviceTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000069 /* Debug */,
+				A1000000000000000000006A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

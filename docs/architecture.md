@@ -15,6 +15,7 @@
 - A plugin sends its requests through a `Transport`: `NetworkTransport` for a real device, or a `Simulator` that replays a recording (see [ADR 0012](adr/0012-simulate-devices-with-recorded-responses.md)).
 - `NetworkTransport` accepts a certificate the system rejects only for the configured host and only with the fingerprint the user confirmed. It doesn't follow redirects, so the API key never reaches another address.
 - `UniFiPlugin` reads the rate fields of `stat/health` and falls back to the gateway's counters in `stat/device` (see [ADR 0010](adr/0010-read-unifi-throughput-from-the-local-legacy-api.md)).
+- `WellenBiegerDeviceTests` runs the plugin against a real console, started by `scripts/test-unifi-device.sh`, which passes the address and the key through the environment.
 - `scripts/record-unifi-fixtures.sh` records the simulator's responses from a real console, locally or through the Site Manager connector, and keeps only the fields the plugin reads.
 
 ## User interface
