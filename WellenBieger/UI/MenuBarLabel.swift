@@ -132,9 +132,9 @@ struct MenuBarGraphs: View {
     let items: [Item]
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 10) {
             ForEach(items) { item in
-                HStack(spacing: 2) {
+                HStack(spacing: 5) {
                     if let name = item.name {
                         // ponytail: gray reads on a light and a dark menu bar. An image can't follow its color.
                         Text(verbatim: name).font(.system(size: 8, weight: .semibold)).foregroundStyle(.gray)
@@ -166,9 +166,9 @@ struct MenuBarNumbers: View {
     let items: [Item]
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 10) {
             ForEach(items) { item in
-                HStack(spacing: 3) {
+                HStack(spacing: 5) {
                     Text(verbatim: item.name).font(.system(size: 8, weight: .semibold))
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: "↓ \(item.download)")
