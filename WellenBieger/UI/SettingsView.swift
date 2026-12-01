@@ -23,10 +23,12 @@ struct SettingsView: View {
             }
             if !session.isDemo {
                 connection
-                scale(session.settings)
+                // The certificate comes first, and both together don't fit on a small screen.
+                if session.fingerprintToConfirm == nil { scale(session.settings) }
             }
         }
         .formStyle(.grouped)
+        .scrollIndicators(.never)
         .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { values = session.credentials?.values ?? [:] }

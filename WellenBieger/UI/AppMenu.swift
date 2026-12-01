@@ -27,6 +27,7 @@ final class AppMenu: NSObject {
 
     func makeMenu() -> NSMenu {
         let menu = NSMenu()
+        menu.appearance = NSApp.appearance
         for style in MenuBarStyle.allCases {
             let item = NSMenuItem(title: style.title, action: #selector(selectStyle), keyEquivalent: "")
             item.representedObject = style.rawValue

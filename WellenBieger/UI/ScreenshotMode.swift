@@ -56,7 +56,7 @@ enum ScreenshotMode {
 
     /// The recording of the demo, at fixed times.
     private static func recordedMonitor() async throws -> TrafficMonitor {
-        let monitor = try TrafficMonitor.demo()
+        let monitor = try TrafficMonitor.demo(isDemo: screen == "popover" || screen == "menu")
         var window = SampleWindow()
         for second in 0...26 {
             _ = await monitor.poll()
