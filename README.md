@@ -33,6 +33,7 @@ Report bugs and request features in [GitHub Issues](https://github.com/appbieger
 
 ## Documentation
 
+- [Website](https://appbieger.github.io/wellenbieger-web/)
 - [User guide](docs/user-guide.md) · [Benutzerhandbuch](docs/benutzerhandbuch.md)
 - [Roadmap](docs/roadmap.md)
 - [Architecture decision records](docs/adr/)
