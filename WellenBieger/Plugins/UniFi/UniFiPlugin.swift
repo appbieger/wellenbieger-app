@@ -39,11 +39,13 @@ struct UniFiPlugin: Plugin {
     }
 
     func reading(of streamID: Stream.ID) async throws(PluginError) -> Reading {
-        guard streamID == Self.mainWAN.id else { throw .unreachable }
+        guard streamID == Self.mainWAN.id else { throw .noThroughput }
         if let rate = Self.rate(in: try await get("stat/health", as: Health.self)) {
             return Reading(date: .now, value: rate)
         }
-        guard let counter = Self.counter(in: try await get("stat/device", as: Device.self)) else { throw .unreachable }
+        guard let counter = Self.counter(in: try await get("stat/device", as: Device.self)) else {
+            throw .noThroughput
+        }
         return Reading(date: .now, value: counter)
     }
 
@@ -69,19 +71,34 @@ struct UniFiPlugin: Plugin {
         var request = URLRequest(url: baseURL.appending(path: "proxy/network/api/s/default/\(path)"))
         request.setValue(apiKey, forHTTPHeaderField: "X-API-Key")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let data: Data
+        let response: HTTPURLResponse
         do {
-            let (data, response) = try await transport(request)
-            switch response.statusCode {
-            case 200..<300: return try JSONDecoder().decode(Envelope<Entry>.self, from: data).data
-            case 401, 403: throw PluginError.unauthorized
-            default: throw PluginError.unreachable
-            }
-        } catch let error as PluginError {
-            throw error
+            (data, response) = try await transport(request)
         } catch {
-            throw .unreachable
+            throw PluginError(transportError: error)
+        }
+        // The API sends its own error code with various status codes.
+        switch try? JSONDecoder().decode(ErrorEnvelope.self, from: data).meta.msg {
+        case "api.err.LoginRequired": throw .unauthorized
+        case "api.err.NoPermission": throw .forbidden
+        default: break
+        }
+        if let error = PluginError(response: response) { throw error }
+        do {
+            return try JSONDecoder().decode(Envelope<Entry>.self, from: data).data
+        } catch {
+            throw .unexpectedResponse
         }
     }
+}
+
+private struct ErrorEnvelope: Decodable {
+    struct Meta: Decodable {
+        let msg: String
+    }
+
+    let meta: Meta
 }
 
 private struct Envelope<Entry: Decodable>: Decodable {

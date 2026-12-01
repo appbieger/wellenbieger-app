@@ -40,11 +40,10 @@ struct UniFiPluginTests {
         #"{"data": [{"type": "usw", "uplink": {"rx_bytes": 1, "tx_bytes": 2}}]}"#,
         #"{"data": [{"type": "udm", "uplink": {"rx_bytes": -1, "tx_bytes": 2}}]}"#,
         #"{"data": [{"type": "udm"}]}"#,
-        "{}",
     ])
-    func responseWithoutThroughputIsUnreachable(devices: String) async throws {
+    func responseWithoutThroughputIsReported(devices: String) async throws {
         let plugin = try plugin([health: #"{"data": []}"#, device: devices])
-        await #expect(throws: PluginError.unreachable) { try await plugin.reading(of: "wan") }
+        await #expect(throws: PluginError.noThroughput) { try await plugin.reading(of: "wan") }
     }
 
     @Test func signInReturnsOneStreamThatIsSelectedAutomatically() async throws {
@@ -54,30 +53,46 @@ struct UniFiPluginTests {
         #expect(connection.automaticStream?.pointOfView == .internetLine)
     }
 
-    @Test func unknownStreamIsUnreachable() async throws {
+    @Test func unknownStreamHasNoThroughput() async throws {
         let plugin = try plugin([:])
-        await #expect(throws: PluginError.unreachable) { try await plugin.reading(of: "other") }
+        await #expect(throws: PluginError.noThroughput) { try await plugin.reading(of: "other") }
     }
 
-    @Test(arguments: [(401, PluginError.unauthorized), (403, .unauthorized), (302, .unreachable), (500, .unreachable)])
-    func statusCodeGivesConnectionState(code: Int, expected: PluginError) async throws {
+    @Test(arguments: [
+        (401, "", PluginError.unauthorized),
+        (403, "", .forbidden),
+        (404, "", .unexpectedResponse),
+        (503, "<html></html>", .deviceBusy),
+        (200, "", .unexpectedResponse),
+        (200, "<html>Login</html>", .unexpectedResponse),
+        (200, "{}", .unexpectedResponse),
+        (200, #"{"data": [{"subsystem": "www", "rx_by"#, .unexpectedResponse),
+        (200, #"{"meta": {"rc": "error", "msg": "api.err.LoginRequired"}, "data": []}"#, .unauthorized),
+        (400, #"{"meta": {"rc": "error", "msg": "api.err.NoPermission"}, "data": []}"#, .forbidden),
+        (400, #"{"meta": {"rc": "error", "msg": "api.err.NoSiteContext"}, "data": []}"#, .unexpectedResponse),
+    ])
+    func errorResponseIsReported(code: Int, body: String, expected: PluginError) async throws {
         let plugin = try #require(UniFiPlugin(signIn: signIn) { request in
-            (Data(), HTTPURLResponse(url: request.url!, statusCode: code, httpVersion: nil, headerFields: nil)!)
+            (Data(body.utf8), HTTPURLResponse(
+                url: request.url!, statusCode: code, httpVersion: nil, headerFields: nil)!)
         })
         await #expect(throws: expected) { try await plugin.signIn() }
     }
 
-    @Test func networkErrorIsUnreachable() async throws {
-        let plugin = try #require(UniFiPlugin(signIn: signIn) { _ in throw URLError(.timedOut) })
-        await #expect(throws: PluginError.unreachable) { try await plugin.signIn() }
+    @Test func errorOfCounterFallbackIsReported() async throws {
+        let health = health
+        let plugin = try #require(UniFiPlugin(signIn: signIn) { request in
+            guard request.url?.path() == health else { throw URLError(.timedOut) }
+            return (Data(#"{"data": []}"#.utf8), HTTPURLResponse(
+                url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        })
+        await #expect(throws: PluginError.unreachable) { try await plugin.reading(of: "wan") }
     }
 
-    @Test func untrustedCertificateIsPassedOn() async throws {
-        let error = PluginError.untrustedCertificate(fingerprint: "AA")
+    @Test(arguments: [PluginError.untrustedCertificate(fingerprint: "AA"), .cancelled, .hostNotFound])
+    func transportErrorIsPassedOn(error: PluginError) async throws {
         let plugin = try #require(UniFiPlugin(signIn: signIn) { _ in throw error })
         await #expect(throws: error) { try await plugin.signIn() }
-        #expect(error.connectionState == .unreachable)
-        #expect(PluginError.unauthorized.connectionState == .unauthorized)
     }
 
     @Test func sendsKeyAsHeaderToConfiguredHostOnly() async throws {
