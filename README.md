@@ -21,6 +21,12 @@ Run all tests with **Product > Test** or:
 xcodebuild test -project WellenBieger.xcodeproj -scheme WellenBieger -destination platform=macOS
 ```
 
+Record new snapshot reference images only for intended UI changes, on the macOS version of the CI runner. The sandboxed app can't write them, so recording runs without entitlements. The test run reports a failure while recording:
+
+```sh
+TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all xcodebuild test -project WellenBieger.xcodeproj -scheme WellenBieger -destination platform=macOS -only-testing:WellenBiegerSnapshotTests CODE_SIGN_ENTITLEMENTS=
+```
+
 ## Feedback
 
 Report bugs and request features in [GitHub Issues](https://github.com/appbieger/wellenbieger-app/issues). Ask setup questions in [GitHub Discussions](https://github.com/appbieger/wellenbieger-app/discussions). There is no email support.
