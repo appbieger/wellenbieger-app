@@ -402,7 +402,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.appbieger.WellenBieger";
+				PRODUCT_BUNDLE_IDENTIFIER = com.appbieger.WellenBieger;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
@@ -418,7 +418,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.appbieger.WellenBieger";
+				PRODUCT_BUNDLE_IDENTIFIER = com.appbieger.WellenBieger;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
@@ -427,7 +427,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.appbieger.WellenBieger.WellenBiegerTests";
+				PRODUCT_BUNDLE_IDENTIFIER = com.appbieger.WellenBieger.WellenBiegerTests;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WellenBieger.app/Contents/MacOS/WellenBieger";
 			};
 			name = Debug;
@@ -436,7 +436,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.appbieger.WellenBieger.WellenBiegerTests";
+				PRODUCT_BUNDLE_IDENTIFIER = com.appbieger.WellenBieger.WellenBiegerTests;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WellenBieger.app/Contents/MacOS/WellenBieger";
 			};
 			name = Release;
@@ -445,7 +445,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.appbieger.WellenBieger.WellenBiegerSnapshotTests";
+				PRODUCT_BUNDLE_IDENTIFIER = com.appbieger.WellenBieger.WellenBiegerSnapshotTests;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WellenBieger.app/Contents/MacOS/WellenBieger";
 			};
 			name = Debug;
@@ -454,7 +454,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.appbieger.WellenBieger.WellenBiegerSnapshotTests";
+				PRODUCT_BUNDLE_IDENTIFIER = com.appbieger.WellenBieger.WellenBiegerSnapshotTests;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WellenBieger.app/Contents/MacOS/WellenBieger";
 			};
 			name = Release;
@@ -462,7 +462,7 @@
 		A10000000000000000000033 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				PRODUCT_BUNDLE_IDENTIFIER = "com.appbieger.WellenBieger.WellenBiegerUITests";
+				PRODUCT_BUNDLE_IDENTIFIER = com.appbieger.WellenBieger.WellenBiegerUITests;
 				TEST_TARGET_NAME = WellenBieger;
 			};
 			name = Debug;
@@ -470,7 +470,7 @@
 		A10000000000000000000034 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				PRODUCT_BUNDLE_IDENTIFIER = "com.appbieger.WellenBieger.WellenBiegerUITests";
+				PRODUCT_BUNDLE_IDENTIFIER = com.appbieger.WellenBieger.WellenBiegerUITests;
 				TEST_TARGET_NAME = WellenBieger;
 			};
 			name = Release;
