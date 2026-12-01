@@ -10,10 +10,16 @@ struct PopoverView: View {
     let menu: AppMenu
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isVisible = true
 
     var body: some View {
+        content.background(WindowVisibility { isVisible = $0 })
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if let monitor = session.monitor {
-            TimelineView(.animation(minimumInterval: reduceMotion ? 1 : Self.frame)) { context in
+            TimelineView(.animation(minimumInterval: reduceMotion ? 1 : Self.frame, paused: !isVisible)) { context in
                 PopoverContent(
                     window: monitor.window, current: monitor.current, state: monitor.connection.state,
                     isStale: monitor.isStale,

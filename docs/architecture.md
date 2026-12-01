@@ -22,7 +22,7 @@
 
 - `TrafficMonitor` polls the stream once per second and keeps the samples of the last 20 seconds in a `SampleWindow`.
 - `MenuBarLabel` draws the mini graph as an image, because `MenuBarExtra` shows only text and images in the menu bar.
-- `PopoverView` renders the graph one poll behind the clock, so new samples slide in. `TrafficGraph` scales each direction to its own bandwidth (see [ADR 0011](adr/0011-scale-the-graph-manual-then-router.md)).
+- `PopoverView` renders the graph one poll behind the clock, so new samples slide in. It stops while the popover is closed, which `WindowVisibility` reports. `TrafficGraph` scales each direction to its own bandwidth (see [ADR 0011](adr/0011-scale-the-graph-manual-then-router.md)).
 - `MenuBarExtra` has no right-click menu. `AppMenu` watches the app's own clicks on the status item window and opens an `NSMenu`.
 - `AppSession` runs the monitor that fits the settings: the demo, the stored connection, or none. It asks for a confirmation when a monitor reports an untrusted certificate.
 - The settings form is built from the plugin's `signInFields`. `KeychainStore` keeps all values and the confirmed certificate in one Keychain item. A change of the sign-in values drops the confirmed certificate.
