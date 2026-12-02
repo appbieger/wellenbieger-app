@@ -62,7 +62,7 @@ struct UniFiDeviceTests {
                 if let sample = calculator.sample(for: reading) {
                     pauses.add(sample, at: Date.now.timeIntervalSince(start))
                 }
-            } catch let error as PluginError where error.connectionState == .unauthorized {
+            } catch where error.connectionState == .unauthorized {
                 // More requests could lock the sender out.
                 throw error
             } catch {
