@@ -1027,13 +1027,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zurücksetzen …"
+            "value" : "Alle Einstellungen zurücksetzen …"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reset…"
+            "value" : "Reset All Settings…"
           }
         }
       }
@@ -1051,40 +1051,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset"
-          }
-        }
-      }
-    },
-    "settings.reset.detail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Löscht alle Verbindungen und ihre Anmeldedaten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deletes all connections and their credentials."
-          }
-        }
-      }
-    },
-    "settings.reset.label" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Einstellungen zurücksetzen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reset all settings"
           }
         }
       }

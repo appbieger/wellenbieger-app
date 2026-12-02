@@ -59,17 +59,16 @@ struct GeneralSettings: View {
                     ForEach(MenuBarStyle.allCases, id: \.self) { Text($0.titleKey) }
                 }
                 .accessibilityIdentifier("settings.menuBarStyle")
-            }
-            Section {
-                LabeledContent {
-                    Button("settings.reset") { isResetting = true }
-                        .accessibilityIdentifier("settings.reset")
-                } label: {
-                    Text("settings.reset.label")
-                    Text("settings.reset.detail")
-                }
             } footer: {
-                if resetFailed { WarningLabel("settings.keychainFailed") }
+                // Rarely needed, so small and out of the way, like Restore Defaults in System Settings.
+                HStack {
+                    if resetFailed { WarningLabel("settings.keychainFailed") }
+                    Spacer()
+                    Button("settings.reset") { isResetting = true }
+                        .controlSize(.small)
+                        .accessibilityIdentifier("settings.reset")
+                }
+                .padding(.top, 8)
             }
         }
         .confirmationDialog("settings.reset.question", isPresented: $isResetting) {

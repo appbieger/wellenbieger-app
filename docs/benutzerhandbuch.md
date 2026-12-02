@@ -37,7 +37,7 @@ Um die App ohne Router auszuprobieren, klick auf **Demo starten** oder füg in d
 
 ## Allgemeine Einstellungen
 
-Unter **Allgemein** schaltest du **Beim Anmelden öffnen** ein, damit WellenBieger mit deinem Mac startet, und legst fest, was die Menüleiste zeigt: einen Graphen oder Zahlen. **Zurücksetzen …** löscht nach einer Rückfrage alle Verbindungen, ihre Anmeldedaten im Schlüsselbund und bestätigte Zertifikate. WellenBieger startet danach wie beim ersten Mal.
+Unter **Allgemein** schaltest du **Beim Anmelden öffnen** ein, damit WellenBieger mit deinem Mac startet, und legst fest, was die Menüleiste zeigt: einen Graphen oder Zahlen. **Alle Einstellungen zurücksetzen …** löscht nach einer Rückfrage alle Verbindungen, ihre Anmeldedaten im Schlüsselbund und bestätigte Zertifikate. WellenBieger startet danach wie beim ersten Mal.
 
 Unter **Über** findest du die Version und Links zur Website, zu diesem Handbuch, zu **Feedback geben** und zur Datenschutzerklärung.
 

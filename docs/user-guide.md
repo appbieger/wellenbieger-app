@@ -37,7 +37,7 @@ To try the app without a router, click **Start Demo**, or add a **Demo** connect
 
 ## General settings
 
-Under **General**, turn on **Open at Login** to start WellenBieger with your Mac, and choose what the menu bar shows: a graph or numbers. **Reset…** deletes all connections, their credentials in the Keychain, and confirmed certificates, after a confirmation. WellenBieger then starts as on the first launch.
+Under **General**, turn on **Open at Login** to start WellenBieger with your Mac, and choose what the menu bar shows: a graph or numbers. **Reset All Settings…** deletes all connections, their credentials in the Keychain, and confirmed certificates, after a confirmation. WellenBieger then starts as on the first launch.
 
 Under **About**, you find the version and links to the website, this guide, **Give Feedback**, and the privacy policy.
 
