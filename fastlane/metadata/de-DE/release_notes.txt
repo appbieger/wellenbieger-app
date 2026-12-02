@@ -4,3 +4,6 @@
 • Die Demo ist jetzt ein Gerät in der Verbindungsliste.
 • Hinweise im Popover führen direkt zur passenden Einstellung.
 • Download in Blau und Upload in Rot, in den Systemfarben von macOS.
+• Eigenes Kürzel pro Verbindung in der Menüleiste, zum Beispiel „LTE“.
+• Klappt eine Verbindung nicht, sagt WellenBieger, was nicht stimmt und was du tun kannst.
+• Ein Knopf öffnet die Weboberfläche deiner UniFi-Konsole oder FRITZ!Box.
