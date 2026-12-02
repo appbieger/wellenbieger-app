@@ -55,6 +55,15 @@ enum PluginKind: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
+    /// The device's own web interface, or `nil` if it has none.
+    func webInterface(_ values: [String: String]) -> URL? {
+        switch self {
+        case .unifi: UniFiPlugin.webInterface(signIn: values)
+        case .fritzbox: FritzBoxPlugin.webInterface(signIn: values)
+        case .demo: DemoPlugin.webInterface(signIn: values)
+        }
+    }
+
     /// What went wrong and what to do next, or `nil` if there's nothing to do (ADR 0013).
     func help(for error: PluginError) -> LocalizedStringResource? {
         switch (self, error) {

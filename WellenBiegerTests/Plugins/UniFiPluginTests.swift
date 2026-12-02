@@ -121,6 +121,12 @@ struct UniFiPluginTests {
         #expect(UniFiPlugin.baseURL(address: address)?.absoluteString == url)
     }
 
+    @Test func webInterfaceIsTheConsole() {
+        #expect(UniFiPlugin.webInterface(signIn: ["address": "console.test:8443"])?.absoluteString
+            == "https://console.test:8443")
+        #expect(UniFiPlugin.webInterface(signIn: ["address": "a b"]) == nil)
+    }
+
     @Test(arguments: [
         "", "  ", "https://", "http://console.test", "user@console.test", "console.test/path", "a b", "host:port", ":443",
     ])

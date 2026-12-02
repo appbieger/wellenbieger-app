@@ -27,6 +27,11 @@ struct UniFiPlugin: Plugin {
         self.init(signIn: credentials.values, transport: { try await network.send($0) })
     }
 
+    /// The console serves UniFi Network at the address of its API.
+    static func webInterface(signIn values: [String: String]) -> URL? {
+        baseURL(address: values["address", default: ""])
+    }
+
     /// Accepts a host with an optional port, with or without `https://`.
     static func baseURL(address: String) -> URL? {
         var host = address.trimmingCharacters(in: .whitespacesAndNewlines)

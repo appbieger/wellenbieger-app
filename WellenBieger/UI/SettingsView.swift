@@ -455,6 +455,8 @@ struct ConnectionForm: View {
     @Bindable var connection: ConnectionController
     var draft = SignInDraft()
 
+    @Environment(\.openURL) private var openURL
+
     var body: some View {
         Form {
             Section {
@@ -463,6 +465,14 @@ struct ConnectionForm: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: connection.settings.name)
                         ConnectionStatus(connection: connection).font(.callout)
+                    }
+                    if let values = connection.credentials?.values,
+                        let url = connection.settings.plugin.webInterface(values)
+                    {
+                        Spacer()
+                        Button("settings.webInterface") { openURL(url) }
+                            .controlSize(.small)
+                            .help(url.absoluteString)
                     }
                 }
             }

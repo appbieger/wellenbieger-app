@@ -53,6 +53,11 @@ struct FritzBoxPluginTests {
         await #expect(throws: expected) { try await plugin.reading(of: "wan") }
     }
 
+    @Test(arguments: [("fritz.box", "http://fritz.box"), ("box.test:49443", "http://box.test")])
+    func webInterfaceUsesTheStandardPort(address: String, url: String) {
+        #expect(FritzBoxPlugin.webInterface(signIn: ["address": address])?.absoluteString == url)
+    }
+
     @Test(arguments: [PluginError.untrustedCertificate(fingerprint: "AA"), .cancelled, .hostNotFound])
     func transportErrorIsPassedOn(error: PluginError) async throws {
         let plugin = try #require(FritzBoxPlugin(signIn: ["address": "box.test"]) { _ in throw error })

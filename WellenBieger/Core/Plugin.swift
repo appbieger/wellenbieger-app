@@ -13,6 +13,9 @@ protocol Plugin: Sendable {
     /// How far the graph runs behind the clock in seconds, so that new samples slide in instead of appearing.
     static var graphDelay: TimeInterval { get }
 
+    /// The device's own web interface for these sign-in values, or `nil` if it has none.
+    static func webInterface(signIn values: [String: String]) -> URL?
+
     /// Takes the values of `signInFields` by field ID. Returns `nil` if one is missing or invalid.
     init?(signIn values: [String: String], transport: @escaping Transport)
 
@@ -24,6 +27,7 @@ protocol Plugin: Sendable {
 extension Plugin {
     static var pollInterval: Duration { .seconds(1) }
     static var graphDelay: TimeInterval { 1 }
+    static func webInterface(signIn values: [String: String]) -> URL? { nil }
 }
 
 /// One value the user enters to sign in. All values are stored in the Keychain.
