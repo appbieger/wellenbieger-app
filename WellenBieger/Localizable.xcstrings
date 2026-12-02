@@ -18,6 +18,176 @@
         }
       }
     },
+    "error.deviceBusy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Router ist gerade beschäftigt oder startet neu. WellenBieger versucht es weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The router is busy or restarting. WellenBieger keeps trying."
+          }
+        }
+      }
+    },
+    "error.forbidden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der API-Schlüssel hat keinen Zugriff auf UniFi Network. Leg unter Settings > Control Plane > Integrations einen neuen an und trag ihn hier ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The API key has no access to UniFi Network. Create a new one under Settings > Control Plane > Integrations and enter it here."
+          }
+        }
+      }
+    },
+    "error.fritzbox.upnp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die FRITZ!Box antwortet nicht. Prüf die Adresse, und ob in der FRITZ!Box unter Heimnetz > Netzwerk > Netzwerkeinstellungen „Statusinformationen über UPnP übertragen“ eingeschaltet ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The FRITZ!Box doesn't answer. Check the address, and that “Transmit status information over UPnP” is on in the FRITZ!Box under Home Network > Network > Network Settings."
+          }
+        }
+      }
+    },
+    "error.hostNotFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Adresse gibt es im Netzwerk nicht. Prüf die Schreibweise, oder gib die IP-Adresse des Routers ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This address doesn't exist in your network. Check the spelling, or enter the IP address of the router."
+          }
+        }
+      }
+    },
+    "error.insecureConnection" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die verschlüsselte Verbindung ist fehlgeschlagen. Prüf, ob die Adresse zu deinem Router gehört."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The encrypted connection failed. Check that the address belongs to your router."
+          }
+        }
+      }
+    },
+    "error.noThroughput" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Router meldet keine Internetleitung. WellenBieger braucht ein UniFi-Gateway mit WAN-Anschluss, zum Beispiel eine Dream Machine."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The router reports no internet line. WellenBieger needs a UniFi gateway with a WAN port, such as a Dream Machine."
+          }
+        }
+      }
+    },
+    "error.offline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Mac ist mit keinem Netzwerk verbunden, oder WellenBieger darf nicht ins lokale Netzwerk. Erlaube es in den Systemeinstellungen unter Datenschutz & Sicherheit > Lokales Netzwerk."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Mac isn't connected to a network, or WellenBieger isn't allowed into the local network. Allow it in System Settings under Privacy & Security > Local Network."
+          }
+        }
+      }
+    },
+    "error.unauthorized" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Router lehnt den API-Schlüssel ab. Leg in UniFi Network unter Settings > Control Plane > Integrations einen neuen an und trag ihn hier ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The router rejects the API key. Create a new one in UniFi Network under Settings > Control Plane > Integrations and enter it here."
+          }
+        }
+      }
+    },
+    "error.unexpectedResponse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter dieser Adresse antwortet kein Router dieser Art. Prüf die Adresse."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No router of this kind answers at this address. Check the address."
+          }
+        }
+      }
+    },
+    "error.unreachable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Router antwortet nicht. Prüf die Adresse, und ob dein Mac im selben Netzwerk ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The router doesn't answer. Check the address, and that your Mac is in the same network."
+          }
+        }
+      }
+    },
     "fritzbox.address" : {
       "extractionState" : "manual",
       "localizations" : {

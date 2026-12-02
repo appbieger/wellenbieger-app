@@ -65,14 +65,14 @@ Klick mit der rechten Maustaste auf den Eintrag in der Menüleiste oder im Graph
 
 ## Probleme lösen
 
-Ohne Verbindung wird der Graph grau, und statt der Zahlen steht ein Strich. WellenBieger versucht es jede Sekunde erneut. Lehnt der Router die Anmeldung ab, nur alle 30 Sekunden.
+Ohne Verbindung wird der Graph grau, und statt der Zahlen steht ein Strich. WellenBieger versucht es jede Sekunde erneut. Lehnt der Router die Anmeldung ab, nur alle 30 Sekunden. Klick im Popover auf **Verbindung prüfen …**: Das Fenster der Verbindung sagt, was nicht stimmt und was du tun kannst.
 
 ### Keine Verbindung
 
 ![Keine Verbindung](screenshots/de-light/05-no-connection.png)
 
 - Prüf, ob dein Mac im selben Netz wie der Router ist und ob die Adresse stimmt.
-- Prüf bei einer FRITZ!Box, ob sie Statusinformationen über UPnP überträgt.
+- Prüf bei einer FRITZ!Box, ob unter **Heimnetz > Netzwerk > Netzwerkeinstellungen** die Option **Statusinformationen über UPnP übertragen** eingeschaltet ist.
 - Öffne **Systemeinstellungen > Datenschutz & Sicherheit > Lokales Netzwerk** und erlaube WellenBieger den Zugriff.
 - Öffne die Einstellungen. Zeigt WellenBieger dort ein Zertifikat, musst du es bestätigen.
 

@@ -112,6 +112,15 @@ final class ViewSnapshotTests: XCTestCase {
         session.stop()
     }
 
+    func testSettingsFritzBoxUnreachable() async throws {
+        // The helper always makes a UniFi plugin, which needs a key. The form shows only the fields of a FRITZ!Box.
+        let credentials = Credentials(values: ["address": "fritz.box", "apiKey": "key"])
+        let session = session([credentials], plugin: .fritzbox, error: .unreachable)
+        _ = await session.connections[0].monitor?.poll()
+        try assertSnapshots(form(session), precision: 0.997)
+        session.stop()
+    }
+
     func testSettingsKeychainFailed() throws {
         try assertSnapshots(form(session([nil], storeFails: true)), precision: 0.997)
     }

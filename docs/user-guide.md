@@ -65,14 +65,14 @@ Right-click the menu bar item or the gear (⚙︎) in the graph to open the menu
 
 ## Solve problems
 
-Without a connection, the graph turns gray, and the numbers show a dash. WellenBieger keeps trying once per second, or every 30 seconds if the router rejects the sign-in.
+Without a connection, the graph turns gray, and the numbers show a dash. WellenBieger keeps trying once per second, or every 30 seconds if the router rejects the sign-in. Click **Check Connection…** in the popover: the connection's sheet says what went wrong and what to do next.
 
 ### No connection
 
 ![No connection](screenshots/en-light/05-no-connection.png)
 
 - Check that your Mac is in the same network as the router and that the address is correct.
-- For a FRITZ!Box, check that it transmits status information over UPnP.
+- For a FRITZ!Box, check that **Transmit status information over UPnP** is on under **Home Network > Network > Network Settings**.
 - Open **System Settings > Privacy & Security > Local Network** and allow access for WellenBieger.
 - Open the settings. If WellenBieger shows a certificate there, it wants you to confirm it.
 

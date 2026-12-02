@@ -56,6 +56,21 @@ struct PluginErrorTests {
         #expect(error.connectionState == expected)
     }
 
+    @Test func everyErrorTheUserCanFixHasHelp() {
+        let errors: [PluginError] = [
+            .hostNotFound, .offline, .unreachable, .insecureConnection, .unauthorized, .forbidden, .deviceBusy,
+            .rateLimited(retryAfter: nil), .unexpectedResponse, .noThroughput,
+        ]
+        for plugin in PluginKind.allCases {
+            for error in errors { #expect(plugin.help(for: error) != nil, "\(plugin) \(error)") }
+            #expect(plugin.help(for: .cancelled) == nil)
+            // The sheet shows the certificate itself.
+            #expect(plugin.help(for: .untrustedCertificate(fingerprint: "AA")) == nil)
+        }
+        #expect(PluginKind.fritzbox.help(for: .unreachable)?.key == "error.fritzbox.upnp")
+        #expect(PluginKind.unifi.help(for: .unreachable)?.key == "error.unreachable")
+    }
+
     private func response(_ code: Int, headers: [String: String] = [:]) throws -> HTTPURLResponse {
         let url = try #require(URL(string: "https://console.test"))
         return try #require(HTTPURLResponse(

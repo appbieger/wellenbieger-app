@@ -55,6 +55,24 @@ enum PluginKind: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
+    /// What went wrong and what to do next, or `nil` if there's nothing to do (ADR 0013).
+    func help(for error: PluginError) -> LocalizedStringResource? {
+        switch (self, error) {
+        case (_, .cancelled), (_, .untrustedCertificate): nil
+        // A box that transmits no status information over UPnP looks like one that isn't there.
+        case (.fritzbox, .unreachable), (.fritzbox, .unexpectedResponse), (.fritzbox, .noThroughput): "error.fritzbox.upnp"
+        case (_, .hostNotFound): "error.hostNotFound"
+        case (_, .offline): "error.offline"
+        case (_, .unreachable): "error.unreachable"
+        case (_, .insecureConnection): "error.insecureConnection"
+        case (_, .unauthorized): "error.unauthorized"
+        case (_, .forbidden): "error.forbidden"
+        case (_, .deviceBusy), (_, .rateLimited): "error.deviceBusy"
+        case (_, .unexpectedResponse): "error.unexpectedResponse"
+        case (_, .noThroughput): "error.noThroughput"
+        }
+    }
+
     func makePlugin(_ credentials: Credentials) -> (any Plugin)? {
         switch self {
         case .unifi: UniFiPlugin(credentials: credentials)

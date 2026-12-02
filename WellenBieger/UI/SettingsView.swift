@@ -436,13 +436,14 @@ private struct ConnectionRow: View {
 
 /// A problem the user has to act on, in warning colors instead of the gray of a hint.
 private struct WarningLabel: View {
-    let text: LocalizedStringKey
+    let text: Text
 
-    init(_ text: LocalizedStringKey) { self.text = text }
+    init(_ text: LocalizedStringKey) { self.text = Text(text) }
+    init(_ text: Text) { self.text = text }
 
     var body: some View {
         Label {
-            Text(text)
+            text.fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
         }
@@ -517,6 +518,8 @@ struct ConnectionForm: View {
                 WarningLabel("settings.keychainFailed")
             } else if draft.isInvalid {
                 WarningLabel("settings.invalid")
+            } else if let error = connection.monitor?.error, let help = connection.settings.plugin.help(for: error) {
+                WarningLabel(Text(help))
             }
             if let fingerprint = connection.fingerprintToConfirm {
                 VStack(alignment: .leading, spacing: 8) {
