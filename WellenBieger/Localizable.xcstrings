@@ -1208,6 +1208,40 @@
         }
       }
     },
+    "settings.shortLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürzel in der Menüleiste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu Bar Label"
+          }
+        }
+      }
+    },
+    "settings.shortLabel.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional, z. B. DSL"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional, e.g. DSL"
+          }
+        }
+      }
+    },
     "signIn.required" : {
       "extractionState" : "manual",
       "localizations" : {

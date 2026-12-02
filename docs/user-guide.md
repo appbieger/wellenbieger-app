@@ -51,7 +51,7 @@ Click the menu bar item to open the graphs of the last 20 seconds, one for each 
 
 ## Menu bar
 
-The menu bar shows a small graph or the current download (↓) and upload (↑) in Mbit/s. With several connections, they stand side by side in the order of the settings, separated by a thin line. The graphs have no names, the popover shows them. The numbers show the symbol of each kind of device, with a number if you have two of the same kind. If macOS hides the item because the menu bar is full, turn off **Show in the menu bar** for some connections.
+The menu bar shows a small graph or the current download (↓) and upload (↑) in Mbit/s. With several connections, they stand side by side in the order of the settings, separated by a thin line. The popover shows the names. To tell the graphs apart in the menu bar too, enter a **Menu Bar Label** of up to four characters in the connection's sheet, such as `LTE`. It stands next to the graph. The numbers show this label, or else the symbol of each kind of device, with a number if you have two of the same kind. If macOS hides the item because the menu bar is full, turn off **Show in the menu bar** for some connections.
 
 ## Menu
 

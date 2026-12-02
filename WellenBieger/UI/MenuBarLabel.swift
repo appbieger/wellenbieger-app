@@ -58,7 +58,7 @@ private struct TrafficLabel: View {
         let renderer = ImageRenderer(content: MenuBarGraphs(items: charts.map { chart in
             let monitor = chart.monitor
             return MenuBarGraphs.Item(
-                id: chart.id, segments: monitor.window.segments,
+                id: chart.id, label: chart.label, segments: monitor.window.segments,
                 scale: monitor.scale, end: monitor.window.samples.last?.date ?? .now, isLive: monitor.isLive,
                 download: text(monitor.current?.download), upload: text(monitor.current?.upload))
         }))
@@ -71,7 +71,7 @@ private struct TrafficLabel: View {
         let renderer = ImageRenderer(content: MenuBarNumbers(items: charts.map { chart in
             let current = chart.monitor.current
             return MenuBarNumbers.Item(
-                id: chart.id, symbol: chart.plugin.symbol, number: number(of: chart),
+                id: chart.id, label: chart.label, symbol: chart.plugin.symbol, number: number(of: chart),
                 download: text(current?.download), upload: text(current?.upload))
         }))
         renderer.scale = 2
@@ -120,6 +120,8 @@ private struct TrafficLabel: View {
 struct MenuBarGraphs: View {
     struct Item: Identifiable {
         let id: String
+        /// The user's short label for the connection.
+        var label: String?
         let segments: [[Sample]]
         let scale: Bandwidth?
         let end: Date
@@ -139,6 +141,7 @@ struct MenuBarGraphs: View {
                     // ponytail: gray reads on a light and a dark menu bar. An image can't follow its color.
                     Rectangle().fill(.gray.opacity(0.6)).frame(width: 1, height: 14)
                 }
+                if let label = item.label { ShortLabel(text: label).foregroundStyle(.gray) }
                 Group {
                     if let scale = item.scale {
                         MiniGraph(segments: item.segments, scale: scale, end: item.end, isLive: item.isLive)
@@ -160,6 +163,8 @@ struct MenuBarGraphs: View {
 struct MenuBarNumbers: View {
     struct Item: Identifiable {
         let id: String
+        /// The user's short label, shown instead of the symbol.
+        var label: String?
         /// The symbol of the kind of device, as in the settings.
         let symbol: String
         /// Tells two devices of the same kind apart.
@@ -174,14 +179,27 @@ struct MenuBarNumbers: View {
         HStack(spacing: 10) {
             ForEach(items) { item in
                 HStack(spacing: 3) {
-                    Image(systemName: item.symbol).font(.system(size: 10))
-                    if let number = item.number { Text(verbatim: "\(number)").font(.system(size: 9, weight: .semibold)) }
+                    if let label = item.label {
+                        ShortLabel(text: label)
+                    } else {
+                        Image(systemName: item.symbol).font(.system(size: 10))
+                        if let number = item.number { Text(verbatim: "\(number)").font(.system(size: 9, weight: .semibold)) }
+                    }
                     RateColumn(download: item.download, upload: item.upload)
                 }
             }
         }
         .fixedSize()
         .frame(height: 22)
+    }
+}
+
+/// The user's label for a connection, small enough to leave room for the graph.
+private struct ShortLabel: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text).font(.system(size: 9, weight: .semibold)).lineLimit(1)
     }
 }
 

@@ -56,7 +56,7 @@ final class ViewSnapshotTests: XCTestCase {
     func testMenuBarTwoConnections() throws {
         let item = { (id: String, scale: Bandwidth?) in
             MenuBarGraphs.Item(
-                id: id, segments: self.window.segments, scale: scale, end: self.end, isLive: scale != nil,
+                id: id, label: id == "b" ? "LTE" : nil, segments: self.window.segments, scale: scale, end: self.end, isLive: scale != nil,
                 download: "12,3", upload: "4,5")
         }
         try assertSnapshots(MenuBarGraphs(items: [item("a", scale), item("b", nil)]).padding(4))
@@ -65,7 +65,7 @@ final class ViewSnapshotTests: XCTestCase {
     func testMenuBarTwoConnectionsAsNumbers() throws {
         try assertSnapshots(MenuBarNumbers(items: [
             .init(id: "a", symbol: PluginKind.unifi.symbol, download: "12,3", upload: "4,5"),
-            .init(id: "b", symbol: PluginKind.fritzbox.symbol, download: "–", upload: "–"),
+            .init(id: "b", label: "LTE", symbol: PluginKind.fritzbox.symbol, download: "–", upload: "–"),
         ]).padding(4))
     }
 

@@ -467,6 +467,12 @@ struct ConnectionForm: View {
             }
             Section {
                 TextField("settings.name", text: $connection.settings.name)
+                TextField(
+                    text: Binding(
+                        get: { connection.settings.shortLabel ?? "" },
+                        set: { connection.settings.shortLabel = String($0.prefix(ConnectionSettings.shortLabelLength)) }),
+                    prompt: Text("settings.shortLabel.prompt")
+                ) { Text("settings.shortLabel") }
                 Toggle("settings.isInMenuBar", isOn: $connection.settings.isInMenuBar)
                     // A switch is a point lower on a 1x display, which would change the height of every snapshot.
                     .frame(height: 22)

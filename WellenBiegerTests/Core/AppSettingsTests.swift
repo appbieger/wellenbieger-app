@@ -29,6 +29,19 @@ struct AppSettingsTests {
         #expect(connection.scale == nil)
     }
 
+    @Test func menuBarLabelIsTrimmedAndShort() throws {
+        var connection = ConnectionSettings(id: "a", plugin: .fritzbox, name: "")
+        #expect(connection.menuBarLabel == nil)
+        connection.shortLabel = "  "
+        #expect(connection.menuBarLabel == nil)
+        connection.shortLabel = " Fiber "
+        #expect(connection.menuBarLabel == "Fibe")
+
+        // Saved before the label existed.
+        let old = #"{"id":"b","plugin":"unifi","name":"","isInMenuBar":true}"#
+        #expect(try JSONDecoder().decode(ConnectionSettings.self, from: Data(old.utf8)).menuBarLabel == nil)
+    }
+
     @Test func automaticScaleIgnoresTheValues() throws {
         var connection = ConnectionSettings(
             id: "a", plugin: .fritzbox, name: "", downloadMegabits: 250, uploadMegabits: 40)

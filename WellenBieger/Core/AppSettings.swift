@@ -13,6 +13,17 @@ struct ConnectionSettings: Codable, Equatable, Identifiable, Sendable {
     var isInMenuBar = true
     /// Optional, so connections saved before it existed still decode.
     var usesManualScale: Bool?
+    /// What the user typed to tell this connection apart in the menu bar.
+    var shortLabel: String?
+
+    /// More characters than this would push other items behind the notch.
+    static let shortLabelLength = 4
+
+    /// The short label as the menu bar shows it, or `nil` if there is none.
+    var menuBarLabel: String? {
+        let label = String((shortLabel ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.shortLabelLength))
+        return label.isEmpty ? nil : label
+    }
 
     /// Whether the user's values count instead of what the router reports.
     /// Defaults to manual for connections that already have a value.

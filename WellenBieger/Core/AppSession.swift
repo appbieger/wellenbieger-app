@@ -16,6 +16,7 @@ final class AppSession {
         let isInMenuBar: Bool
         let isDemo: Bool
         let plugin: PluginKind
+        var label: String?
     }
 
     let settings: AppSettings
@@ -49,7 +50,7 @@ final class AppSession {
                 Chart(
                     id: connection.id, name: connection.settings.name, monitor: $0,
                     isInMenuBar: connection.settings.isInMenuBar, isDemo: connection.settings.plugin == .demo,
-                    plugin: connection.settings.plugin)
+                    plugin: connection.settings.plugin, label: connection.settings.menuBarLabel)
             }
         }
     }

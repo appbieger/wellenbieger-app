@@ -51,7 +51,7 @@ Klick auf den Eintrag in der Menüleiste, um die Graphen der letzten 20 Sekunden
 
 ## Menüleiste
 
-Die Menüleiste zeigt einen kleinen Graphen oder den aktuellen Download (↓) und Upload (↑) in Mbit/s. Mehrere Verbindungen stehen in der Reihenfolge der Einstellungen nebeneinander, getrennt durch einen dünnen Strich. Die Graphen tragen keine Namen, die zeigt das Popover. Die Zahlen tragen das Symbol der Geräteart, bei zwei Geräten gleicher Art mit einer Nummer. Blendet macOS den Eintrag aus, weil die Menüleiste voll ist, schalte bei einigen Verbindungen **In der Menüleiste zeigen** aus.
+Die Menüleiste zeigt einen kleinen Graphen oder den aktuellen Download (↓) und Upload (↑) in Mbit/s. Mehrere Verbindungen stehen in der Reihenfolge der Einstellungen nebeneinander, getrennt durch einen dünnen Strich. Die Namen zeigt das Popover. Um die Graphen auch in der Menüleiste auseinanderzuhalten, trag im Fenster der Verbindung ein **Kürzel in der Menüleiste** mit bis zu vier Zeichen ein, zum Beispiel `LTE`. Es steht neben dem Graphen. Die Zahlen tragen dieses Kürzel, sonst das Symbol der Geräteart, bei zwei Geräten gleicher Art mit einer Nummer. Blendet macOS den Eintrag aus, weil die Menüleiste voll ist, schalte bei einigen Verbindungen **In der Menüleiste zeigen** aus.
 
 ## Menü
 
