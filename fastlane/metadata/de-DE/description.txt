@@ -1,15 +1,19 @@
-WellenBieger zeigt den Datenverkehr deiner Internetleitung live in der Menüleiste deines Macs: Download und Upload der letzten 20 Sekunden als Graph. Die Werte kommen aus deinem Router. So siehst du, was dein ganzes Netz verbraucht, nicht nur dein Mac.
+WellenBieger zeigt den Datenverkehr deiner Internetleitung live in der Menüleiste deines Macs: Download und Upload als Graph. Die Werte kommen aus deinem Router. So siehst du, was dein ganzes Netz verbraucht, nicht nur dein Mac.
 
 Der Maßstab ist die Bandbreite deiner Leitung. Reicht der Graph bis an den Rand, ist die Leitung voll.
 
 • Mini-Graph oder Zahlen in der Menüleiste
-• Geglätteter Graph der letzten 20 Sekunden, Download und Upload in festen Farben
-• Liest direkt aus deiner UniFi-Konsole im lokalen Netz, ohne Cloud-Dienst
-• Adresse und API-Schlüssel bleiben im Schlüsselbund deines Macs
+• Geglätteter Graph, Download und Upload in festen Farben
+• Liest direkt aus deiner UniFi-Konsole oder FRITZ!Box im lokalen Netz, ohne Cloud-Dienst
+• Mehrere Router gleichzeitig, zum Beispiel zwei Leitungen
+• FRITZ!Box ohne Kennwort, UniFi mit lokalem API-Schlüssel
+• Anmeldedaten bleiben im Schlüsselbund deines Macs
 • Selbstsignierte Zertifikate erst nach deiner Bestätigung
 • Wird grau, sobald die Verbindung abbricht
 • Eingebaute Demo ohne Router
 • Kein Tracking, keine Analyse, kein Verlauf
 • Open Source, auf Deutsch und Englisch
 
-Erfordert eine UniFi-Konsole mit UniFi Network 9.0.120 oder neuer in deinem lokalen Netz und einen lokalen API-Schlüssel. Die Konsole setzt ihre Messung zeitweise aus. WellenBieger zeigt dann an, dass es keine neuen Werte gibt. WellenBieger ist ein unabhängiges Projekt und steht in keiner Verbindung zu Ubiquiti Inc.
+Erfordert in deinem lokalen Netz eine UniFi-Konsole mit UniFi Network 9.0.120 oder neuer und einen lokalen API-Schlüssel, oder eine FRITZ!Box, die Statusinformationen über UPnP überträgt. Eine UniFi-Konsole setzt ihre Messung zeitweise aus. WellenBieger zeigt dann an, dass es keine neuen Werte gibt.
+
+WellenBieger ist ein unabhängiges Projekt und steht in keiner Verbindung zu Ubiquiti Inc. oder AVM GmbH.

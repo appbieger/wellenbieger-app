@@ -1,15 +1,19 @@
-WellenBieger shows the traffic of your internet line live in the menu bar of your Mac: download and upload of the last 20 seconds as a graph. It reads the values from your router, so you see what your whole network uses, not just your Mac.
+WellenBieger shows the traffic of your internet line live in the menu bar of your Mac: download and upload as a graph. It reads the values from your router, so you see what your whole network uses, not just your Mac.
 
 The scale is the bandwidth of your line. If the graph reaches the edge, the line is full.
 
 • Mini graph or numbers in the menu bar
-• Smooth graph of the last 20 seconds, with download and upload in fixed colors
-• Reads directly from your UniFi console in the local network, with no cloud service
-• Address and API key stay in the Keychain of your Mac
+• Smooth graph, with download and upload in fixed colors
+• Reads directly from your UniFi console or FRITZ!Box in the local network, with no cloud service
+• Several routers at the same time, for example two lines
+• FRITZ!Box without a password, UniFi with a local API key
+• Credentials stay in the Keychain of your Mac
 • Self-signed certificates only after you confirm them
 • Turns gray as soon as the connection is lost
 • Built-in demo without a router
 • No tracking, no analytics, no traffic history
 • Open source, in English and German
 
-Requires a UniFi console with UniFi Network 9.0.120 or later in your local network and a local API key. The console pauses its measurement at times; WellenBieger then says that there are no new values. WellenBieger is an independent project and isn't affiliated with Ubiquiti Inc.
+Requires, in your local network, a UniFi console with UniFi Network 9.0.120 or later and a local API key, or a FRITZ!Box that transmits status information over UPnP. A UniFi console pauses its measurement at times; WellenBieger then says that there are no new values.
+
+WellenBieger is an independent project and isn't affiliated with Ubiquiti Inc. or AVM GmbH.

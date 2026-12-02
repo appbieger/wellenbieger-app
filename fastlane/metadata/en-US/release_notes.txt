@@ -1,1 +1,6 @@
-The first version of WellenBieger.
+• FRITZ!Box: WellenBieger now also reads a FRITZ!Box, with no password.
+• Several routers at the same time, each with its own graph in the popover and the menu bar.
+• New settings in the style of macOS: a connection list with status, a sheet per connection, Open at Login, About WellenBieger, and Reset.
+• The demo is now a device in the connection list.
+• Notices in the popover lead straight to the right setting.
+• Download in blue and upload in red, in the system colors of macOS.

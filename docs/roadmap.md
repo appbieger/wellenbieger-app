@@ -16,10 +16,12 @@ Version 1 does one thing: it shows the main WAN line of one UniFi console live i
 
 The plugin model with connections, trees, and streams exists in the code from the start (see [ADR 0009](adr/0009-model-connections-trees-and-streams.md)), but only the UniFi plugin ships.
 
-## After 1.0.0
+## Version 1.1
+
+Version 1.0.0 is in App Review and stays UniFi only. Version 1.1 brings everything below and is released as soon as Apple has approved 1.0.0.
 
 - **FRITZ!Box plugin** through IGD, without a password, (see [ADR 0016](adr/0016-read-fritzbox-throughput-through-igd.md)).
-- **Several connections in parallel**, such as a UniFi console and a FRITZ!Box, in the settings, the popover, and the menu bar (see [ADR 0017](adr/0017-run-several-connections-in-parallel.md)). Version 1.0.0 stays UniFi only.
+- **Several connections in parallel**, such as a UniFi console and a FRITZ!Box, in the settings, the popover, and the menu bar (see [ADR 0017](adr/0017-run-several-connections-in-parallel.md)).
 - **Demo as a device** in the list of connections, instead of a mode (see [ADR 0018](adr/0018-make-the-demo-a-device.md)).
 - **Clearer layout for several connections:** a panel per connection in the popover with the limits at the edge of the graph, a thin line between the graphs in the menu bar, and a connection list like the VPN pane of System Settings, with a sheet per connection.
 - **Settings instead of the More menu:** a click on the gear in the popover opens the settings, a right-click on it shows **Settings…**, **Give Feedback**, and **Quit**, as the right-click menu of the menu bar item does. The menu bar style is only a setting.

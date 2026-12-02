@@ -1,1 +1,6 @@
-Die erste Version von WellenBieger.
+• FRITZ!Box: WellenBieger liest jetzt auch eine FRITZ!Box, ganz ohne Kennwort.
+• Mehrere Router gleichzeitig, jeder mit eigenem Graphen im Popover und in der Menüleiste.
+• Neue Einstellungen im Stil von macOS: Verbindungsliste mit Status, ein Fenster pro Verbindung, Beim Anmelden öffnen, Über WellenBieger und Zurücksetzen.
+• Die Demo ist jetzt ein Gerät in der Verbindungsliste.
+• Hinweise im Popover führen direkt zur passenden Einstellung.
+• Download in Blau und Upload in Rot, in den Systemfarben von macOS.
