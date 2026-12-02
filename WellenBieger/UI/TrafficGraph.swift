@@ -38,6 +38,8 @@ struct TrafficGraph: View {
                 Path { $0.move(to: CGPoint(x: 0, y: middle)); $0.addLine(to: CGPoint(x: size.width, y: middle)) },
                 with: .color(.gray), lineWidth: 0.5)
         }
+        // The oldest sample lies before the window, and a Canvas draws beyond its frame.
+        .clipped()
     }
 
     private func draw(

@@ -15,51 +15,52 @@ You need one of these in your local network:
 
 Other devices are community-supported, without warranty.
 
-1. Click the WellenBieger icon in the menu bar and then **Settings…**. WellenBieger has no Dock icon.
+1. Click the WellenBieger icon in the menu bar and then **Add Connection…**. WellenBieger has no Dock icon.
 
    ![Popover before the setup](screenshots/en-light/01-not-set-up.png)
 
-2. In the settings, open **Connections**, click **Add**, and choose the kind of router. Enter its address, for example its host name, and for UniFi the API key. Click **Connect**. macOS may ask once for access to your local network. Allow it, or WellenBieger can't reach the router.
+2. In the settings, open **Connections**, click **Add Connection**, and choose the kind of router. The new connection opens in a sheet. Enter its address, for example its host name, and for UniFi the API key. For a FRITZ!Box, `fritz.box` is already filled in. Click **Add**. WellenBieger connects and closes the sheet once the router answers. **Cancel** discards the new connection. macOS may ask once for access to your local network. Allow it, or WellenBieger can't reach the router.
 
    ![Settings for a FRITZ!Box](screenshots/en-light/08-fritzbox.png)
 
    ![Settings](screenshots/en-light/02-settings.png)
 
-3. macOS usually doesn't know the router's certificate. WellenBieger then shows its SHA-256 fingerprint. Click **Trust Certificate** only if it belongs to your router. WellenBieger connects only after that. If the certificate changes later, or if you change the address or the key, WellenBieger asks again.
+3. macOS usually doesn't know the router's certificate. WellenBieger then shows its SHA-256 fingerprint. Click **Trust Certificate** only if it belongs to your router. WellenBieger connects only after that. Then click **Add** or **OK** again. If the certificate changes later, or if you change the address or the key, WellenBieger asks again.
 
    ![Certificate confirmation](screenshots/en-light/03-certificate.png)
 
-4. Give the connection a name if you like, and choose whether it appears in the menu bar. Enter the bandwidth of your line for download and upload in Mbit/s. It's the maximum of the graph. Without both values, WellenBieger uses the bandwidth the router reports, as a FRITZ!Box does, or else shows only numbers.
+4. Give the connection a name if you like, and choose whether it appears in the menu bar. Under **Bandwidth**, **Automatically from the router** is on: WellenBieger uses the bandwidth the router reports, as a FRITZ!Box does, or else shows only numbers. Turn it off to enter the bandwidth of your line for download and upload in Mbit/s. It's the maximum of the graph. **OK** saves the changes and connects again if you changed the address or the key. **Cancel** undoes the changes to the name, the menu bar, and the bandwidth.
 
-You can add as many connections as you like, also several of the same kind, and drag them into the order you want. To delete one, select it and click **–** below the list.
+The list shows each connection with a colored dot for its state: green when connected, orange while connecting or when the values stop, red when the router can't be reached or rejects the sign-in, and gray before the sign-in. The switch in each row shows or hides it in the menu bar, and the info button (ⓘ) opens it again. You can add as many connections as you like, also several of the same kind. Drag them into the order you want, or right-click one and choose **Move Up** or **Move Down**. To delete one, open it and click **Remove Connection…**.
 
-To try the app without a router, click **Start demo**, or add a **Demo** connection in the settings. It replays recorded traffic and runs next to your other connections.
+To try the app without a router, click **Start Demo**, or add a **Demo** connection in the settings. It replays recorded traffic and runs next to your other connections.
 
 ## General settings
 
-Under **General**, choose what the menu bar shows.
+Under **General**, turn on **Open at Login** to start WellenBieger with your Mac, and choose what the menu bar shows: a graph or numbers. **Reset…** deletes all connections, their credentials in the Keychain, and confirmed certificates, after a confirmation. WellenBieger then starts as on the first launch.
+
+Under **About**, you find the version and links to the website, this guide, **Give Feedback**, and the privacy policy.
 
 ![General settings](screenshots/en-light/09-general.png)
 
 ## Graph
 
-Click the menu bar item to open the graphs of the last 20 seconds, one for each connection. Traffic isn't added up: if one router is behind the other, both show the same traffic. Download is blue and above the line, upload is orange and below it. Each direction has its own maximum: if the graph reaches the edge, the line is full. A gap means that WellenBieger got no values for more than five seconds. A FRITZ!Box gives a new value about every three seconds, so its graph has fewer points and runs about three seconds behind.
+Click the menu bar item to open the graphs of the last 20 seconds, one for each connection. With several connections, each has its own panel with its name and the current rates in Mbit/s, and the maximum of each direction stands at the edge of its graph. Hold the pointer over a graph to see the time span. If a router can't be reached or rejects the sign-in, **Check Connection…** opens it in the settings. Without a known bandwidth, **Enter Bandwidth…** does the same. Traffic isn't added up: if one router is behind the other, both show the same traffic. Download is blue and above the line, upload is red and below it. Each direction has its own maximum: if the graph reaches the edge, the line is full. A gap means that WellenBieger got no values for more than five seconds. A FRITZ!Box gives a new value about every three seconds, so its graph has fewer points and runs about three seconds behind.
 
 ![Graph of the last 20 seconds](screenshots/en-light/04-popover.png)
 
 ## Menu bar
 
-The menu bar shows a small graph or the current download (↓) and upload (↑) in Mbit/s. With several connections, they stand side by side, with the first three letters of their names. If macOS hides the item because the menu bar is full, turn off **Show in the menu bar** for some connections.
+The menu bar shows a small graph or the current download (↓) and upload (↑) in Mbit/s. With several connections, they stand side by side in the order of the settings, separated by a thin line. The graphs have no names, the popover shows them. The numbers show the symbol of each kind of device, with a number if you have two of the same kind. If macOS hides the item because the menu bar is full, turn off **Show in the menu bar** for some connections.
 
 ## Menu
 
-Right-click the menu bar item, or click **More** (…) in the graph, to open the menu:
+Right-click the menu bar item or the gear (⚙︎) in the graph to open the menu. A click on the gear opens the settings.
 
 ![Menu](screenshots/en-light/07-menu.png)
 
-- **Graph** and **Numbers** set what the menu bar shows.
 - **Settings…** opens the settings.
-- **Give feedback** opens a new issue on GitHub in your browser, with the app and macOS versions filled in.
+- **Give Feedback** opens a new issue on GitHub in your browser, with the app and macOS versions filled in.
 - **Quit** closes the app.
 
 ## Solve problems
@@ -87,7 +88,7 @@ The router rejects the sign-in. For UniFi, create a new API key and enter it in 
 
 ### Still stuck?
 
-Ask setup questions in [GitHub Discussions](https://github.com/appbieger/wellenbieger-app/discussions) and report bugs with **Give feedback**. There is no email support.
+Ask setup questions in [GitHub Discussions](https://github.com/appbieger/wellenbieger-app/discussions) and report bugs with **Give Feedback**. There is no email support.
 
 ## Privacy
 

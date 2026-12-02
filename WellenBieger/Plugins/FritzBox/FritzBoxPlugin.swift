@@ -3,7 +3,11 @@ import Foundation
 /// Reads the WAN line of a FRITZ!Box from its Internet Gateway Device interface, without a password (ADR 0016).
 struct FritzBoxPlugin: Plugin {
     static let id = "fritzbox"
-    static let signInFields = [SignInField(id: "address", label: "fritzbox.address", isSecret: false)]
+    static let signInFields = [
+        SignInField(
+            id: "address", label: "fritzbox.address", isSecret: false, prompt: "fritzbox.address.prompt",
+            defaultValue: "fritz.box"),
+    ]
     // The moment a new counter value is first seen counts as its time, so a short interval gives a steadier rate.
     static let pollInterval = Duration.milliseconds(250)
 

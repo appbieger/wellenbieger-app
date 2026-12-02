@@ -1,9 +1,14 @@
+import ServiceManagement
 import SwiftUI
 
 enum SettingsTab: Hashable {
     case general
     case connections
+    case about
 }
+
+/// Every tab has this width, so the window keeps it and only its height changes, as in Apple's settings windows.
+private let settingsWidth: CGFloat = 500
 
 struct SettingsView: View {
     let session: AppSession
@@ -12,7 +17,7 @@ struct SettingsView: View {
 
     init(session: AppSession) {
         self.session = session
-        var tab: SettingsTab = session.charts.isEmpty ? .connections : .general
+        var tab: SettingsTab = session.charts.isEmpty || session.connectionToEdit != nil ? .connections : .general
         #if DEBUG
         tab = ScreenshotMode.settingsTab ?? tab
         #endif
@@ -21,142 +26,448 @@ struct SettingsView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            GeneralSettings()
+            GeneralSettings(session: session)
                 .tabItem { Label("settings.general", systemImage: "gearshape") }
                 .tag(SettingsTab.general)
             ConnectionsSettings(session: session)
                 .tabItem { Label("settings.connections", systemImage: "network") }
                 .tag(SettingsTab.connections)
+            AboutSettings()
+                .tabItem { Label("settings.about", systemImage: "info.circle") }
+                .tag(SettingsTab.about)
         }
         .fixedSize()
+        .onChange(of: session.connectionToEdit) { if $1 != nil { tab = .connections } }
     }
 }
 
 struct GeneralSettings: View {
+    let session: AppSession
+
     @AppStorage(MenuBarStyle.key) private var style = MenuBarStyle.graph
+    @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var isResetting = false
+    @State private var resetFailed = false
 
     var body: some View {
         Form {
-            Picker("settings.menuBarStyle", selection: $style) {
-                ForEach(MenuBarStyle.allCases, id: \.self) { Text($0.titleKey) }
+            Section {
+                Toggle("settings.launchAtLogin", isOn: $launchesAtLogin)
+                    .frame(height: 22)
+                    .onChange(of: launchesAtLogin) { setLaunchAtLogin($1) }
+                Picker("settings.menuBarStyle", selection: $style) {
+                    ForEach(MenuBarStyle.allCases, id: \.self) { Text($0.titleKey) }
+                }
+                .accessibilityIdentifier("settings.menuBarStyle")
             }
-            .accessibilityIdentifier("settings.menuBarStyle")
+            Section {
+                LabeledContent {
+                    Button("settings.reset") { isResetting = true }
+                        .accessibilityIdentifier("settings.reset")
+                } label: {
+                    Text("settings.reset.label")
+                    Text("settings.reset.detail")
+                }
+            } footer: {
+                if resetFailed { WarningLabel("settings.keychainFailed") }
+            }
+        }
+        .confirmationDialog("settings.reset.question", isPresented: $isResetting) {
+            Button("settings.reset.confirm", role: .destructive) {
+                style = .graph
+                resetFailed = !session.reset()
+            }
+        } message: {
+            Text("settings.reset.message")
         }
         .formStyle(.grouped)
         .scrollIndicators(.never)
-        .frame(width: 460)
+        .frame(width: settingsWidth)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// macOS asks the user to allow it in System Settings, so the switch follows what it actually did.
+    private func setLaunchAtLogin(_ isOn: Bool) {
+        do {
+            if isOn { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch {}
+        let isEnabled = SMAppService.mainApp.status == .enabled
+        if isEnabled != launchesAtLogin { launchesAtLogin = isEnabled }
     }
 }
 
-/// The list of connections and the form of the selected one.
-struct ConnectionsSettings: View {
-    let session: AppSession
+/// The app's name, version, and links, with feedback among them.
+struct AboutSettings: View {
+    /// Read from the bundle, because macOS hands this app the generic icon, through `NSApp` and `NSWorkspace` alike.
+    private static let icon: NSImage = {
+        guard let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+            let image = NSImage(contentsOf: url)
+        else { return NSApp.applicationIconImage }
+        return image
+    }()
 
-    @State private var selection: String?
-    @State private var isRemoving = false
-
-    init(session: AppSession, selection: String? = nil) {
-        self.session = session
-        var selection = selection ?? session.connections.first?.id
-        #if DEBUG
-        selection = ScreenshotMode.selectedConnection ?? selection
-        #endif
-        _selection = State(initialValue: selection)
-    }
-
-    private var selected: ConnectionController? {
-        session.connections.first { $0.id == selection } ?? session.connections.first
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? ""
+        let build = info?["CFBundleVersion"] as? String ?? ""
+        return "\(short) (\(build))"
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            sidebar.frame(width: 180)
-            Divider()
-            if let selected {
-                ConnectionForm(connection: selected)
-                    .id(selected.id)
-            } else {
-                message(session.keychainFailed ? "settings.keychainFailed" : "settings.connections.none",
-                    symbol: session.keychainFailed ? "key.slash" : "network")
+        Form {
+            Section {
+                VStack(spacing: 6) {
+                    Image(nsImage: Self.icon)
+                        .resizable()
+                        .frame(width: 64, height: 64)
+                    Text(verbatim: "WellenBieger").font(.headline)
+                    Text("settings.about.version \(version)")
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+            }
+            Section {
+                link("settings.about.website", url: "settings.about.website.url")
+                link("settings.about.guide", url: "settings.about.guide.url")
+                Button { NSWorkspace.shared.open(Feedback.url()) } label: { row("menu.feedback") }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings.feedback")
+                link("settings.about.privacy", url: "settings.about.privacy.url")
+            } footer: {
+                Text(verbatim: "© 2026 Stephan Tomforde")
+                    .frame(maxWidth: .infinity)
             }
         }
-        .frame(width: 640, height: 560)
+        .formStyle(.grouped)
+        .scrollIndicators(.never)
+        .frame(width: settingsWidth)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var sidebar: some View {
-        VStack(spacing: 0) {
-            List(selection: Binding(get: { selected?.id }, set: { selection = $0 })) {
+    /// The addresses are translated, because the website and the guide exist in German and English.
+    private func link(_ title: LocalizedStringKey, url: String.LocalizationValue) -> some View {
+        Link(destination: URL(string: String(localized: url))!) { row(title) }
+            .buttonStyle(.plain)
+    }
+
+    /// The whole row reacts to a click, as in System Settings.
+    private func row(_ title: LocalizedStringKey) -> some View {
+        LabeledContent(title) { Image(systemName: "arrow.up.forward").foregroundStyle(.secondary) }
+            .contentShape(.rect)
+    }
+}
+
+/// The connections as a list like the VPN pane of System Settings. The info button opens one connection in a sheet.
+struct ConnectionsSettings: View {
+    let session: AppSession
+
+    @State private var editing: ConnectionController?
+    /// Whether the sheet opens with the manual bandwidth, because the popover asked for it.
+    @State private var editsScale = false
+    /// The connection that was just added, which Cancel removes again.
+    @State private var newID: String?
+
+    init(session: AppSession, editing: String? = nil) {
+        self.session = session
+        var editing = editing
+        #if DEBUG
+        editing = ScreenshotMode.selectedConnection ?? editing
+        #endif
+        _editing = State(initialValue: session.connections.first { $0.id == editing })
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                if session.connections.isEmpty { empty }
                 ForEach(session.connections) { connection in
-                    Label {
-                        Text(verbatim: connection.settings.name)
-                    } icon: {
-                        Image(systemName: symbol(of: connection)).foregroundStyle(.secondary)
+                    HStack {
+                        ConnectionRow(connection: connection)
+                        Spacer()
+                        Toggle("settings.isInMenuBar", isOn: Binding(
+                            get: { connection.settings.isInMenuBar }, set: { connection.settings.isInMenuBar = $0 }))
+                            .labelsHidden()
+                            .toggleStyle(.switch)
+                            .help("settings.isInMenuBar")
+                        Button { open(connection) } label: {
+                            Label("settings.details", systemImage: "info.circle")
+                                .labelStyle(.iconOnly)
+                                .font(.title3)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("settings.details")
                     }
-                    .tag(connection.id)
+                    .contextMenu {
+                        Button("settings.moveUp") { move(connection, by: -1) }
+                            .disabled(connection.id == session.connections.first?.id)
+                        Button("settings.moveDown") { move(connection, by: 1) }
+                            .disabled(connection.id == session.connections.last?.id)
+                    }
                 }
                 .onMove { session.move(from: $0, to: $1) }
-            }
-            .listStyle(.sidebar)
-            .scrollContentBackground(.hidden)
-            Divider()
-            HStack {
-                Menu {
-                    ForEach(PluginKind.allCases) { plugin in
-                        Button(plugin.name) { selection = session.add(plugin)?.id ?? selection }
+            } footer: {
+                HStack {
+                    if session.connections.count > 1 {
+                        Text("settings.connections.order").foregroundStyle(.secondary)
                     }
-                } label: {
-                    Label("settings.add", systemImage: "plus")
+                    Spacer()
+                    Menu {
+                        ForEach(PluginKind.allCases) { plugin in
+                            // A plugin with a sign-in opens a sheet, the demo starts at once.
+                            Button(plugin.needsSignIn ? String(localized: "settings.add.plugin \(plugin.name)") : plugin.name) {
+                                add(plugin)
+                            }
+                        }
+                    } label: {
+                        Label("settings.add", systemImage: "plus")
+                    }
+                    .fixedSize()
+                    .accessibilityIdentifier("settings.add")
                 }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-                .accessibilityIdentifier("settings.add")
-                Spacer()
-                Button { isRemoving = true } label: {
-                    Label("settings.remove", systemImage: "minus")
-                        .labelStyle(.iconOnly)
-                        .frame(width: 20, height: 20)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.borderless)
-                .disabled(selected == nil)
-                .help("settings.remove")
-                .accessibilityIdentifier("settings.remove")
             }
-            .padding(8)
-            .confirmationDialog("settings.remove.question", isPresented: $isRemoving, presenting: selected) { connection in
-                Button("settings.remove", role: .destructive) { session.remove(connection) }
+        }
+        .formStyle(.grouped)
+        .scrollIndicators(.never)
+        .frame(width: settingsWidth)
+        .fixedSize(horizontal: false, vertical: true)
+        .sheet(item: $editing, onDismiss: { newID = nil }) { connection in
+            ConnectionSheet(connection: connection, editsScale: editsScale, isNew: connection.id == newID) {
+                session.remove(connection)
+            }
+        }
+        .onAppear(perform: openRequested)
+        .onChange(of: session.connectionToEdit) { openRequested() }
+    }
+
+    @ViewBuilder
+    private var empty: some View {
+        if session.keychainFailed {
+            VStack(alignment: .leading, spacing: 8) {
+                WarningLabel("settings.keychainFailed")
+                Button("settings.retry") { session.start() }
+            }
+        } else {
+            ContentUnavailableView {
+                Label("settings.connections.empty", systemImage: "wifi.router")
+            } description: {
+                Text("settings.connections.none")
             }
         }
     }
 
-    private func symbol(of connection: ConnectionController) -> String {
-        if connection.keychainFailed { return "key.slash" }
-        guard let monitor = connection.monitor else { return "circle.dashed" }
-        if connection.fingerprintToConfirm != nil { return "lock.trianglebadge.exclamationmark" }
-        return monitor.connection.state.message?.symbol ?? "checkmark.circle"
+    private func open(_ connection: ConnectionController, editsScale: Bool = false) {
+        self.editsScale = editsScale
+        editing = connection
     }
 
-    private func message(_ text: LocalizedStringKey, symbol: String) -> some View {
-        Label(text, systemImage: symbol)
-            .foregroundStyle(.secondary)
+    private func add(_ plugin: PluginKind) {
+        guard let connection = session.add(plugin) else { return }
+        if plugin.needsSignIn {
+            newID = connection.id
+            open(connection)
+        }
+    }
+
+    private func move(_ connection: ConnectionController, by offset: Int) {
+        guard let index = session.connections.firstIndex(where: { $0.id == connection.id }) else { return }
+        session.move(from: [index], to: offset < 0 ? index - 1 : index + 2)
+    }
+
+    private func openRequested() {
+        guard let request = session.connectionToEdit else { return }
+        session.connectionToEdit = nil
+        if let connection = session.connections.first(where: { $0.id == request.id }) {
+            open(connection, editsScale: request.editsScale)
+        }
+    }
+}
+
+/// What the user types into the sign-in fields until they confirm it with OK.
+@MainActor
+@Observable
+final class SignInDraft {
+    var values: [String: String] = [:]
+    var isInvalid = false
+}
+
+/// One connection. OK is the only place that commits: it connects with changed sign-in values. Cancel undoes the rest,
+/// and removes a connection that was just added.
+private struct ConnectionSheet: View {
+    let connection: ConnectionController
+    let editsScale: Bool
+    let isNew: Bool
+    let remove: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft = SignInDraft()
+    @State private var original: ConnectionSettings?
+    @State private var isRemoving = false
+    /// OK connected with new values, and the sheet waits for the device's answer.
+    @State private var isConnecting = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ConnectionForm(connection: connection, draft: draft)
+            Divider()
+            HStack {
+                if !isNew {
+                    Button("settings.remove.button") { isRemoving = true }
+                        .accessibilityIdentifier("settings.remove")
+                }
+                Spacer()
+                if isConnecting { ProgressView().controlSize(.small) }
+                Button("settings.cancel", action: cancel)
+                    .keyboardShortcut(.cancelAction)
+                Button(isNew ? "settings.add.confirm" : "settings.ok", action: confirm)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(isMissingValues || isConnecting)
+                    .accessibilityIdentifier("settings.ok")
+            }
             .padding()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(width: 480, height: 560)
+        .onAppear {
+            original = connection.settings
+            // Shows the fields at once. Cancel turns the automatic bandwidth back on.
+            if editsScale { connection.settings.isScaleManual = true }
+        }
+        .onChange(of: answer) { _, answer in
+            guard isConnecting, let answer else { return }
+            isConnecting = false
+            if answer == .connected { dismiss() }
+        }
+        .confirmationDialog("settings.remove.question", isPresented: $isRemoving) {
+            Button("settings.remove", role: .destructive) {
+                dismiss()
+                remove()
+            }
+        }
+    }
+
+    private enum Answer { case connected, needsAttention }
+
+    /// How the device answered after OK, or `nil` while it hasn't.
+    private var answer: Answer? {
+        if connection.fingerprintToConfirm != nil || connection.keychainFailed { return .needsAttention }
+        return switch connection.monitor?.connection.state {
+        case .connected: .connected
+        case .unreachable, .unauthorized: .needsAttention
+        case nil: nil
+        }
+    }
+
+    private var isMissingValues: Bool {
+        connection.settings.plugin.signInFields.contains { draft.values[$0.id, default: ""].isEmpty }
+    }
+
+    private func confirm() {
+        let stored = connection.credentials?.values ?? [:]
+        guard connection.settings.plugin.needsSignIn, draft.values != stored else { return dismiss() }
+        draft.isInvalid = !connection.connect(with: draft.values) && !connection.keychainFailed
+        // The sheet stays open to show the certificate or what went wrong.
+        if !draft.isInvalid, !connection.keychainFailed { isConnecting = true }
+    }
+
+    private func cancel() {
+        if isNew {
+            remove()
+        } else if let original {
+            connection.settings = original
+        }
+        dismiss()
+    }
+}
+
+/// A generic symbol on a tile, in place of the maker's logo.
+private struct DeviceIcon: View {
+    let plugin: PluginKind
+    var size: CGFloat = 28
+
+    var body: some View {
+        Image(systemName: plugin.symbol)
+            .font(.system(size: size / 2))
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(plugin.tint.gradient, in: .rect(cornerRadius: size / 4))
+    }
+}
+
+/// A colored dot and a word for the state of a connection, the same in the list and in the sheet.
+private struct ConnectionStatus: View {
+    let connection: ConnectionController
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle().fill(status.color).frame(width: 7, height: 7)
+            Text(status.text).lineLimit(1)
+        }
+        .foregroundStyle(.secondary)
+    }
+
+    private var status: (text: LocalizedStringKey, color: Color) {
+        if connection.keychainFailed { return ("state.keychainFailed", .red) }
+        guard let monitor = connection.monitor else { return ("state.notSignedIn", .gray) }
+        if connection.fingerprintToConfirm != nil { return ("settings.certificate.title", .orange) }
+        return switch monitor.connection.state {
+        case .connected: monitor.isStale ? ("state.stale", .orange) : ("state.connected", .green)
+        case nil: ("state.connecting", .orange)
+        case .unreachable: ("state.unreachable", .red)
+        case .unauthorized: ("state.unauthorized", .red)
+        }
+    }
+}
+
+/// The device's symbol, its name, and its state, like the VPN list in System Settings.
+private struct ConnectionRow: View {
+    let connection: ConnectionController
+
+    var body: some View {
+        HStack(spacing: 8) {
+            DeviceIcon(plugin: connection.settings.plugin)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: connection.settings.name).lineLimit(1)
+                ConnectionStatus(connection: connection).font(.caption)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// A problem the user has to act on, in warning colors instead of the gray of a hint.
+private struct WarningLabel: View {
+    let text: LocalizedStringKey
+
+    init(_ text: LocalizedStringKey) { self.text = text }
+
+    var body: some View {
+        Label {
+            Text(text)
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
+        }
     }
 }
 
 /// The name, the sign-in, and the bandwidth of one connection.
 struct ConnectionForm: View {
     @Bindable var connection: ConnectionController
-
-    @State private var values: [String: String] = [:]
-    @State private var isInvalid = false
+    var draft = SignInDraft()
 
     var body: some View {
         Form {
             Section {
+                HStack(spacing: 10) {
+                    DeviceIcon(plugin: connection.settings.plugin, size: 32)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: connection.settings.name)
+                        ConnectionStatus(connection: connection).font(.callout)
+                    }
+                }
+            }
+            Section {
                 TextField("settings.name", text: $connection.settings.name)
-                LabeledContent("settings.plugin") { Text(verbatim: connection.settings.plugin.name) }
                 Toggle("settings.isInMenuBar", isOn: $connection.settings.isInMenuBar)
                     // A switch is a point lower on a 1x display, which would change the height of every snapshot.
                     .frame(height: 22)
@@ -171,43 +482,56 @@ struct ConnectionForm: View {
         }
         .formStyle(.grouped)
         .scrollIndicators(.never)
-        .onAppear { values = connection.credentials?.values ?? [:] }
-        .onChange(of: connection.credentials) { values = connection.credentials?.values ?? [:] }
+        .onAppear(perform: fill)
+        .onChange(of: connection.credentials) { fill() }
+    }
+
+    /// The stored values, or the defaults of a new connection.
+    private func fill() {
+        if let values = connection.credentials?.values {
+            draft.values = values
+        } else {
+            for field in connection.settings.plugin.signInFields {
+                if let value = field.defaultValue, draft.values[field.id] == nil { draft.values[field.id] = value }
+            }
+        }
     }
 
     private var signIn: some View {
         Section {
             ForEach(connection.settings.plugin.signInFields) { field in
-                let value = Binding(get: { values[field.id, default: ""] }, set: { values[field.id] = $0 })
+                let value = Binding(get: { draft.values[field.id, default: ""] }, set: { draft.values[field.id] = $0 })
+                let prompt = field.prompt.map { Text($0) }
                 if field.isSecret {
-                    SecureField(text: value) { Text(field.label) }
+                    SecureField(text: value, prompt: prompt) { Text(field.label) }
                 } else {
-                    TextField(text: value) { Text(field.label) }
+                    TextField(text: value, prompt: prompt) { Text(field.label) }
                 }
             }
-            if let status {
-                Label(status.text, systemImage: status.symbol)
-                    .foregroundStyle(.secondary)
+            if connection.keychainFailed {
+                WarningLabel("settings.keychainFailed")
+            } else if draft.isInvalid {
+                WarningLabel("settings.invalid")
             }
             if let fingerprint = connection.fingerprintToConfirm {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("settings.certificate.title", systemImage: "lock.trianglebadge.exclamationmark")
-                        .font(.headline)
+                    Label {
+                        Text("settings.certificate.title")
+                    } icon: {
+                        Image(systemName: "lock.trianglebadge.exclamationmark").foregroundStyle(.orange)
+                    }
+                    .font(.headline)
                     Text("settings.certificate.help")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                     Text(verbatim: FingerprintText.lines(fingerprint))
-                        .font(.callout.monospaced())
+                        .font(.caption.monospaced())
                         .textSelection(.enabled)
+                        .padding(8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 6))
                     Button("settings.certificate.confirm") { connection.confirmCertificate(fingerprint) }
                 }
-            }
-            HStack {
-                Spacer()
-                Button("settings.connect") {
-                    isInvalid = !connection.connect(with: values) && !connection.keychainFailed
-                }
-                .keyboardShortcut(.defaultAction)
-                // The monitor keeps retrying the stored values, so connecting again with them changes nothing.
-                .disabled(values == connection.credentials?.values)
             }
         } header: {
             Text("settings.connection")
@@ -218,22 +542,30 @@ struct ConnectionForm: View {
 
     private var scale: some View {
         Section {
-            TextField("settings.scale.download", value: $connection.settings.downloadMegabits, format: .number)
-            TextField("settings.scale.upload", value: $connection.settings.uploadMegabits, format: .number)
+            Toggle("settings.scale.automatic", isOn: Binding(
+                get: { !connection.settings.isScaleManual }, set: { connection.settings.isScaleManual = !$0 }))
+                .frame(height: 22)
+            if connection.settings.isScaleManual {
+                megabits("settings.scale.download", value: $connection.settings.downloadMegabits)
+                megabits("settings.scale.upload", value: $connection.settings.uploadMegabits)
+            }
         } header: {
             Text("settings.scale")
         } footer: {
-            Text("settings.scale.help")
+            Text(connection.settings.isScaleManual ? "settings.scale.help" : "settings.scale.automatic.help")
         }
     }
 
-    private var status: (text: LocalizedStringKey, symbol: String)? {
-        if connection.keychainFailed { return ("settings.keychainFailed", "key.slash") }
-        if isInvalid { return ("settings.invalid", "exclamationmark.triangle") }
-        guard let monitor = connection.monitor, connection.fingerprintToConfirm == nil else { return nil }
-        return switch monitor.connection.state {
-        case .connected: ("state.connected", "checkmark.circle")
-        case let state: state.message
+    /// The unit stands next to the value, not in the label.
+    private func megabits(_ title: LocalizedStringKey, value: Binding<Double?>) -> some View {
+        LabeledContent(title) {
+            HStack(spacing: 4) {
+                TextField(title, value: value, format: .number)
+                    .labelsHidden()
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 80)
+                Text("traffic.unit").foregroundStyle(.secondary)
+            }
         }
     }
 }

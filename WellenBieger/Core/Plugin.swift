@@ -31,6 +31,10 @@ struct SignInField: Identifiable, Sendable {
     let id: String
     let label: LocalizedStringResource
     let isSecret: Bool
+    /// An example of a valid value, shown in the empty field.
+    var prompt: LocalizedStringResource?
+    /// What a new connection starts with.
+    var defaultValue: String?
 }
 
 /// Why a plugin couldn't deliver: one case for each thing the user can do about it (ADR 0013).

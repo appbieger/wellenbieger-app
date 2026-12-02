@@ -17,6 +17,25 @@ enum PluginKind: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
+    /// A symbol for the kind of device, because the makers' logos are their trademarks.
+    var symbol: String {
+        switch self {
+        case .unifi: "server.rack"
+        case .fritzbox: "wifi.router"
+        case .demo: "play.rectangle"
+        }
+    }
+
+    /// The tile behind the symbol, in the maker's typical color instead of its logo.
+    var tint: Color {
+        switch self {
+        case .unifi: .blue
+        // Not red, which stands for errors next to it.
+        case .fritzbox: .purple
+        case .demo: .gray
+        }
+    }
+
     var signInFields: [SignInField] {
         switch self {
         case .unifi: UniFiPlugin.signInFields

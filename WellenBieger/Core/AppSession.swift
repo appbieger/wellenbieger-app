@@ -15,10 +15,19 @@ final class AppSession {
         let monitor: TrafficMonitor
         let isInMenuBar: Bool
         let isDemo: Bool
+        let plugin: PluginKind
     }
 
     let settings: AppSettings
     private(set) var connections: [ConnectionController] = []
+    /// A connection the settings open next in its sheet, asked for by the popover.
+    struct EditRequest: Equatable {
+        let id: String
+        /// Opens the sheet with the manual bandwidth.
+        var editsScale = false
+    }
+
+    var connectionToEdit: EditRequest?
     /// The Keychain refused to read the connection from before ADR 0017.
     private(set) var keychainFailed = false
 
@@ -39,7 +48,8 @@ final class AppSession {
             connection.monitor.map {
                 Chart(
                     id: connection.id, name: connection.settings.name, monitor: $0,
-                    isInMenuBar: connection.settings.isInMenuBar, isDemo: connection.settings.plugin == .demo)
+                    isInMenuBar: connection.settings.isInMenuBar, isDemo: connection.settings.plugin == .demo,
+                    plugin: connection.settings.plugin)
             }
         }
     }
@@ -72,6 +82,13 @@ final class AppSession {
         guard connection.delete() else { return }
         connections.removeAll { $0.id == connection.id }
         save()
+    }
+
+    /// Deletes every connection with its credentials and confirmed certificates, so the app starts as on the first launch.
+    /// Returns `false` if the Keychain refused to delete one of them, which then stays.
+    func reset() -> Bool {
+        for connection in connections { remove(connection) }
+        return connections.isEmpty
     }
 
     func move(from offsets: IndexSet, to offset: Int) {

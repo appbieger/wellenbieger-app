@@ -21,6 +21,12 @@ The plugin model with connections, trees, and streams exists in the code from th
 - **FRITZ!Box plugin** through IGD, without a password, (see [ADR 0016](adr/0016-read-fritzbox-throughput-through-igd.md)).
 - **Several connections in parallel**, such as a UniFi console and a FRITZ!Box, in the settings, the popover, and the menu bar (see [ADR 0017](adr/0017-run-several-connections-in-parallel.md)). Version 1.0.0 stays UniFi only.
 - **Demo as a device** in the list of connections, instead of a mode (see [ADR 0018](adr/0018-make-the-demo-a-device.md)).
+- **Clearer layout for several connections:** a panel per connection in the popover with the limits at the edge of the graph, a thin line between the graphs in the menu bar, and a connection list like the VPN pane of System Settings, with a sheet per connection.
+- **Settings instead of the More menu:** a click on the gear in the popover opens the settings, a right-click on it shows **Settings…**, **Give Feedback**, and **Quit**, as the right-click menu of the menu bar item does. The menu bar style is only a setting.
+- **Open at Login** in the general settings, through `SMAppService`.
+- **One way to commit a connection:** OK (or Add for a new one) connects with changed values, and Cancel removes a connection that was just added. Errors in the popover lead to the connection in the settings.
+- **About tab** with the version and links, including **Give Feedback**, and **Reset…** in the general settings, which deletes all connections and their credentials.
+- **Automatic bandwidth switch:** the manual bandwidth fields appear only when **Automatically from the router** is off.
 
 ## Later
 

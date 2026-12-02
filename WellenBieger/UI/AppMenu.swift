@@ -1,6 +1,6 @@
 import AppKit
 
-/// The menu of the menu bar item: a right-click or the More button opens it.
+/// The menu of the menu bar item, which a right-click opens. The menu bar style is a setting.
 @MainActor
 final class AppMenu: NSObject {
     var openSettings: () -> Void = {}
@@ -18,23 +18,9 @@ final class AppMenu: NSObject {
         }
     }
 
-    /// Opens the menu in the popover.
-    func showAtMouse() {
-        guard let view = NSApp.keyWindow?.contentView, let window = view.window else { return }
-        let point = view.convert(window.mouseLocationOutsideOfEventStream, from: nil)
-        makeMenu().popUp(positioning: nil, at: point, in: view)
-    }
-
     func makeMenu() -> NSMenu {
         let menu = NSMenu()
         menu.appearance = NSApp.appearance
-        for style in MenuBarStyle.allCases {
-            let item = NSMenuItem(title: style.title, action: #selector(selectStyle), keyEquivalent: "")
-            item.representedObject = style.rawValue
-            item.state = style == .current ? .on : .off
-            menu.addItem(item)
-        }
-        menu.addItem(.separator())
         menu.addItem(NSMenuItem(
             title: String(localized: "menu.settings"), action: #selector(showSettings), keyEquivalent: ","))
         menu.addItem(NSMenuItem(
@@ -50,15 +36,11 @@ final class AppMenu: NSObject {
         openSettings()
     }
 
-    @objc private func selectStyle(_ item: NSMenuItem) {
-        UserDefaults.standard.set(item.representedObject, forKey: MenuBarStyle.key)
-    }
-
-    @objc private func giveFeedback() {
+    @objc func giveFeedback() {
         NSWorkspace.shared.open(Feedback.url())
     }
 
-    @objc private func quit() {
+    @objc func quit() {
         NSApplication.shared.terminate(nil)
     }
 }

@@ -35,19 +35,36 @@
         }
       }
     },
-    "graph.maximum %@" : {
+    "fritzbox.address.prompt" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maximum %@ Mbit/s"
+            "value" : "fritz.box"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maximum %@ Mbit/s"
+            "value" : "fritz.box"
+          }
+        }
+      }
+    },
+    "graph.editScale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bandbreite eintragen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter Bandwidth…"
           }
         }
       }
@@ -58,13 +75,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trag in den Einstellungen die Bandbreite ein, um den Graphen zu sehen."
+            "value" : "Keine Bandbreite bekannt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the bandwidth in the settings to see the graph."
+            "value" : "No bandwidth known"
           }
         }
       }
@@ -115,24 +132,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Give feedback"
-          }
-        }
-      }
-    },
-    "menu.more" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More"
+            "value" : "Give Feedback"
           }
         }
       }
@@ -307,6 +307,23 @@
         }
       }
     },
+    "notSetUp.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung hinzufügen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Connection…"
+          }
+        }
+      }
+    },
     "notSetUp.demo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -319,7 +336,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start demo"
+            "value" : "Start Demo"
           }
         }
       }
@@ -330,13 +347,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde WellenBieger in den Einstellungen mit deiner UniFi-Konsole oder FRITZ!Box, oder sieh dir die App mit aufgezeichnetem Datenverkehr an."
+            "value" : "Verbinde WellenBieger mit deiner UniFi-Konsole oder FRITZ!Box, oder probier die Demo aus."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect WellenBieger to your UniFi console or FRITZ!Box in the settings, or try the app with recorded traffic."
+            "value" : "Connect WellenBieger to your UniFi console or FRITZ!Box, or try the demo."
           }
         }
       }
@@ -347,18 +364,188 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch keine Verbindung eingerichtet"
+            "value" : "Keine Verbindung"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No connection set up yet"
+            "value" : "No Connection"
+          }
+        }
+      }
+    },
+    "popover.check" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung prüfen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Connection…"
+          }
+        }
+      }
+    },
+    "settings.about" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        }
+      }
+    },
+    "settings.about.guide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutzerhandbuch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User Guide"
+          }
+        }
+      }
+    },
+    "settings.about.guide.url" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/appbieger/wellenbieger-app/blob/main/docs/benutzerhandbuch.md"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://github.com/appbieger/wellenbieger-app/blob/main/docs/user-guide.md"
+          }
+        }
+      }
+    },
+    "settings.about.privacy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "settings.about.privacy.url" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://wellenbieger.com/datenschutz.html"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://wellenbieger.com/datenschutz.html"
+          }
+        }
+      }
+    },
+    "settings.about.version %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
+    "settings.about.website" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        }
+      }
+    },
+    "settings.about.website.url" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://wellenbieger.com/"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://wellenbieger.com/en/"
           }
         }
       }
     },
     "settings.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung hinzufügen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Connection"
+          }
+        }
+      }
+    },
+    "settings.add.confirm" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -371,6 +558,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add"
+          }
+        }
+      }
+    },
+    "settings.add.plugin %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@…"
+          }
+        }
+      }
+    },
+    "settings.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
           }
         }
       }
@@ -398,13 +619,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS kennt das Zertifikat des Geräts nicht. Das ist bei UniFi-Konsolen und FRITZ!Boxen üblich. Bestätige es nur, wenn der SHA-256-Fingerabdruck zu deinem Gerät gehört. WellenBieger verbindet sich erst danach."
+            "value" : "macOS kennt das Zertifikat des Geräts nicht, das ist bei UniFi und FRITZ!Box normal. Vertrau ihm nur, wenn der SHA-256-Fingerabdruck mit dem auf deinem Gerät übereinstimmt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS doesn't know the device's certificate, which is common for UniFi consoles and FRITZ!Boxes. Confirm it only if the SHA-256 fingerprint belongs to your device. WellenBieger connects only after that."
+            "value" : "macOS doesn't know the device's certificate, which is normal for UniFi and FRITZ!Box. Trust it only if the SHA-256 fingerprint matches the one on your device."
           }
         }
       }
@@ -422,23 +643,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirm certificate"
-          }
-        }
-      }
-    },
-    "settings.connect" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbinden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect"
           }
         }
       }
@@ -528,19 +732,70 @@
         }
       }
     },
+    "settings.connections.empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verbindungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Connections"
+          }
+        }
+      }
+    },
     "settings.connections.none" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Füg eine Verbindung hinzu."
+            "value" : "Füg deine UniFi-Konsole oder FRITZ!Box hinzu."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add a connection."
+            "value" : "Add your UniFi console or FRITZ!Box."
+          }
+        }
+      }
+    },
+    "settings.connections.order" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihenfolge per Ziehen oder Rechtsklick ändern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag or right-click to change the order"
+          }
+        }
+      }
+    },
+    "settings.details" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
           }
         }
       }
@@ -613,19 +868,70 @@
         }
       }
     },
+    "settings.launchAtLogin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Anmelden öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at Login"
+          }
+        }
+      }
+    },
     "settings.menuBarStyle" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anzeige in der Menüleiste"
+            "value" : "Menüleiste zeigt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show in the menu bar"
+            "value" : "Menu bar shows"
+          }
+        }
+      }
+    },
+    "settings.moveDown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach unten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Down"
+          }
+        }
+      }
+    },
+    "settings.moveUp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach oben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Up"
           }
         }
       }
@@ -647,19 +953,19 @@
         }
       }
     },
-    "settings.plugin" : {
+    "settings.ok" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Router"
+            "value" : "OK"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Router"
+            "value" : "OK"
           }
         }
       }
@@ -681,6 +987,23 @@
         }
       }
     },
+    "settings.remove.button" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung entfernen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Connection…"
+          }
+        }
+      }
+    },
     "settings.remove.question" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -698,19 +1021,172 @@
         }
       }
     },
+    "settings.reset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurücksetzen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset…"
+          }
+        }
+      }
+    },
+    "settings.reset.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        }
+      }
+    },
+    "settings.reset.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löscht alle Verbindungen und ihre Anmeldedaten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletes all connections and their credentials."
+          }
+        }
+      }
+    },
+    "settings.reset.label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Einstellungen zurücksetzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset all settings"
+          }
+        }
+      }
+    },
+    "settings.reset.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Verbindungen, ihre Anmeldedaten im Schlüsselbund und bestätigte Zertifikate werden gelöscht. WellenBieger startet danach wie beim ersten Mal. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All connections, their credentials in the Keychain, and confirmed certificates are deleted. WellenBieger then starts as on the first launch. This can't be undone."
+          }
+        }
+      }
+    },
+    "settings.reset.question" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Einstellungen zurücksetzen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset all settings?"
+          }
+        }
+      }
+    },
+    "settings.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
     "settings.scale" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bandbreite der Leitung"
+            "value" : "Bandbreite"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bandwidth of the line"
+            "value" : "Bandwidth"
+          }
+        }
+      }
+    },
+    "settings.scale.automatic" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch vom Router"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatically from the router"
+          }
+        }
+      }
+    },
+    "settings.scale.automatic.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Graph reicht bis zur Bandbreite, die der Router meldet. Meldet er keine, siehst du nur Zahlen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The graph reaches up to the bandwidth the router reports. If it reports none, you see only numbers."
           }
         }
       }
@@ -721,13 +1197,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download in Mbit/s"
+            "value" : "Download"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Download in Mbit/s"
+            "value" : "Download"
           }
         }
       }
@@ -738,13 +1214,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Maximum des Graphen. Ohne beide Werte zeigt WellenBieger nur Zahlen, wenn der Router keine Bandbreite meldet."
+            "value" : "Der Graph reicht bis zu diesen Werten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The maximum of the graph. Without both values, WellenBieger shows only numbers if the router reports no bandwidth."
+            "value" : "The graph reaches up to these values."
           }
         }
       }
@@ -755,13 +1231,30 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upload in Mbit/s"
+            "value" : "Upload"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upload in Mbit/s"
+            "value" : "Upload"
+          }
+        }
+      }
+    },
+    "signIn.required" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erforderlich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required"
           }
         }
       }
@@ -796,6 +1289,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecting…"
+          }
+        }
+      }
+    },
+    "state.keychainFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüsselbund nicht erreichbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keychain unavailable"
+          }
+        }
+      }
+    },
+    "state.notSignedIn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht angemeldet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not signed in"
           }
         }
       }
@@ -902,6 +1429,23 @@
         }
       }
     },
+    "traffic.unit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mbit/s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mbit/s"
+          }
+        }
+      }
+    },
     "traffic.upload" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -932,6 +1476,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Address"
+          }
+        }
+      }
+    },
+    "unifi.address.prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "192.168.1.1"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "192.168.1.1"
           }
         }
       }

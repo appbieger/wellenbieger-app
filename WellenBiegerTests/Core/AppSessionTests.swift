@@ -107,6 +107,26 @@ struct AppSessionTests {
         session.stop()
     }
 
+    @Test func resetDeletesEveryConnectionAndItsCredentials() throws {
+        let session = session()
+        session.start()
+        let first = try #require(session.add(.unifi))
+        let second = try #require(session.add(.fritzbox))
+        #expect(first.connect(with: values) && second.connect(with: box))
+
+        stores[second.id].fails.withLock { $0 = true }
+        #expect(!session.reset())
+        #expect(session.connections.map(\.id) == [second.id])
+
+        stores[second.id].fails.withLock { $0 = false }
+        #expect(session.reset())
+        #expect(session.connections.isEmpty)
+        #expect(session.settings.connections == [])
+        #expect(stores[first.id].content.withLock { $0 } == nil)
+        #expect(stores[second.id].content.withLock { $0 } == nil)
+        session.stop()
+    }
+
     @Test func removingDeletesOnlyThatConnection() throws {
         let session = session()
         session.start()

@@ -50,26 +50,31 @@ final class ViewSnapshotTests: XCTestCase {
                 chart(id: "b", name: "FRITZ!Box", state: .unreachable, isDemo: false),
                 chart(id: "c", name: "Demo", state: .connected, isDemo: true),
             ],
-            showMenu: {}))
+            openSettings: {}))
     }
 
     func testMenuBarTwoConnections() throws {
-        let item = { (id: String, name: String, scale: Bandwidth?) in
+        let item = { (id: String, scale: Bandwidth?) in
             MenuBarGraphs.Item(
-                id: id, name: name, segments: self.window.segments, scale: scale, end: self.end, isLive: scale != nil)
+                id: id, segments: self.window.segments, scale: scale, end: self.end, isLive: scale != nil,
+                download: "12,3", upload: "4,5")
         }
-        try assertSnapshots(MenuBarGraphs(items: [item("a", "Uni", scale), item("b", "FRI", nil)]).padding(4))
+        try assertSnapshots(MenuBarGraphs(items: [item("a", scale), item("b", nil)]).padding(4))
     }
 
     func testMenuBarTwoConnectionsAsNumbers() throws {
         try assertSnapshots(MenuBarNumbers(items: [
-            .init(id: "a", name: "Uni", download: "12,3", upload: "4,5"),
-            .init(id: "b", name: "FRI", download: "–", upload: "–"),
+            .init(id: "a", symbol: PluginKind.unifi.symbol, download: "12,3", upload: "4,5"),
+            .init(id: "b", symbol: PluginKind.fritzbox.symbol, download: "–", upload: "–"),
         ]).padding(4))
     }
 
     func testSettingsGeneral() throws {
-        try assertSnapshots(GeneralSettings())
+        try assertSnapshots(GeneralSettings(session: session([])))
+    }
+
+    func testSettingsAbout() throws {
+        try assertSnapshots(AboutSettings())
     }
 
     func testSettingsNoConnection() throws {
@@ -177,7 +182,7 @@ final class ViewSnapshotTests: XCTestCase {
             download: 100_000_000, upload: 40_000_000)
     ) -> some View {
         PopoverContent(
-            charts: [chart(window: window, state: state, isStale: isStale, scale: scale, isDemo: true)], showMenu: {})
+            charts: [chart(window: window, state: state, isStale: isStale, scale: scale, isDemo: true)], openSettings: {})
     }
 
     private func chart(

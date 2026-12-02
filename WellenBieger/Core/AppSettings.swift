@@ -11,10 +11,19 @@ struct ConnectionSettings: Codable, Equatable, Identifiable, Sendable {
     var downloadMegabits: Double?
     var uploadMegabits: Double?
     var isInMenuBar = true
+    /// Optional, so connections saved before it existed still decode.
+    var usesManualScale: Bool?
 
-    /// The manual scale, or `nil` unless both directions have a valid value.
+    /// Whether the user's values count instead of what the router reports.
+    /// Defaults to manual for connections that already have a value.
+    var isScaleManual: Bool {
+        get { usesManualScale ?? (downloadMegabits != nil || uploadMegabits != nil) }
+        set { usesManualScale = newValue }
+    }
+
+    /// The manual scale, or `nil` unless it's switched on and both directions have a valid value.
     var scale: Bandwidth? {
-        guard let downloadMegabits, let uploadMegabits else { return nil }
+        guard isScaleManual, let downloadMegabits, let uploadMegabits else { return nil }
         return Bandwidth(download: downloadMegabits * 1_000_000, upload: uploadMegabits * 1_000_000)
     }
 }

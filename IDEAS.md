@@ -22,3 +22,7 @@ Ideas that are out of scope for the MVP in `docs/roadmap.md`.
 - Setup assistant that describes each step exactly, checks it, and says what to do next (console reachable, certificate confirmed, API key created and valid, throughput available).
 - Explain every `PluginError` in the UI and say what to do next (see ADR 0013).
 - Link from each connection to the web interface of its source, such as the UniFi console or the FRITZ!Box, for more information. Each plugin provides the address.
+- A compact list in the popover, one row with a small graph per connection, for four and more connections.
+- A custom short label per connection, shown next to its graph in the menu bar.
+- A monochrome template graph for the menu bar, which takes the color of the menu bar like Apple's own items.
+- Show a disconnected graph in the menu bar with a dashed line, not only in gray.

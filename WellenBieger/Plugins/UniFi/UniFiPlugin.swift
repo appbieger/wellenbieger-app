@@ -4,8 +4,8 @@ import Foundation
 struct UniFiPlugin: Plugin {
     static let id = "unifi"
     static let signInFields = [
-        SignInField(id: "address", label: "unifi.address", isSecret: false),
-        SignInField(id: "apiKey", label: "unifi.apiKey", isSecret: true),
+        SignInField(id: "address", label: "unifi.address", isSecret: false, prompt: "unifi.address.prompt"),
+        SignInField(id: "apiKey", label: "unifi.apiKey", isSecret: true, prompt: "signIn.required"),
     ]
 
     private let baseURL: URL

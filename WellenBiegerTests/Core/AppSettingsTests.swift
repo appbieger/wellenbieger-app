@@ -29,6 +29,21 @@ struct AppSettingsTests {
         #expect(connection.scale == nil)
     }
 
+    @Test func automaticScaleIgnoresTheValues() throws {
+        var connection = ConnectionSettings(
+            id: "a", plugin: .fritzbox, name: "", downloadMegabits: 250, uploadMegabits: 40)
+        #expect(connection.isScaleManual)
+        connection.isScaleManual = false
+        #expect(connection.scale == nil)
+        connection.isScaleManual = true
+        #expect(connection.scale == Bandwidth(download: 250_000_000, upload: 40_000_000))
+
+        // Saved before the switch existed.
+        let old = #"{"id":"b","plugin":"unifi","name":"","isInMenuBar":true}"#
+        let decoded = try JSONDecoder().decode(ConnectionSettings.self, from: Data(old.utf8))
+        #expect(!decoded.isScaleManual)
+    }
+
     @Test func formerDemoModeBecomesAConnectionOnce() {
         defaults.set(true, forKey: "isDemo")
         defaults.set(100.0, forKey: "scaleDownload")

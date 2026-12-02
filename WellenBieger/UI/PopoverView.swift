@@ -29,7 +29,13 @@ struct PopoverView: View {
                             state: monitor.connection.state, isStale: monitor.isStale, scale: monitor.scale,
                             end: end(at: context.date, delay: monitor.graphDelay), isDemo: chart.isDemo)
                     },
-                    showMenu: menu.showAtMouse)
+                    openSettings: menu.showSettings,
+                    edit: { request in
+                        session.connectionToEdit = request
+                        menu.showSettings()
+                    },
+                    giveFeedback: menu.giveFeedback,
+                    quit: menu.quit)
             }
         }
     }
@@ -61,30 +67,24 @@ struct PopoverContent: View {
     private static let maximumCharts = 3
 
     let charts: [PopoverChart]
-    let showMenu: () -> Void
+    let openSettings: () -> Void
+    /// Opens a connection in the settings.
+    var edit: (AppSession.EditRequest) -> Void = { _ in }
+    var giveFeedback: () -> Void = {}
+    var quit: () -> Void = {}
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             if charts.count > Self.maximumCharts {
-                ScrollView { list }.frame(height: 600)
+                ScrollView { list }
+                    .frame(height: min(600, (NSScreen.main?.visibleFrame.height ?? 800) * 0.7))
             } else {
                 list
             }
             HStack {
-                Text("graph.title")
-                // Several graphs carry their own badges.
                 if charts.count == 1, charts[0].isDemo { DemoBadge() }
                 Spacer()
-                Button(action: showMenu) {
-                    Label("menu.more", systemImage: "ellipsis.circle")
-                        .labelStyle(.iconOnly)
-                        .font(.body)
-                        .frame(width: 28, height: 28)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help("menu.more")
-                .accessibilityIdentifier("popover.more")
+                more
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -93,10 +93,31 @@ struct PopoverContent: View {
         .frame(width: 320)
     }
 
+    /// A click opens the settings. A right-click shows the menu of the menu bar item, so Quit is close at hand.
+    /// A `Menu` with a primary action opened its menu on a plain click instead.
+    private var more: some View {
+        Button(action: openSettings) {
+            Label("menu.settings", systemImage: "gearshape")
+                .labelStyle(.iconOnly)
+                .font(.body)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("menu.settings")
+        .accessibilityIdentifier("popover.settings")
+        .contextMenu {
+            Button("menu.settings", action: openSettings)
+            Button("menu.feedback", action: giveFeedback)
+            Divider()
+            Button("menu.quit", action: quit)
+        }
+    }
+
     private var list: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 8) {
             ForEach(charts) { chart in
-                ChartView(chart: chart, showsName: charts.count > 1)
+                ChartView(chart: chart, showsName: charts.count > 1) { edit($0 ? .init(id: chart.id, editsScale: true) : .init(id: chart.id)) }
             }
         }
     }
@@ -110,41 +131,72 @@ private struct DemoBadge: View {
     }
 }
 
+/// One connection: its rates above its graph. Alone, it fills the popover with large rates. One of several, it's a
+/// group like in Control Center, with its name and small rates in its header. Both show the limits at the graph's edge.
 private struct ChartView: View {
     let chart: PopoverChart
     /// With a single connection, the name says nothing new.
     let showsName: Bool
+    /// Opens the connection in the settings, with the manual bandwidth if `true`.
+    let edit: (_ scale: Bool) -> Void
 
     @Environment(\.locale) private var locale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var window: SampleWindow { chart.window }
     private var current: Sample? { chart.current }
     private var state: Connection.State? { chart.state }
-    private var isStale: Bool { chart.isStale }
     private var scale: Bandwidth? { chart.scale }
-    private var end: Date { chart.end }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: showsName ? 6 : 12) {
-            if showsName {
-                HStack {
-                    Text(verbatim: chart.name).font(.headline).lineLimit(1)
-                    if chart.isDemo {
-                        DemoBadge()
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            HStack(alignment: .top) {
-                rate("traffic.download", symbol: "arrow.down", color: Color(.download), current?.download)
-                Spacer()
-                rate("traffic.upload", symbol: "arrow.up", color: Color(.upload), current?.upload)
-            }
-            graph
-                .frame(height: showsName ? 110 : 160)
+        VStack(alignment: .leading, spacing: showsName ? 6 : 10) {
+            if showsName { cardHeader } else { largeRates }
+            graph.frame(height: showsName ? 80 : 140)
         }
+        .padding(showsName ? 10 : 0)
+        .background(showsName ? AnyShapeStyle(.fill.quaternary) : AnyShapeStyle(.clear), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityElement(children: .contain)
+    }
+
+    private var largeRates: some View {
+        HStack(alignment: .top) {
+            rate("traffic.download", symbol: "arrow.down", color: Color(.download), current?.download)
+            Spacer()
+            rate("traffic.upload", symbol: "arrow.up", color: Color(.upload), current?.upload)
+        }
+    }
+
+    private var cardHeader: some View {
+        HStack(spacing: 6) {
+            Text(verbatim: chart.name).font(.headline).lineLimit(1)
+            // A demo named "Demo" needs no second label.
+            if chart.isDemo, chart.name != PluginKind.demo.name {
+                DemoBadge()
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            compactRate("traffic.download", symbol: "arrow.down", color: Color(.download), current?.download)
+            compactRate("traffic.upload", symbol: "arrow.up", color: Color(.upload), current?.upload)
+            Text("traffic.unit")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func compactRate(_ title: LocalizedStringKey, symbol: String, color: Color, _ value: Double?) -> some View {
+        Label {
+            Text(value.map { RateText.megabits($0, locale: locale) } ?? String(localized: "traffic.none"))
+        } icon: {
+            Image(systemName: symbol)
+        }
+        .labelStyle(CompactLabelStyle())
+        .font(.callout.weight(.semibold))
+        .monospacedDigit()
+        .foregroundStyle(value == nil ? .gray : color)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(Text(value.map { "traffic.megabits \(RateText.megabits($0, locale: locale))" } ?? "traffic.none"))
     }
 
     private func rate(_ title: LocalizedStringKey, symbol: String, color: Color, _ value: Double?) -> some View {
@@ -162,8 +214,10 @@ private struct ChartView: View {
                     Text("traffic.none")
                 }
             }
-            .font(.title2)
+            .font(.title2.weight(.semibold))
             .monospacedDigit()
+            .contentTransition(.numericText())
+            .animation(reduceMotion ? nil : .default, value: value)
             .foregroundStyle(value == nil ? .secondary : .primary)
         }
         .frame(width: 136, alignment: .leading)
@@ -174,67 +228,123 @@ private struct ChartView: View {
     private var graph: some View {
         ZStack {
             if let scale {
-                VStack(alignment: .leading, spacing: 4) {
-                    maximum(scale.download, symbol: "arrow.down", color: Color(.download))
-                    TrafficGraph(segments: window.segments, scale: scale, end: end, isLive: isLive)
-                        .accessibilityHidden(true)
-                    maximum(scale.upload, symbol: "arrow.up", color: Color(.upload))
-                }
+                TrafficGraph(segments: window.segments, scale: scale, end: chart.end, isLive: isLive)
+                    // Steps back further behind a notice, so the notice stays readable.
+                    .opacity(notice == nil ? 1 : 0.4)
+                    .overlay(alignment: .topLeading) { axis(scale.download) }
+                    .overlay(alignment: .bottomLeading) { axis(scale.upload) }
+                    .help("graph.title")
+                    .accessibilityHidden(true)
             } else if state == .connected {
-                Text("graph.noScale").foregroundStyle(.secondary)
+                VStack(spacing: 6) {
+                    Text("graph.noScale").foregroundStyle(.secondary)
+                    Button("graph.editScale") { edit(true) }
+                        .controlSize(showsName ? .small : .regular)
+                        .accessibilityIdentifier("popover.editScale")
+                }
+                .multilineTextAlignment(.center)
             }
-            if let message = isStale ? Self.staleMessage : state.message {
-                Label(message.text, systemImage: message.symbol)
-                    .padding(8)
-                    .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
-            }
+            if let notice { noticeView(notice) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private static let staleMessage: (text: LocalizedStringKey, symbol: String) = ("state.stale", "pause.circle")
+    private enum Notice {
+        case connecting, stale, unreachable, unauthorized
 
-    private var isLive: Bool { state == .connected && !isStale }
-
-    /// The arrow tells which direction the limit belongs to, also when both are the same.
-    private func maximum(_ rate: Double, symbol: String, color: Color) -> some View {
-        Label {
-            Text("graph.maximum \(RateText.maximum(rate, locale: locale))")
-        } icon: {
-            Image(systemName: symbol).foregroundStyle(isLive ? color : .gray)
+        var text: LocalizedStringKey {
+            switch self {
+            case .connecting: "state.connecting"
+            case .stale: "state.stale"
+            case .unreachable: "state.unreachable"
+            case .unauthorized: "state.unauthorized"
+            }
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-    }
-}
 
-extension Optional<Connection.State> {
-    /// What the app says about a connection, or `nil` if it works.
-    var message: (text: LocalizedStringKey, symbol: String)? {
-        switch self {
+        var symbol: String? {
+            switch self {
+            case .connecting: nil
+            case .stale: "clock.badge.exclamationmark"
+            case .unreachable: "wifi.slash"
+            case .unauthorized: "key.slash"
+            }
+        }
+
+        /// The user can do something about it in the settings.
+        var needsAction: Bool { self == .unreachable || self == .unauthorized }
+    }
+
+    private var notice: Notice? {
+        if chart.isStale { return .stale }
+        return switch state {
         case .connected: nil
-        case .unreachable: ("state.unreachable", "wifi.slash")
-        case .unauthorized: ("state.unauthorized", "key.slash")
-        case nil: ("state.connecting", "ellipsis")
+        case nil: .connecting
+        case .unreachable: .unreachable
+        case .unauthorized: .unauthorized
+        }
+    }
+
+    private func noticeView(_ notice: Notice) -> some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                if let symbol = notice.symbol {
+                    Image(systemName: symbol).foregroundStyle(.secondary)
+                } else {
+                    ProgressView().controlSize(.small)
+                }
+                Text(notice.text)
+            }
+            .font(.callout.weight(.medium))
+            if notice.needsAction {
+                Button("popover.check") { edit(false) }
+                    .controlSize(.small)
+                    .accessibilityIdentifier("popover.check")
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
+    }
+
+    private var isLive: Bool { state == .connected && !chart.isStale }
+
+    private func axis(_ rate: Double) -> some View {
+        Text(verbatim: RateText.maximum(rate, locale: locale))
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(.secondary)
+    }
+}
+
+/// An arrow and a number, close together.
+private struct CompactLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 2) {
+            configuration.icon.imageScale(.small)
+            configuration.title
         }
     }
 }
 
-/// What the popover shows before the app is set up.
+/// What the popover shows before the app is set up, built like `ContentUnavailableView`.
 struct NotSetUpView: View {
     let openSettings: () -> Void
     let startDemo: () -> Void
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 10) {
+            Image(systemName: "waveform")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
             Text("notSetUp.title").font(.headline)
             Text("notSetUp.help")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("menu.settings", action: openSettings)
+            Button("notSetUp.add", action: openSettings)
                 .buttonStyle(.borderedProminent)
             Button("notSetUp.demo", action: startDemo)
+                .buttonStyle(.link)
         }
         .padding()
         .frame(width: 320)

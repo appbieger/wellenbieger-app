@@ -12,28 +12,24 @@ final class MenuUITests: XCTestCase {
         launch(language: "de")
         app.openPopover()
 
-        XCTAssertTrue(app.staticTexts["Letzte 20 Sekunden"].exists)
         XCTAssertTrue(app.staticTexts["Demo"].exists)
+        XCTAssertTrue(app.buttons["popover.settings"].exists)
     }
 
-    func testRightClickOpensMenuAndSwitchesStyle() {
+    func testRightClickOpensMenuWithoutStyles() {
         launch(language: "en")
         app.openMenu()
-        XCTAssertTrue(app.menuItems["Give feedback"].exists)
-        app.menuItems["Numbers"].click()
-
-        app.openMenu()
-        app.menuItems["Graph"].click()
+        XCTAssertTrue(app.menuItems["Give Feedback"].exists)
+        // The style is a setting.
+        XCTAssertFalse(app.menuItems["Numbers"].exists)
     }
 
-    func testMoreButtonOpensMenu() {
+    func testSettingsButtonOpensSettings() {
         launch(language: "de")
         app.openPopover()
-        app.buttons["popover.more"].click()
+        app.buttons["popover.settings"].click()
 
-        XCTAssertTrue(app.menuItems["Feedback geben"].waitForExistence(timeout: 5))
-        app.menuItems["Beenden"].click()
-        XCTAssertTrue(app.wait(for: .notRunning, timeout: 5))
+        XCTAssertTrue(app.popUpButtons["settings.menuBarStyle"].waitForExistence(timeout: 5))
     }
 
     func testMenuOpensSettings() {
