@@ -29,6 +29,9 @@ Version 1.0.0 is in App Review and stays UniFi only. Version 1.1 brings everythi
 - **One way to commit a connection:** OK (or Add for a new one) connects with changed values, and Cancel removes a connection that was just added. Errors in the popover lead to the connection in the settings.
 - **About tab** with the version and links, including **Give Feedback**, and **Reset…** in the general settings, which deletes all connections and their credentials.
 - **Automatic bandwidth switch:** the manual bandwidth fields appear only when **Automatically from the router** is off.
+- **Short label per connection** in the menu bar, next to its graph or numbers, so two lines can be told apart.
+- **Help for every error:** the connection sheet says what went wrong and what to do next, such as turning on UPnP status information in the FRITZ!Box.
+- **Open the web interface** of the router from its connection sheet.
 
 ## Later
 
