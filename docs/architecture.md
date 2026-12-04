@@ -18,7 +18,7 @@
 - `FritzBoxPlugin` reads byte counters and the bandwidth over IGD, without a password (see [ADR 0016](adr/0016-read-fritzbox-throughput-through-igd.md)). It sets its own poll interval and graph delay, because the box counts every three seconds.
 - `DemoPlugin` is a device without a sign-in that replays the recorded UniFi console (see [ADR 0018](adr/0018-make-the-demo-a-device.md)).
 - `PluginKind` lists the plugins the user can choose from and creates them.
-- `WellenBiegerDeviceTests` runs the plugins against real devices, started by `scripts/test-unifi-device.sh` and `scripts/test-fritzbox-device.sh`, which pass the address and the key through the environment. `scripts/test-unifi-cloud.sh` measures the UniFi plugin through the cloud connector of Site Manager, with a Site Manager API key.
+- `WellenBiegerDeviceTests` runs the plugins against real devices, started by `scripts/test-unifi-device.sh` and `scripts/test-fritzbox-device.sh`, which pass the address and the key through the environment. `scripts/adopt-ci-snapshots.sh` takes the snapshot images of the CI runner after a run in which they failed, because reference images come from its macOS version. `scripts/test-unifi-cloud.sh` measures the UniFi plugin through the cloud connector of Site Manager, with a Site Manager API key.
 - `scripts/record-unifi-fixtures.sh` records the simulator's responses from a real console, locally or through the Site Manager connector, and keeps only the fields the plugin reads. `scripts/record-fritzbox-fixtures.sh` does the same for a FRITZ!Box.
 
 ## User interface
