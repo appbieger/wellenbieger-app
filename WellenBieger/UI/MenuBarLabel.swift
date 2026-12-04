@@ -85,9 +85,9 @@ private struct TrafficLabel: View {
         rate.map { RateText.megabits($0) } ?? String(localized: "traffic.none")
     }
 
-    /// Tells two devices of the same kind apart, which share a symbol.
+    /// Tells two devices of the same kind apart, which share a symbol. A label replaces the symbol, so it needs none.
     private func number(of chart: AppSession.Chart) -> Int? {
-        let same = charts.filter { $0.plugin == chart.plugin }
+        let same = charts.filter { $0.plugin == chart.plugin && $0.label == nil }
         guard same.count > 1 else { return nil }
         return (same.firstIndex { $0.id == chart.id } ?? 0) + 1
     }

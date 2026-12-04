@@ -256,23 +256,6 @@
         }
       }
     },
-    "graph.time" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeit"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time"
-          }
-        }
-      }
-    },
     "graph.title" : {
       "extractionState" : "manual",
       "localizations" : {

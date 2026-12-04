@@ -37,8 +37,13 @@ struct FritzBoxPlugin: Plugin {
 
     /// The user interface runs on the standard port, not on the one of IGD, and the box redirects to HTTPS itself.
     static func webInterface(signIn values: [String: String]) -> URL? {
-        guard let host = baseURL(address: values["address", default: ""])?.host() else { return nil }
-        return URL(string: "http://\(host)")
+        guard let url = baseURL(address: values["address", default: ""]),
+            var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        else { return nil }
+        // Keeps the brackets of an IPv6 address, which `host()` drops.
+        components.scheme = "http"
+        components.port = nil
+        return components.url
     }
 
     /// Accepts a host with an optional port. A copied `http://` is ignored: the plugin only ever uses HTTPS.

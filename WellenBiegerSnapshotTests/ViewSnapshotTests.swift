@@ -121,6 +121,18 @@ final class ViewSnapshotTests: XCTestCase {
         session.stop()
     }
 
+    /// The whole sheet with its buttons, in the tallest common case: a hint and the manual bandwidth.
+    func testConnectionSheetSignInFailed() async throws {
+        let session = session([Credentials(values: ["address": "console.test", "apiKey": "key"])], error: .unauthorized)
+        session.connections[0].settings.downloadMegabits = 250
+        session.connections[0].settings.uploadMegabits = 40
+        _ = await session.connections[0].monitor?.poll()
+        try assertSnapshots(
+            ConnectionSheet(connection: session.connections[0], editsScale: false, isNew: false, remove: {}),
+            precision: 0.997)
+        session.stop()
+    }
+
     func testSettingsKeychainFailed() throws {
         try assertSnapshots(form(session([nil], storeFails: true)), precision: 0.997)
     }

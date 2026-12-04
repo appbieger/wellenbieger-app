@@ -53,7 +53,7 @@ struct FritzBoxPluginTests {
         await #expect(throws: expected) { try await plugin.reading(of: "wan") }
     }
 
-    @Test(arguments: [("fritz.box", "http://fritz.box"), ("box.test:49443", "http://box.test")])
+    @Test(arguments: [("fritz.box", "http://fritz.box"), ("box.test:49443", "http://box.test"), ("[fe80::1]", "http://[fe80::1]")])
     func webInterfaceUsesTheStandardPort(address: String, url: String) {
         #expect(FritzBoxPlugin.webInterface(signIn: ["address": address])?.absoluteString == url)
     }

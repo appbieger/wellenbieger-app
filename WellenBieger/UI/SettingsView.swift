@@ -296,7 +296,7 @@ final class SignInDraft {
 
 /// One connection. OK is the only place that commits: it connects with changed sign-in values. Cancel undoes the rest,
 /// and removes a connection that was just added.
-private struct ConnectionSheet: View {
+struct ConnectionSheet: View {
     let connection: ConnectionController
     let editsScale: Bool
     let isNew: Bool
@@ -313,7 +313,9 @@ private struct ConnectionSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // As high as its content, which grows with a hint, so nothing hides below the hidden scroll bar.
             ConnectionForm(connection: connection, draft: draft)
+                .fixedSize(horizontal: false, vertical: true)
             Divider()
             HStack {
                 if !isNew {
@@ -331,7 +333,7 @@ private struct ConnectionSheet: View {
             }
             .padding()
         }
-        .frame(width: 480, height: 560)
+        .frame(width: 480)
         .onAppear {
             original = connection.settings
             originalCredentials = connection.credentials
