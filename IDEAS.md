@@ -18,7 +18,7 @@ Ideas that are out of scope for the MVP in `docs/roadmap.md`.
 - Plugins by third parties.
 - Per-stream colors.
 - Auto-range scale as a clearly marked fallback.
-- UniFi over the cloud (Site Manager connector), without access to the local network.
+- UniFi over the cloud (Site Manager connector), without access to the local network. The connector forwards to the same local API, so the plugin could stay as it is. Measure the update rate, delay, and rate limit with `scripts/test-unifi-cloud.sh` first, then decide in an ADR.
 - Setup assistant that describes each step exactly, checks it, and says what to do next (console reachable, certificate confirmed, API key created and valid, throughput available).
 - A compact list in the popover, one row with a small graph per connection, for four and more connections.
 - A monochrome template graph for the menu bar, which takes the color of the menu bar like Apple's own items.
