@@ -207,6 +207,22 @@ struct AppSessionTests {
         session.stop()
     }
 
+    @Test func restoreGoesBackToTheEarlierSignIn() throws {
+        let session = session()
+        session.start()
+        let connection = try #require(session.add(.unifi))
+        _ = connection.connect(with: values)
+        connection.confirmCertificate("AA")
+        let earlier = connection.credentials
+        _ = connection.connect(with: ["address": "other.test", "apiKey": "key"])
+        #expect(connection.restore(earlier))
+        #expect(connection.credentials == earlier)
+        #expect(stores[connection.id].content.withLock { $0 } == earlier)
+        #expect(connection.restore(nil))
+        #expect(connection.credentials == nil && connection.monitor == nil)
+        session.stop()
+    }
+
     @Test func keychainFailureIsReportedPerConnection() throws {
         let session = session()
         session.start()

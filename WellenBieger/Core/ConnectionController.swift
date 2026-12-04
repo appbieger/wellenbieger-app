@@ -67,6 +67,14 @@ final class ConnectionController: Identifiable {
         return save(new)
     }
 
+    /// Goes back to earlier credentials, with their confirmed certificate, as when the user cancels the sheet.
+    /// Returns `false` if the Keychain refuses.
+    func restore(_ earlier: Credentials?) -> Bool {
+        guard earlier != credentials else { return true }
+        guard let earlier else { return delete() }
+        return save(earlier)
+    }
+
     func confirmCertificate(_ fingerprint: String) {
         guard var new = credentials else { return }
         new.confirmedFingerprint = fingerprint

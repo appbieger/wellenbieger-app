@@ -302,6 +302,8 @@ private struct ConnectionSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft = SignInDraft()
     @State private var original: ConnectionSettings?
+    /// OK connects before the device answers, so Cancel may have to undo it.
+    @State private var originalCredentials: Credentials?
     @State private var isRemoving = false
     /// OK connected with new values, and the sheet waits for the device's answer.
     @State private var isConnecting = false
@@ -329,6 +331,7 @@ private struct ConnectionSheet: View {
         .frame(width: 480, height: 560)
         .onAppear {
             original = connection.settings
+            originalCredentials = connection.credentials
             // Shows the fields at once. Cancel turns the automatic bandwidth back on.
             if editsScale { connection.settings.isScaleManual = true }
         }
@@ -374,6 +377,7 @@ private struct ConnectionSheet: View {
             remove()
         } else if let original {
             connection.settings = original
+            _ = connection.restore(originalCredentials)
         }
         dismiss()
     }
