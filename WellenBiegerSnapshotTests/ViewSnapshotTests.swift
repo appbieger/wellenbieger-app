@@ -74,7 +74,7 @@ final class ViewSnapshotTests: XCTestCase {
     }
 
     func testSettingsAbout() throws {
-        try assertSnapshots(AboutSettings())
+        try assertSnapshots(AboutSettings(version: "1.1 (1)"))
     }
 
     func testSettingsNoConnection() throws {

@@ -105,7 +105,10 @@ struct AboutSettings: View {
         return image
     }()
 
-    private var version: String {
+    /// Fixed in snapshots, so a new version doesn't change them.
+    var version = Self.bundleVersion
+
+    private static var bundleVersion: String {
         let info = Bundle.main.infoDictionary
         let short = info?["CFBundleShortVersionString"] as? String ?? ""
         let build = info?["CFBundleVersion"] as? String ?? ""
