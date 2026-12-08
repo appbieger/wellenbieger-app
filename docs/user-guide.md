@@ -65,7 +65,7 @@ Right-click the menu bar item or the gear (⚙︎) in the graph to open the menu
 
 ## Solve problems
 
-Without a connection, the graph turns gray, and the numbers show a dash. WellenBieger keeps trying once per second, or every 30 seconds if the router rejects the sign-in. Click **Check Connection…** in the popover: the connection's sheet says what went wrong and what to do next.
+Without a connection, the graph turns gray, in the menu bar also dashed, and the numbers show a dash. WellenBieger keeps trying once per second, or every 30 seconds if the router rejects the sign-in. Click **Check Connection…** in the popover: the connection's sheet says what went wrong and what to do next.
 
 ### No connection
 

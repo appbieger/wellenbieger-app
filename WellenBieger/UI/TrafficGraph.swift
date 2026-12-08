@@ -14,12 +14,21 @@ struct TrafficGraph: View {
     enum InactiveStyle {
         /// Keeps the colors, so that download and upload stay apart, but steps back.
         case faded
-        /// Tells at a glance that nothing is live, where the graph is too small to tell faded colors apart.
+        /// Tells at a glance that nothing is live, where the graph is too small to tell faded colors apart. The lines
+        /// are also dashed, so that the state doesn't depend on the color alone.
         case gray
     }
 
     private static let lineWidth = 1.5
     private static let fadedOpacity = 0.4
+    /// Short enough that a dash still shows on a small graph in the menu bar.
+    private static let dash: [CGFloat] = [3, 2]
+
+    /// The style of the download and upload lines.
+    var strokeStyle: StrokeStyle {
+        StrokeStyle(
+            lineWidth: Self.lineWidth, lineJoin: .round, dash: !isLive && inactiveStyle == .gray ? Self.dash : [])
+    }
 
     var body: some View {
         Canvas { context, size in
@@ -56,7 +65,7 @@ struct TrafficGraph: View {
         area.addLine(to: CGPoint(x: first.x, y: size.height / 2))
         area.closeSubpath()
         context.fill(area, with: .color(color.opacity(0.2)))
-        context.stroke(line, with: .color(color), style: StrokeStyle(lineWidth: Self.lineWidth, lineJoin: .round))
+        context.stroke(line, with: .color(color), style: strokeStyle)
     }
 
     private func color(_ resource: ColorResource) -> Color {
