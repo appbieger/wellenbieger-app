@@ -3,6 +3,10 @@ import XCTest
 /// Captures the screens of the user guide. CI exports them to `docs/screenshots`.
 @MainActor
 final class ScreenshotUITests: XCTestCase {
+    override func setUp() async throws {
+        try UIAutomation.skipUnlessAvailable()
+    }
+
     func testGermanLight() { captureAll(language: "de", appearance: "light") }
     func testGermanDark() { captureAll(language: "de", appearance: "dark") }
     func testEnglishLight() { captureAll(language: "en", appearance: "light") }

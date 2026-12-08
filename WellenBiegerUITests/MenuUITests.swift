@@ -5,6 +5,7 @@ final class MenuUITests: XCTestCase {
     private let app = XCUIApplication()
 
     override func setUp() async throws {
+        try UIAutomation.skipUnlessAvailable()
         continueAfterFailure = false
     }
 

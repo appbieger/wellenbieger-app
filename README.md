@@ -21,6 +21,14 @@ Run all tests with **Product > Test** or:
 xcodebuild test -project WellenBieger.xcodeproj -scheme WellenBieger -destination platform=macOS
 ```
 
+The UI tests need macOS's Automation Mode. If your Mac asks for a password to turn it on, the UI tests are skipped instead of waiting for the dialog. To run them unattended, allow Automation Mode without a password once:
+
+```sh
+sudo automationmodetool enable-automationmode-without-authentication
+```
+
+GitHub Actions runs all tests, the UI tests included, on every push to `main` and on every pull request.
+
 Record new snapshot reference images only for intended UI changes, on the macOS version of the CI runner. The sandboxed app can't write them, so recording runs without entitlements. The test run reports a failure while recording:
 
 ```sh
