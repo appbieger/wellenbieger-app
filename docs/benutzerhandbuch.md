@@ -65,7 +65,7 @@ Klick mit der rechten Maustaste auf den Eintrag in der Menüleiste oder im Graph
 
 ## Probleme lösen
 
-Ohne Verbindung wird der Graph grau, und statt der Zahlen steht ein Strich. WellenBieger versucht es jede Sekunde erneut. Lehnt der Router die Anmeldung ab, nur alle 30 Sekunden. Klick im Popover auf **Verbindung prüfen …**: Das Fenster der Verbindung sagt, was nicht stimmt und was du tun kannst.
+Ohne Verbindung wird der Graph grau, in der Menüleiste auch gestrichelt, und statt der Zahlen steht ein Strich. WellenBieger versucht es jede Sekunde erneut. Lehnt der Router die Anmeldung ab, nur alle 30 Sekunden. Klick im Popover auf **Verbindung prüfen …**: Das Fenster der Verbindung sagt, was nicht stimmt und was du tun kannst.
 
 ### Keine Verbindung
 

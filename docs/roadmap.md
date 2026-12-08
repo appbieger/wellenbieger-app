@@ -32,6 +32,7 @@ Version 1.0.0 is in App Review and stays UniFi only. Version 1.1 brings everythi
 - **Short label per connection** in the menu bar, next to its graph or numbers, so two lines can be told apart.
 - **Help for every error:** the connection sheet says what went wrong and what to do next, such as turning on UPnP status information in the FRITZ!Box.
 - **Open the web interface** of the router from its connection sheet.
+- **Dashed graph without a connection** in the menu bar, so the state doesn't depend on the gray color alone.
 
 ## Later
 

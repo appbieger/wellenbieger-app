@@ -3,6 +3,8 @@ name: Tests
 on:
   push:
     branches: [main]
+  # Tests a branch before it's merged, for example a pull request.
+  workflow_dispatch:
 
 permissions:
   contents: write
