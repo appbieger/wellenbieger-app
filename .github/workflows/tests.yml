@@ -3,6 +3,7 @@ name: Tests
 on:
   push:
     branches: [main]
+  pull_request:
 
 permissions:
   contents: write
@@ -17,3 +18,5 @@ jobs:
     with:
       project: WellenBieger
       kit-ref: c0d5c8acdf11fd0b43a335d1396c354a154064b0
+      # A pull request checks the screenshots but doesn't commit them. The push to main after the merge does.
+      commit-screenshots: ${{ github.event_name == 'push' }}
