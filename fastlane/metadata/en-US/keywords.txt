@@ -1,1 +1,1 @@
-unifi,fritzbox,network,bandwidth,monitor,traffic,router,wan,download,upload,speed,graph
+unifi,fritzbox,network,bandwidth,monitor,router,wan,download,upload,speed,internet,dsl,usage

@@ -2,6 +2,13 @@
 
 WellenBieger shows your internet traffic live in the macOS menu bar: upload and download of the last 20 seconds as a graph, read directly from your router instead of your Mac.
 
+**Works with FRITZ!Box and UniFi:**
+
+- **FRITZ!Box** that transmits status information over UPnP. No password needed. Comes to the Mac App Store with version 1.1.
+- **UniFi** console with an internet port, such as a UniFi Dream Machine, with UniFi Network 9.0.120 or later and a local API key.
+
+You can show several routers at the same time. The [user guide](docs/user-guide.md) explains the setup.
+
 > **Status:** In development. The first version isn't released yet.
 
 ## Get the app
@@ -54,6 +61,8 @@ Report bugs and request features in [GitHub Issues](https://github.com/appbieger
 - [Architecture decision records](docs/adr/)
 
 ## License
+
+WellenBieger is an independent project and isn't affiliated with Ubiquiti Inc. or FRITZ! GmbH (formerly AVM).
 
 The source code is licensed under the [MIT License](LICENSE).
 
