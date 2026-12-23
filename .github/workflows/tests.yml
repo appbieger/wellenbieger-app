@@ -17,6 +17,9 @@ jobs:
     uses: appbieger/mac-app-kit/.github/workflows/tests.yml@c0d5c8acdf11fd0b43a335d1396c354a154064b0 # v1
     with:
       project: WellenBieger
+      # The repository variable TEST_RUNNER names the label of our own Mac, for example `mac-mini`. Without it, GitHub's
+      # runner takes the job. A pull request can come from a stranger's fork, so it never runs on our own Mac.
+      runner: ${{ github.event_name != 'pull_request' && vars.TEST_RUNNER || 'xcode-27' }}
       kit-ref: c0d5c8acdf11fd0b43a335d1396c354a154064b0
       # A pull request checks the screenshots but doesn't commit them. The push to main after the merge does.
       commit-screenshots: ${{ github.event_name == 'push' }}
