@@ -223,6 +223,40 @@ struct AppSessionTests {
         session.stop()
     }
 
+    @Test func confirmingRemembersTheKeyOfTheShownCertificate() async throws {
+        let session = session()
+        session.start()
+        let connection = try #require(session.add(.fritzbox))
+        _ = connection.connect(with: box)
+        _ = await connection.monitor?.poll()
+        connection.confirmCertificate("AA")
+        #expect(connection.credentials?.confirmedPublicKey == "KEY")
+        #expect(stores[connection.id].content.withLock { $0 }?.confirmedPublicKey == "KEY")
+        _ = connection.connect(with: box)
+        #expect(connection.credentials?.confirmedPublicKey == "KEY")
+        _ = connection.connect(with: ["address": "other.test"])
+        #expect(connection.credentials?.confirmedPublicKey == nil)
+        // Another certificate than the one the monitor reports: its key is unknown.
+        _ = await connection.monitor?.poll()
+        connection.confirmCertificate("BB")
+        #expect(connection.credentials?.confirmedFingerprint == "BB")
+        #expect(connection.credentials?.confirmedPublicKey == nil)
+        session.stop()
+    }
+
+    @Test func cancelKeepsACertificateConfirmedForTheSameSignIn() throws {
+        let session = session()
+        session.start()
+        let connection = try #require(session.add(.fritzbox))
+        _ = connection.connect(with: box)
+        let earlier = connection.credentials
+        connection.confirmCertificate("AA")
+        #expect(connection.restore(earlier))
+        #expect(connection.credentials?.confirmedFingerprint == "AA")
+        #expect(stores[connection.id].content.withLock { $0 }?.confirmedFingerprint == "AA")
+        session.stop()
+    }
+
     @Test func keychainFailureIsReportedPerConnection() throws {
         let session = session()
         session.start()
@@ -247,7 +281,7 @@ struct AppSessionTests {
         ) { plugin, credentials in
             let transport: Transport = { request in
                 guard credentials.confirmedFingerprint == "AA" else {
-                    throw PluginError.untrustedCertificate(fingerprint: "AA")
+                    throw PluginError.untrustedCertificate(fingerprint: "AA", publicKey: "KEY")
                 }
                 // Fits every request of the UniFi plugin.
                 let body = #"""

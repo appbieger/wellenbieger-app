@@ -49,7 +49,7 @@ enum PluginError: Error, Equatable {
     /// The device refuses the connection, doesn't answer in time, or the connection was lost.
     case unreachable
     /// The user has to confirm the certificate with this SHA-256 fingerprint before the plugin can connect.
-    case untrustedCertificate(fingerprint: String)
+    case untrustedCertificate(fingerprint: String, publicKey: String? = nil)
     case insecureConnection
     case unauthorized
     case forbidden

@@ -13,7 +13,7 @@
 
 - A `Plugin` declares its sign-in fields, signs in, and delivers readings. It reports problems as a `PluginError`, which maps to a connection state (see [ADR 0013](adr/0013-report-plugin-errors-with-a-reason.md)).
 - A plugin sends its requests through a `Transport`: `NetworkTransport` for a real device, or a `Simulator` that replays a recording (see [ADR 0012](adr/0012-simulate-devices-with-recorded-responses.md)).
-- `NetworkTransport` accepts a certificate the system rejects only for the configured host and only with the fingerprint the user confirmed. It doesn't follow redirects, so the API key never reaches another address.
+- `NetworkTransport` accepts a certificate the system rejects only for the configured host and only if the user confirmed it or another certificate with the same public key (see [ADR 0020](adr/0020-remember-the-key-of-a-confirmed-certificate.md)). It doesn't follow redirects, so the API key never reaches another address.
 - `UniFiPlugin` finds the gateway through the official Network Integration API and reads its `statistics/latest` (see [ADR 0014](adr/0014-read-unifi-throughput-from-the-official-local-api.md)).
 - `FritzBoxPlugin` reads byte counters and the bandwidth over IGD, without a password (see [ADR 0016](adr/0016-read-fritzbox-throughput-through-igd.md)). It sets its own poll interval and graph delay, because the box counts every three seconds.
 - `DemoPlugin` is a device without a sign-in that replays the recorded UniFi console (see [ADR 0018](adr/0018-make-the-demo-a-device.md)).
