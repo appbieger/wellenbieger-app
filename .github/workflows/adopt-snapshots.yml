@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   adopt:
-    runs-on: mac-mini
+    runs-on: mac-mini-public
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

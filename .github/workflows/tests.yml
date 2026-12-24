@@ -21,7 +21,7 @@ jobs:
       project: WellenBieger
       # Our own Mac (ADR 0020). A pull request can come from a stranger's fork, so it never runs there. If the Mac is
       # down, replace the expression with xcode-27: snapshot tests then fail until GitHub's runner has macOS 27.2.
-      runner: ${{ github.event_name != 'pull_request' && 'mac-mini' || 'xcode-27' }}
+      runner: ${{ github.event_name != 'pull_request' && 'mac-mini-public' || 'xcode-27' }}
       kit-ref: c0d5c8acdf11fd0b43a335d1396c354a154064b0
       # A pull request checks the screenshots but doesn't commit them. The push to main after the merge does.
       commit-screenshots: ${{ github.event_name == 'push' }}

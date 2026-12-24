@@ -11,8 +11,8 @@ The repository is public. GitHub advises against self-hosted runners for public 
 
 ## Decision
 
-- The tests of `main` and of started branches run on a self-hosted runner with the label `mac-mini`.
-- The runner lives in a macOS virtual machine (Tart), not on the Mac itself. The virtual machine reaches the internet, but neither the home network nor the Mac. It holds no credentials apart from the runner's own registration.
+- The tests of `main` and of started branches run on a self-hosted runner with the label `mac-mini-public`.
+- The runner lives in a macOS virtual machine (Tart), not on the Mac itself. The virtual machine reaches the internet, but neither the home network nor the Mac. It only serves public repositories and holds no credentials apart from the runner's own registration. Private apps have their own virtual machine.
 - Tests of pull requests stay on GitHub's runner. The repository requires approval for workflow runs of all external contributors, because a fork can change the label.
 - Releases stay on GitHub's runner, so the signing certificates never reach our Mac.
 - Snapshot reference images come from the virtual machine (macOS 27.2, Xcode 27.2, English as the only system language).
