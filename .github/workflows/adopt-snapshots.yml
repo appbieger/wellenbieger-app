@@ -1,0 +1,29 @@
+# Temporary: takes the reference images recorded on the new runner. Removed before the merge into main.
+name: Adopt snapshots
+
+on:
+  push:
+    branches: [test/run-tests-on-mac-mini]
+
+permissions:
+  contents: write
+
+jobs:
+  adopt:
+    runs-on: mac-mini
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sw_vers
+          ls -d /Applications/Xcode*
+          images=WellenBiegerSnapshotTests/__Snapshots__
+          [ "$(find "$HOME/snapshots-new/$images" -name '*.png' | wc -l)" -eq 26 ]
+          cp -R "$HOME/snapshots-new/$images/" "$images/"
+          git add "$images"
+          git diff --cached --stat
+          [ -z "$(git diff --cached --name-only --diff-filter=A)" ]
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test: record the snapshot references on macOS 27.2"
+          git push
