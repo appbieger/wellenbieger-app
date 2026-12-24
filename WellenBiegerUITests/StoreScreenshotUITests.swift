@@ -60,7 +60,7 @@ final class StoreScreenshotUITests: XCTestCase {
         app.terminate()
     }
 
-    /// The App Store rejects 1x images, and the user guide captures from the CI runner are 1x.
+    /// The App Store rejects 1x images, which a Mac without a Retina display would take.
     private func assertRetina(_ screenshot: XCUIScreenshot, element: XCUIElement, name: String) {
         guard let pixels = NSBitmapImageRep(data: screenshot.pngRepresentation) else {
             return XCTFail("\(name): the capture is not a bitmap.")

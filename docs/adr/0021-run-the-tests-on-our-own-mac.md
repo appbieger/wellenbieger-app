@@ -23,3 +23,4 @@ The repository is public. GitHub advises against self-hosted runners for public 
 - Never approve a workflow run of a fork without reading its changes, including the workflow files.
 - GitHub's runner still has macOS 27.0.1 and draws some system controls differently. Seven snapshot tests fail there until it has 27.2, also for pull requests.
 - We update macOS, Xcode, and the runner in the virtual machine ourselves, and record the snapshot images again when macOS changes how it draws.
+- The user guide screenshots show whatever is behind the popover. The virtual machine therefore has a plain gray desktop, no open windows, and no notifications. Tests can't rely on notification banners.
