@@ -7,6 +7,16 @@ struct Credentials: Codable, Equatable, Sendable {
     var values: [String: String]
     /// The certificate the user confirmed for the address in `values`.
     var confirmedFingerprint: String?
+    /// The public key of that certificate. `nil` if it was confirmed before ADR 0020.
+    var confirmedPublicKey: String?
+
+    /// Whether the certificate is the confirmed one, or a renewed one of the same device: only the device that holds
+    /// the private key can use a certificate with its public key.
+    func trusts(_ certificate: ServerCertificate) -> Bool {
+        if certificate.fingerprint == confirmedFingerprint { return true }
+        guard let key = certificate.publicKey else { return false }
+        return key == confirmedPublicKey
+    }
 }
 
 protocol CredentialStore: Sendable {

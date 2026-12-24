@@ -39,7 +39,7 @@ final class ConnectionController: Identifiable {
 
     /// The certificate the user has to confirm before the app can connect.
     var fingerprintToConfirm: String? {
-        guard case .untrustedCertificate(let fingerprint) = monitor?.error else { return nil }
+        guard case .untrustedCertificate(let fingerprint, _) = monitor?.error else { return nil }
         return fingerprint
     }
 
@@ -62,14 +62,18 @@ final class ConnectionController: Identifiable {
     func connect(with values: [String: String]) -> Bool {
         var new = Credentials(values: values)
         // A confirmed certificate belongs to the sign-in it was confirmed for.
-        if values == credentials?.values { new.confirmedFingerprint = credentials?.confirmedFingerprint }
+        if values == credentials?.values {
+            new.confirmedFingerprint = credentials?.confirmedFingerprint
+            new.confirmedPublicKey = credentials?.confirmedPublicKey
+        }
         guard makePlugin(settings.plugin, new) != nil else { return false }
         return save(new)
     }
 
     /// Goes back to earlier credentials, with their confirmed certificate, as when the user cancels the sheet.
-    /// Returns `false` if the Keychain refuses.
+    /// A certificate confirmed since then for the same sign-in stays confirmed. Returns `false` if the Keychain refuses.
     func restore(_ earlier: Credentials?) -> Bool {
+        if let credentials, credentials.values == earlier?.values, credentials.confirmedFingerprint != nil { return true }
         guard earlier != credentials else { return true }
         guard let earlier else { return delete() }
         return save(earlier)
@@ -78,6 +82,9 @@ final class ConnectionController: Identifiable {
     func confirmCertificate(_ fingerprint: String) {
         guard var new = credentials else { return }
         new.confirmedFingerprint = fingerprint
+        new.confirmedPublicKey = nil
+        // The key counts only if it belongs to the certificate the user saw.
+        if case .untrustedCertificate(fingerprint, let publicKey) = monitor?.error { new.confirmedPublicKey = publicKey }
         _ = save(new)
     }
 

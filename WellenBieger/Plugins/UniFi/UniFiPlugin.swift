@@ -23,7 +23,7 @@ struct UniFiPlugin: Plugin {
     /// Connects to a real console.
     init?(credentials: Credentials) {
         guard let host = Self.baseURL(address: credentials.values["address", default: ""])?.host() else { return nil }
-        let network = NetworkTransport(host: host, confirmedFingerprint: credentials.confirmedFingerprint)
+        let network = NetworkTransport(host: host, credentials: credentials)
         self.init(signIn: credentials.values, transport: { try await network.send($0) })
     }
 

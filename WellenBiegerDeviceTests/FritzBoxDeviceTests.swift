@@ -15,8 +15,12 @@ struct FritzBoxDeviceTests {
     @Test func certificateNeedsConfirmation() async throws {
         for fingerprint in [nil, "00"] {
             let plugin = try plugin(fingerprint: fingerprint)
-            await #expect(throws: PluginError.untrustedCertificate(fingerprint: box.fingerprint)) {
+            let error = await #expect(throws: PluginError.self) {
                 try await plugin.signIn()
+            }
+            guard case .untrustedCertificate(box.fingerprint, _) = error else {
+                Issue.record("The certificate wasn't rejected.")
+                return
             }
         }
     }
