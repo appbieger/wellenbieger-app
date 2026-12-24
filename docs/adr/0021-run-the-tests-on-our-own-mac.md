@@ -1,4 +1,4 @@
-# 0020. Run the tests on our own Mac
+# 0021. Run the tests on our own Mac
 
 - Status: Accepted
 - Date: 2026-12-24
