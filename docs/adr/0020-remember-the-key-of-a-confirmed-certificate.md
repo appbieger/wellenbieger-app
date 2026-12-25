@@ -21,4 +21,4 @@ This changes the part of ADR 0010, 0014, and 0016 that pins the certificate. The
 
 - A renewed certificate with the same key needs no confirmation. This is as safe as before: nobody can use the certificate without the private key of the device.
 - A confirmation from before this decision has no key. It holds until the certificate changes, then the user confirms once more.
-- Not measured yet: whether the FRITZ!Box keeps its key when it renews the certificate. If it doesn't, the app still asks after each renewal, and another decision is needed.
+- Whether a FRITZ!Box keeps its key was open when this was decided. Measured on 2026-12-25: the FRITZ!Box 5530 Fiber made a new certificate two seconds after its nightly reconnect, with the same key. Other models are not measured. One that changes its key still needs a confirmation after each renewal.
