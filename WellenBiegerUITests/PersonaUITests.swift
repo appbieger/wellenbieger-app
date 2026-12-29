@@ -415,11 +415,7 @@ final class PersonaUITests: XCTestCase {
         sleep(2)
         shoot(XCUIScreen.main.screenshot(), "Finder")
         step += 1
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.arguments = ["-AppleLanguages", "(de)", "-connections", "none"]
-        NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, error in
-            print("PERSONA| open: \(error.map { "\($0)" } ?? "ok")")
-        }
+        router("firststart")
         sleep(4)
         app = XCUIApplication()
         say("front: \(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "?") windows=\(app.windows.count) state=\(app.state.rawValue)")

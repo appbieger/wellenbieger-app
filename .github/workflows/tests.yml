@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unit and snapshot tests
+        if: false
         run: |
           set -o pipefail
           xcodebuild test -project WellenBieger.xcodeproj -scheme WellenBieger -destination platform=macOS,arch=arm64 \

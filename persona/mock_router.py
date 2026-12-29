@@ -24,6 +24,12 @@ class H(http.server.BaseHTTPRequestHandler):
         self.out(200,f'<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><u:{a}Response xmlns:u="urn:x">{x}</u:{a}Response></s:Body></s:Envelope>',"text/xml")
     def do_GET(self):
         if self.server.server_port==9099:
+            if self.path=="/firststart":
+                import glob
+                apps=sorted(glob.glob(os.path.expanduser("~/Library/Developer/Xcode/DerivedData/WellenBieger-*/Build/Products/Debug/WellenBieger.app")),key=os.path.getmtime)
+                r=subprocess.run(["open",apps[-1],"--args","-AppleLanguages","(de)","-connections","none"],capture_output=True,text=True)
+                print("firststart",apps[-1],r.returncode,r.stderr,flush=True)
+                return self.out(200,"{}")
             mode["m"]=self.path.strip("/"); c={"other":("other","k2"),"renewed":("renewed","k1")}.get(mode["m"],("a","k1"))
             if mode["m"] in("other","renewed","ok"): [x.load_cert_chain(f"{d}/{c[0]}.pem",f"{d}/{c[1]}.key") for x in ctxs]
             return self.out(200,"{}")
