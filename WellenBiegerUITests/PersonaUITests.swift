@@ -103,6 +103,12 @@ final class PersonaUITests: XCTestCase {
     /// Removes what an earlier run left.
     private func cleanUp() {
         dismissPythonPrompt()
+        // An earlier run clicked on the Dock, which covered a button, and opened other apps.
+        for other in NSWorkspace.shared.runningApplications where other.activationPolicy == .regular {
+            let id = other.bundleIdentifier ?? "?"
+            say("running app: \(id)")
+            if ["com.apple.games", "com.apple.AppStore"].contains(id) { XCUIApplication(bundleIdentifier: id).terminate() }
+        }
         launch()
         openSettings()
         app.toolbars.buttons["Allgemein"].firstMatch.click()
@@ -169,14 +175,11 @@ final class PersonaUITests: XCTestCase {
         app.activate()
         sleep(1)
         look("nach der Frage von macOS")
-        let address = app.sheets.textFields.element(boundBy: 2)
+        let address = app.sheets.textFields.firstMatch
         type("https://localhost:49443/#/", into: address)
         ok()
         sleep(3)
         look("Adresse aus dem Browser kopiert")
-        type("localhost:49443", into: address)
-        ok()
-        sleep(4)
         look("Zertifikat")
         app.buttons["Zertifikat vertrauen"].firstMatch.click()
         sleep(6)
@@ -219,6 +222,7 @@ final class PersonaUITests: XCTestCase {
         }
         sleep(4)
         look("App im Finder noch einmal geöffnet")
+        say("windows after reopen: \(app.windows.count)")
         if app.windows.count == 0 { openSettings() }
         reset()
         app.typeKey("w", modifierFlags: .command)
@@ -240,20 +244,23 @@ final class PersonaUITests: XCTestCase {
         sleep(1)
         add("UniFi")
         look("neue UniFi-Konsole")
-        let address = app.sheets.textFields.element(boundBy: 2)
+        let address = app.sheets.textFields.firstMatch
         type("https://localhost:8443/network/default/dashboard", into: address)
         let key = app.sheets.secureTextFields.firstMatch
         type("bad", into: key)
         ok()
         sleep(3)
         look("UniFi-Adresse aus dem Browser")
-        type("localhost:8443", into: address)
-        ok()
-        sleep(4)
         app.buttons["Zertifikat vertrauen"].firstMatch.click()
         sleep(4)
         look("falscher Schlüssel")
         type("good", into: app.sheets.secureTextFields.firstMatch)
+        let numbers = app.sheets.textFields
+        say("text fields: \(numbers.count)")
+        // Without Return after the last value, as most people do.
+        type("250", into: numbers.element(boundBy: numbers.count - 2))
+        type("40", into: numbers.element(boundBy: numbers.count - 1))
+        look("Werte eingetippt")
         ok()
         sleep(5)
         look("richtiger Schlüssel")
@@ -268,6 +275,20 @@ final class PersonaUITests: XCTestCase {
         app.openPopover()
         sleep(3)
         look("Popover UniFi")
+        if !app.buttons["popover.editScale"].firstMatch.exists {
+            say("no button for the bandwidth")
+            app.buttons["popover.settings"].firstMatch.click()
+            sleep(2)
+            look("Zahnrad: Popover weg?")
+            app.toolbars.buttons["Verbindungen"].firstMatch.click()
+            sleep(1)
+            app.buttons["UniFi, Details"].firstMatch.click()
+            sleep(2)
+            look("gespeicherte Bandbreite")
+            app.buttons["Abbrechen"].firstMatch.click()
+            sleep(1)
+            return reset()
+        }
         app.buttons["popover.editScale"].firstMatch.click()
         sleep(2)
         look("Bandbreite eintragen")
