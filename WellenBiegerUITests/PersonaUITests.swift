@@ -18,19 +18,26 @@ final class PersonaUITests: XCTestCase {
         let windows = app.windows.count, dialogs = app.dialogs.count
         say("windows=\(windows) dialogs=\(dialogs) sheets=\(app.sheets.count)")
         let root: XCUIElement? = windows > 0 ? app.windows.firstMatch : dialogs > 0 ? app.dialogs.firstMatch : nil
-        guard let root else { return }
+        for bundle in ["com.apple.UserNotificationCenter", "com.apple.CoreServicesUIAgent", "com.apple.SecurityAgent"] {
+            let other = XCUIApplication(bundleIdentifier: bundle)
+            guard other.state == .runningForeground || other.state == .runningBackground else { continue }
+            for text in other.dialogs.staticTexts.allElementsBoundByIndex { say("  SYSTEM \(bundle): \(text.value ?? "") \(text.label)") }
+            for button in other.dialogs.buttons.allElementsBoundByIndex { say("  SYSTEM button: \(button.label)") }
+        }
+        guard let root else { if picture { shoot(XCUIScreen.main.screenshot(), title) }; return }
         for element in root.descendants(matching: .any).allElementsBoundByIndex {
             let interesting: [XCUIElement.ElementType] = [
                 .staticText, .button, .textField, .secureTextField, .switch, .checkBox, .menuButton, .popUpButton, .progressIndicator]
             guard interesting.contains(element.elementType) else { continue }
+            if element.identifier.hasPrefix("_XCUI") { continue }
             say("  [\(element.elementType.rawValue)] label='\(element.label)' value='\(element.value ?? "")' id='\(element.identifier)' enabled=\(element.isEnabled)")
         }
-        if picture { shoot(root.screenshot(), title) }
+        if picture { shoot(XCUIScreen.main.screenshot(), title) }
     }
 
     private func shoot(_ shot: XCUIScreenshot, _ title: String) {
         let source = shot.image
-        let factor = min(1, 520 / source.size.width)
+        let factor = min(1, 800 / source.size.width)
         let size = NSSize(width: source.size.width * factor, height: source.size.height * factor)
         guard let bitmap = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: Int(size.width), pixelsHigh: Int(size.height), bitsPerSample: 8,
@@ -65,6 +72,29 @@ final class PersonaUITests: XCTestCase {
         app.launchEnvironment = environment
         app.launch()
         sleep(2)
+    }
+
+    /// macOS asks once for the local network.
+    private func allowLocalNetwork() {
+        let center = XCUIApplication(bundleIdentifier: "com.apple.UserNotificationCenter")
+        for label in ["Allow", "OK"] {
+            let button = center.buttons[label].firstMatch
+            if button.waitForExistence(timeout: 1) { say("system prompt: \(label)"); button.click(); sleep(1); return }
+        }
+        say("no system prompt")
+    }
+
+    /// Removes what an earlier run left.
+    private func cleanUp() {
+        launch()
+        openSettings()
+        app.toolbars.buttons["Allgemein"].firstMatch.click()
+        sleep(1)
+        app.buttons["settings.reset"].firstMatch.click()
+        sleep(1)
+        app.buttons["Zurücksetzen"].firstMatch.click()
+        sleep(1)
+        app.terminate()
     }
 
     private func openSettings() {
@@ -103,6 +133,7 @@ final class PersonaUITests: XCTestCase {
 
     func test1NewUserWithFritzBox() {
         router("ok")
+        cleanUp()
         launch()
         look("erster Start, nichts angeklickt")
         app.openPopover()
@@ -117,6 +148,10 @@ final class PersonaUITests: XCTestCase {
         look("eine Sekunde nach Hinzufügen, fritz.box", picture: false)
         sleep(8)
         look("fritz.box nach 9 Sekunden")
+        allowLocalNetwork()
+        app.activate()
+        sleep(1)
+        look("nach der Frage von macOS")
         let address = app.sheets.textFields.element(boundBy: 2)
         type("https://localhost:49443/#/", into: address)
         ok()
@@ -180,6 +215,7 @@ final class PersonaUITests: XCTestCase {
 
     func test2UniFi() {
         router("ok")
+        cleanUp()
         launch()
         openSettings()
         look("Einstellungen")
@@ -235,6 +271,7 @@ final class PersonaUITests: XCTestCase {
     }
 
     func test3Demo() {
+        cleanUp()
         launch()
         app.openPopover()
         app.descendants(matching: .any)["Demo starten"].firstMatch.click()
