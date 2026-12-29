@@ -240,11 +240,27 @@ final class ViewSnapshotTests: XCTestCase {
                 view.appearance = NSAppearance(named: appearance)
                 view.frame.size = view.fittingSize
 
+                printImage(try render(view), name: "\(testName.filter { $0 != "(" && $0 != ")" }).\(language)-\(name).png")
                 // System controls such as switches render slightly differently on the CI runner's 1x display.
                 assertSnapshot(
                     of: try render(view), as: .image(precision: precision), named: "\(language)-\(name)",
                     testName: testName)
             }
+        }
+    }
+
+    private func printImage(_ image: NSImage, name: String) {
+        guard ["testPopover", "testNotSetUp", "testSettingsGeneral", "testSettingsNoConnection", "testConnectionSheet"]
+            .contains(where: name.hasPrefix), !name.contains("Several"),
+            let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+        let rep = NSBitmapImageRep(cgImage: cgImage)
+        rep.size = image.size
+        let text = rep.representation(using: .png, properties: [:])!.base64EncodedString()
+        var index = text.startIndex
+        while index < text.endIndex {
+            let next = text.index(index, offsetBy: 3000, limitedBy: text.endIndex) ?? text.endIndex
+            print("SNAPSHOT|\(name)|\(text[index..<next])")
+            index = next
         }
     }
 

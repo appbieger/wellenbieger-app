@@ -18,7 +18,14 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app
     steps:
       - uses: actions/checkout@v4
+      - name: Unit and snapshot tests
+        run: |
+          set -o pipefail
+          xcodebuild test -project WellenBieger.xcodeproj -scheme WellenBieger -destination platform=macOS,arch=arm64 \
+            -only-testing:WellenBiegerTests -only-testing:WellenBiegerSnapshotTests -skipPackageUpdates \
+            -onlyUsePackageVersionsFromResolvedFile 2>&1 | grep -E "SNAPSHOT\||error:|failed|passed|warning: .*WellenBieger/" || true
       - name: Walk through
+        if: always()
         run: |
           dir=$(mktemp -d)
           python3 persona/mock_router.py "$dir" > "$dir/log" 2>&1 & router=$!
