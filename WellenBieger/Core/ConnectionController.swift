@@ -43,6 +43,10 @@ final class ConnectionController: Identifiable {
         return fingerprint
     }
 
+    /// Another certificate than the one the user confirmed before for the same sign-in: another device may answer, for
+    /// example in another network.
+    var hasChangedCertificate: Bool { fingerprintToConfirm != nil && credentials?.confirmedFingerprint != nil }
+
     func start() {
         if settings.plugin.needsSignIn {
             access { credentials = try store.load() }

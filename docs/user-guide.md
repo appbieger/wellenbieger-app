@@ -15,21 +15,21 @@ You need one of these in your local network:
 
 Other devices are community-supported, without warranty.
 
-1. Click the WellenBieger icon in the menu bar and then **Add Connection…**. WellenBieger has no Dock icon.
+1. Click the WellenBieger icon in the menu bar and then **Add Connection…**. WellenBieger has no Dock icon. If you don't see the icon, for example because the menu bar is full, open WellenBieger again in the Finder or with Spotlight: the settings appear.
 
    ![Popover before the setup](screenshots/en-light/01-not-set-up.png)
 
-2. In the settings, open **Connections**, click **Add Connection**, and choose the kind of router. The new connection opens in a sheet. Enter its address, for example its host name, and for UniFi the API key. For a FRITZ!Box, `fritz.box` is already filled in. Click **Add**. WellenBieger connects and closes the sheet once the router answers. **Cancel** discards the new connection. macOS may ask once for access to your local network. Allow it, or WellenBieger can't reach the router.
+2. In the settings, under **Connections**, click **Add Connection**, and choose the kind of router. The new connection opens in a sheet. Enter its address, for example its host name, and for UniFi the API key. For a FRITZ!Box, `fritz.box` is already filled in. Click **Add**. WellenBieger connects and closes the sheet once the router answers. **Cancel** discards the new connection. macOS may ask once for access to your local network. Allow it, or WellenBieger can't reach the router.
 
    ![Settings for a FRITZ!Box](screenshots/en-light/08-fritzbox.png)
 
    ![Settings](screenshots/en-light/02-settings.png)
 
-3. macOS usually doesn't know the router's certificate. WellenBieger then shows its SHA-256 fingerprint. Click **Trust Certificate** only if it belongs to your router. WellenBieger connects only after that. Then click **Add** or **OK** again. WellenBieger then remembers your router. A FRITZ!Box can issue itself a new certificate, for example with a new internet connection. As long as the key in it stays the same, WellenBieger doesn't ask again. It asks again if the router shows another key, or if you change the address or the API key.
+3. macOS usually doesn't know the router's certificate. WellenBieger then shows its SHA-256 fingerprint. Click **Trust Certificate** only if it belongs to your router. WellenBieger connects only after that and closes the sheet once the router answers. WellenBieger remembers your router. A FRITZ!Box can issue itself a new certificate, for example with a new internet connection. As long as the key in it stays the same, WellenBieger doesn't ask again. It asks again if the router shows another key, or if you change the address or the API key. If it asks while you're in another network, another device answers there: don't trust it.
 
    ![Certificate confirmation](screenshots/en-light/03-certificate.png)
 
-4. Give the connection a name if you like, and choose whether it appears in the menu bar. Under **Bandwidth**, **Automatically from the router** is on: WellenBieger uses the bandwidth the router reports, as a FRITZ!Box does, or else shows only numbers. Turn it off to enter the bandwidth of your line for download and upload in Mbit/s. It's the maximum of the graph. **OK** saves the changes and connects again if you changed the address or the key. **Cancel** undoes all changes, also a new address or key that WellenBieger already tried. A certificate you confirmed for the same address and key stays confirmed.
+4. Give the connection a name if you like, and choose whether it appears in the menu bar. Under **Bandwidth**, **Automatically from the router** is on for a FRITZ!Box: WellenBieger uses the bandwidth it reports. A UniFi console reports none. Enter the bandwidth of your line for download and upload in Mbit/s, or you see only numbers. It's the maximum of the graph. **OK** saves the changes and connects again if you changed the address or the key. **Cancel** undoes all changes, also a new address or key that WellenBieger already tried. A certificate you confirmed for the same address and key stays confirmed.
 
 The list shows each connection with a colored dot for its state: green when connected, orange while connecting or when the values stop, red when the router can't be reached or rejects the sign-in, and gray before the sign-in. The switch in each row shows or hides it in the menu bar, and the info button (ⓘ) opens it again. You can add as many connections as you like, also several of the same kind. Drag them into the order you want, or right-click one and choose **Move Up** or **Move Down**. To delete one, open it and click **Remove Connection…**. **Web Interface** at the top of the sheet opens the UniFi console or the FRITZ!Box in your browser.
 
@@ -37,7 +37,7 @@ To try the app without a router, click **Start Demo**, or add a **Demo** connect
 
 ## General settings
 
-Under **General**, turn on **Open at Login** to start WellenBieger with your Mac, and choose what the menu bar shows: a graph or numbers. **Reset All Settings…** deletes all connections, their credentials in the Keychain, and confirmed certificates, after a confirmation. WellenBieger then starts as on the first launch.
+Under **General**, turn on **Open at Login** to start WellenBieger with your Mac, and choose what the menu bar shows: a graph or numbers. **Reset All Settings…** deletes all connections, their credentials in the Keychain, and confirmed certificates, after a confirmation. WellenBieger then starts as on the first launch, and **Open at Login** is off.
 
 Under **About**, you find the version and links to the website, this guide, **Give Feedback**, and the privacy policy.
 
@@ -89,6 +89,12 @@ The router rejects the sign-in. For UniFi, create a new API key and enter it in 
 ### Still stuck?
 
 Ask setup questions in [GitHub Discussions](https://github.com/appbieger/wellenbieger-app/discussions) and report bugs with **Give Feedback**. There is no email support.
+
+## Remove WellenBieger
+
+1. In the settings, under **General**, click **Reset All Settings…**. This also deletes the sign-in details in the Keychain, which otherwise stay on your Mac.
+2. Quit WellenBieger with a right-click on the menu bar item.
+3. Move WellenBieger from the **Applications** folder to the Trash. You can delete the API key in UniFi Network.
 
 ## Privacy
 

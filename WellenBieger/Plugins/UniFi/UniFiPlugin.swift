@@ -32,10 +32,13 @@ struct UniFiPlugin: Plugin {
         baseURL(address: values["address", default: ""])
     }
 
-    /// Accepts a host with an optional port, with or without `https://`.
+    /// Accepts a host with an optional port, or an `https://` address copied from the browser, whose path is ignored.
     static func baseURL(address: String) -> URL? {
         var host = address.trimmingCharacters(in: .whitespacesAndNewlines)
-        if host.lowercased().hasPrefix("https://") { host.removeFirst("https://".count) }
+        if host.lowercased().hasPrefix("https://") {
+            host.removeFirst("https://".count)
+            host = String(host.prefix { !"/?#".contains($0) })
+        }
         if host.hasSuffix("/") { host.removeLast() }
         guard !host.contains(where: { "/?#@\\".contains($0) || $0.isWhitespace }),
             let url = URL(string: "https://\(host)"), url.host()?.isEmpty == false

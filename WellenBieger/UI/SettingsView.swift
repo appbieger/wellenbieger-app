@@ -17,7 +17,8 @@ struct SettingsView: View {
 
     init(session: AppSession) {
         self.session = session
-        var tab: SettingsTab = session.charts.isEmpty || session.connectionToEdit != nil ? .connections : .general
+        var tab: SettingsTab = session.charts.isEmpty || session.connectionToEdit != nil || session.wantsNewConnection
+            ? .connections : .general
         #if DEBUG
         tab = ScreenshotMode.settingsTab ?? tab
         #endif
@@ -38,6 +39,12 @@ struct SettingsView: View {
         }
         .fixedSize()
         .onChange(of: session.connectionToEdit) { if $1 != nil { tab = .connections } }
+        // The window keeps its tab after it's closed.
+        .onChange(of: session.wantsNewConnection, initial: true) {
+            guard $1 else { return }
+            tab = .connections
+            session.wantsNewConnection = false
+        }
     }
 }
 
@@ -46,6 +53,8 @@ struct GeneralSettings: View {
 
     @AppStorage(MenuBarStyle.key) private var style = MenuBarStyle.graph
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
+    /// macOS waits for the user to allow it in System Settings.
+    @State private var needsApproval = SMAppService.mainApp.status == .requiresApproval
     @State private var isResetting = false
     @State private var resetFailed = false
 
@@ -54,7 +63,18 @@ struct GeneralSettings: View {
             Section {
                 Toggle("settings.launchAtLogin", isOn: $launchesAtLogin)
                     .frame(height: 22)
-                    .onChange(of: launchesAtLogin) { setLaunchAtLogin($1) }
+                    .onChange(of: launchesAtLogin) {
+                        // The app moves the switch back itself while macOS waits for the user's permission.
+                        if $1 != (SMAppService.mainApp.status == .enabled) { setLaunchAtLogin($1) }
+                    }
+                if needsApproval {
+                    HStack {
+                        WarningLabel("settings.launchAtLogin.approval")
+                        Spacer()
+                        Button("settings.launchAtLogin.open") { SMAppService.openSystemSettingsLoginItems() }
+                            .controlSize(.small)
+                    }
+                }
                 Picker("settings.menuBarStyle", selection: $style) {
                     ForEach(MenuBarStyle.allCases, id: \.self) { Text($0.titleKey) }
                 }
@@ -74,6 +94,7 @@ struct GeneralSettings: View {
         .confirmationDialog("settings.reset.question", isPresented: $isResetting) {
             Button("settings.reset.confirm", role: .destructive) {
                 style = .graph
+                setLaunchAtLogin(false)
                 resetFailed = !session.reset()
             }
         } message: {
@@ -83,6 +104,10 @@ struct GeneralSettings: View {
         .scrollIndicators(.never)
         .frame(width: settingsWidth)
         .fixedSize(horizontal: false, vertical: true)
+        // The user may have changed it in System Settings meanwhile.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            readLaunchAtLogin()
+        }
     }
 
     /// macOS asks the user to allow it in System Settings, so the switch follows what it actually did.
@@ -90,8 +115,13 @@ struct GeneralSettings: View {
         do {
             if isOn { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {}
-        let isEnabled = SMAppService.mainApp.status == .enabled
-        if isEnabled != launchesAtLogin { launchesAtLogin = isEnabled }
+        readLaunchAtLogin()
+    }
+
+    private func readLaunchAtLogin() {
+        let status = SMAppService.mainApp.status
+        needsApproval = status == .requiresApproval
+        if (status == .enabled) != launchesAtLogin { launchesAtLogin = status == .enabled }
     }
 }
 
@@ -193,6 +223,7 @@ struct ConnectionsSettings: View {
                             .labelsHidden()
                             .toggleStyle(.switch)
                             .help("settings.isInMenuBar")
+                            .accessibilityLabel(Text(verbatim: connection.settings.name) + Text(verbatim: ", ") + Text("settings.isInMenuBar"))
                         Button { open(connection) } label: {
                             Label("settings.details", systemImage: "info.circle")
                                 .labelStyle(.iconOnly)
@@ -200,6 +231,7 @@ struct ConnectionsSettings: View {
                         }
                         .buttonStyle(.borderless)
                         .help("settings.details")
+                        .accessibilityLabel(Text(verbatim: connection.settings.name) + Text(verbatim: ", ") + Text("settings.details"))
                     }
                     .contextMenu {
                         Button("settings.moveUp") { move(connection, by: -1) }
@@ -308,13 +340,13 @@ struct ConnectionSheet: View {
     /// OK connects before the device answers, so Cancel may have to undo it.
     @State private var originalCredentials: Credentials?
     @State private var isRemoving = false
-    /// OK connected with new values, and the sheet waits for the device's answer.
+    /// OK or a confirmed certificate connected, and the sheet waits for the device's answer.
     @State private var isConnecting = false
 
     var body: some View {
         VStack(spacing: 0) {
             // As high as its content, which grows with a hint, so nothing hides below the hidden scroll bar.
-            ConnectionForm(connection: connection, draft: draft)
+            ConnectionForm(connection: connection, draft: draft, didTrust: { isConnecting = !connection.keychainFailed })
                 .fixedSize(horizontal: false, vertical: true)
             Divider()
             HStack {
@@ -463,6 +495,8 @@ private struct WarningLabel: View {
 struct ConnectionForm: View {
     @Bindable var connection: ConnectionController
     var draft = SignInDraft()
+    /// The user confirmed the certificate, and the app connects again.
+    var didTrust: () -> Void = {}
 
     @Environment(\.openURL) private var openURL
 
@@ -536,7 +570,7 @@ struct ConnectionForm: View {
             if connection.keychainFailed {
                 WarningLabel("settings.keychainFailed")
             } else if draft.isInvalid {
-                WarningLabel("settings.invalid")
+                WarningLabel(connection.settings.plugin.invalidHelp)
             } else if let error = connection.monitor?.error, let help = connection.settings.plugin.help(for: error) {
                 WarningLabel(Text(help))
             }
@@ -548,7 +582,7 @@ struct ConnectionForm: View {
                         Image(systemName: "lock.trianglebadge.exclamationmark").foregroundStyle(.orange)
                     }
                     .font(.headline)
-                    Text("settings.certificate.help")
+                    Text(connection.hasChangedCertificate ? "settings.certificate.changed" : "settings.certificate.help")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     Text(verbatim: FingerprintText.lines(fingerprint))
@@ -557,7 +591,10 @@ struct ConnectionForm: View {
                         .padding(8)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 6))
-                    Button("settings.certificate.confirm") { connection.confirmCertificate(fingerprint) }
+                    Button("settings.certificate.confirm") {
+                        connection.confirmCertificate(fingerprint)
+                        didTrust()
+                    }
                 }
             }
         } header: {

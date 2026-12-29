@@ -17,8 +17,15 @@ struct PopoverView: View {
     @ViewBuilder
     private var content: some View {
         let charts = session.charts
-        if charts.isEmpty {
-            NotSetUpView(openSettings: menu.showSettings, startDemo: { _ = session.add(.demo) })
+        if charts.isEmpty, session.isMissingCredentials {
+            KeychainFailedView(retry: session.start)
+        } else if charts.isEmpty {
+            NotSetUpView(
+                openSettings: {
+                    session.wantsNewConnection = true
+                    menu.showSettings()
+                },
+                startDemo: { _ = session.add(.demo) })
         } else {
             TimelineView(.animation(minimumInterval: reduceMotion ? 1 : Self.frame, paused: !isVisible)) { context in
                 PopoverContent(
@@ -323,6 +330,28 @@ private struct CompactLabelStyle: LabelStyle {
             configuration.icon.imageScale(.small)
             configuration.title
         }
+    }
+}
+
+/// Shown instead of `NotSetUpView`, which would look as if the connections were gone.
+private struct KeychainFailedView: View {
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "key.slash")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+            Text("state.keychainFailed").font(.headline)
+            Text("popover.keychainFailed.help")
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("settings.retry", action: retry)
+                .buttonStyle(.borderedProminent)
+        }
+        .padding()
+        .frame(width: 320)
     }
 }
 

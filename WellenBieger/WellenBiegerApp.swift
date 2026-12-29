@@ -39,4 +39,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Unit tests run inside the app and must not use the developer's own connection.
         if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil { session.start() }
     }
+
+    /// Opening the running app again, for example in the Finder, shows the settings. Otherwise nothing would happen, and
+    /// a user whose menu bar item is hidden behind the notch could reach neither the settings nor Quit.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        menu.showSettings()
+        return false
+    }
 }

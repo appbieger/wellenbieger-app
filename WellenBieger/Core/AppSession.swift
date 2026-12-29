@@ -29,6 +29,8 @@ final class AppSession {
     }
 
     var connectionToEdit: EditRequest?
+    /// The popover asked for a new connection, so the settings open with the list of connections.
+    var wantsNewConnection = false
     /// The Keychain refused to read the connection from before ADR 0017.
     private(set) var keychainFailed = false
 
@@ -42,6 +44,9 @@ final class AppSession {
         self.makeStore = makeStore
         self.makePlugin = makePlugin
     }
+
+    /// The Keychain refused to read the credentials, so connections are missing from `charts`.
+    var isMissingCredentials: Bool { keychainFailed || connections.contains(where: \.keychainFailed) }
 
     /// Everything that runs. Empty until the app is set up.
     var charts: [Chart] {
@@ -70,8 +75,10 @@ final class AppSession {
     func add(_ plugin: PluginKind) -> ConnectionController? {
         load()
         guard settings.connections != nil else { return nil }
-        let connection = controller(ConnectionSettings(
-            id: UUID().uuidString, plugin: plugin, name: freeName(for: plugin)))
+        var new = ConnectionSettings(id: UUID().uuidString, plugin: plugin, name: freeName(for: plugin))
+        // Without a value from the user, such a router would never get a graph.
+        if !plugin.reportsBandwidth { new.isScaleManual = true }
+        let connection = controller(new)
         connections.append(connection)
         save()
         if !plugin.needsSignIn { connection.start() }

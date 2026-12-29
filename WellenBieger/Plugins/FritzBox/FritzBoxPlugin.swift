@@ -49,7 +49,7 @@ struct FritzBoxPlugin: Plugin {
     /// Accepts a host with an optional port. A copied `http://` is ignored: the plugin only ever uses HTTPS.
     static func baseURL(address: String) -> URL? {
         var host = address.trimmingCharacters(in: .whitespacesAndNewlines)
-        if host.lowercased().hasPrefix("http://") { host.removeFirst("http://".count) }
+        if host.lowercased().hasPrefix("http://") { host = "https://" + host.dropFirst("http://".count) }
         guard let url = UniFiPlugin.baseURL(address: host) else { return nil }
         if url.port != nil { return url }
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
