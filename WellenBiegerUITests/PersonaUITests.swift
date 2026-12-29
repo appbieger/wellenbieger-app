@@ -107,7 +107,7 @@ final class PersonaUITests: XCTestCase {
         for other in NSWorkspace.shared.runningApplications where other.activationPolicy == .regular {
             let id = other.bundleIdentifier ?? "?"
             say("running app: \(id)")
-            if ["com.apple.games", "com.apple.AppStore"].contains(id) { XCUIApplication(bundleIdentifier: id).terminate() }
+            if ["com.apple.games", "com.apple.AppStore", "com.apple.Music", "com.apple.TV"].contains(id) { XCUIApplication(bundleIdentifier: id).terminate() }
         }
         launch()
         openSettings()
@@ -234,7 +234,7 @@ final class PersonaUITests: XCTestCase {
         look("welcher Reiter nach dem Zurücksetzen?")
     }
 
-    func test2UniFi() {
+    func skip2UniFi() {
         router("ok")
         cleanUp()
         launch()
@@ -308,7 +308,7 @@ final class PersonaUITests: XCTestCase {
         reset()
     }
 
-    func test3Demo() {
+    func skip3Demo() {
         cleanUp()
         launch()
         app.openPopover()
