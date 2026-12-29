@@ -43,7 +43,7 @@ final class ConnectionController: Identifiable {
         return fingerprint
     }
 
-    /// Another certificate than the one the user confirmed before for the same sign-in: another device may answer, for
+    /// Another certificate than the one the user confirmed before for the same address: another device may answer, for
     /// example in another network.
     var hasChangedCertificate: Bool { fingerprintToConfirm != nil && credentials?.confirmedFingerprint != nil }
 
@@ -65,21 +65,18 @@ final class ConnectionController: Identifiable {
     /// Stores the values and connects. Returns `false` if the plugin can't use them or the Keychain can't store them.
     func connect(with values: [String: String]) -> Bool {
         var new = Credentials(values: values)
-        // A confirmed certificate belongs to the sign-in it was confirmed for.
-        if values == credentials?.values {
-            new.confirmedFingerprint = credentials?.confirmedFingerprint
-            new.confirmedPublicKey = credentials?.confirmedPublicKey
-        }
+        // A confirmed certificate belongs to the address it was confirmed for.
+        new.adoptCertificate(of: credentials)
         guard makePlugin(settings.plugin, new) != nil else { return false }
         return save(new)
     }
 
     /// Goes back to earlier credentials, with their confirmed certificate, as when the user cancels the sheet.
-    /// A certificate confirmed since then for the same sign-in stays confirmed. Returns `false` if the Keychain refuses.
+    /// A certificate confirmed since then for the same address stays confirmed. Returns `false` if the Keychain refuses.
     func restore(_ earlier: Credentials?) -> Bool {
-        if let credentials, credentials.values == earlier?.values, credentials.confirmedFingerprint != nil { return true }
+        guard var earlier else { return credentials == nil || delete() }
+        earlier.adoptCertificate(of: credentials)
         guard earlier != credentials else { return true }
-        guard let earlier else { return delete() }
         return save(earlier)
     }
 

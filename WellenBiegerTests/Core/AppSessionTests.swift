@@ -15,6 +15,12 @@ struct AppSessionTests {
         session.start()
         #expect(session.charts.isEmpty)
         #expect(session.settings.connections == [])
+        #expect(session.isFirstStart)
+
+        // The next start isn't the first, even if the user hasn't added anything.
+        let restarted = self.session()
+        restarted.start()
+        #expect(!restarted.isFirstStart)
     }
 
     @Test func takesOverFormerConnectionsWithoutMovingThem() {
@@ -26,6 +32,7 @@ struct AppSessionTests {
         session.start()
         #expect(session.charts.map(\.id) == ["unifi", "fritzbox"])
         #expect(session.charts.map(\.name) == ["UniFi", "FRITZ!Box"])
+        #expect(!session.isFirstStart)
         #expect(session.connections.first?.credentials?.confirmedFingerprint == "AA")
         #expect(session.charts[0].monitor.scale == Bandwidth(download: 100_000_000, upload: 40_000_000))
         #expect(session.charts[1].monitor.scale == nil)
@@ -39,6 +46,7 @@ struct AppSessionTests {
         let session = session()
         session.start()
         #expect(session.keychainFailed)
+        #expect(!session.isFirstStart)
         #expect(session.settings.connections == nil)
         // A new list would hide the former connection.
         #expect(session.add(.unifi) == nil)
@@ -241,7 +249,7 @@ struct AppSessionTests {
         #expect(!connection.keychainFailed)
     }
 
-    @Test func confirmedCertificateEndsWithTheSignIn() throws {
+    @Test func confirmedCertificateBelongsToTheAddress() async throws {
         let session = session()
         session.start()
         let connection = try #require(session.add(.unifi))
@@ -249,7 +257,12 @@ struct AppSessionTests {
         connection.confirmCertificate("AA")
         _ = connection.connect(with: values)
         #expect(connection.credentials?.confirmedFingerprint == "AA")
-        _ = connection.connect(with: ["address": "other.test", "apiKey": "key"])
+        // A corrected key goes to the same device (ADR 0022).
+        _ = connection.connect(with: ["address": "console.test", "apiKey": "corrected"])
+        #expect(connection.credentials?.confirmedFingerprint == "AA")
+        _ = await connection.monitor?.poll()
+        #expect(connection.fingerprintToConfirm == nil)
+        _ = connection.connect(with: ["address": "other.test", "apiKey": "corrected"])
         #expect(connection.credentials?.confirmedFingerprint == nil)
         session.stop()
     }
@@ -291,7 +304,7 @@ struct AppSessionTests {
         session.stop()
     }
 
-    @Test func cancelKeepsACertificateConfirmedForTheSameSignIn() throws {
+    @Test func cancelKeepsACertificateConfirmedForTheSameAddress() throws {
         let session = session()
         session.start()
         let connection = try #require(session.add(.fritzbox))
@@ -301,6 +314,20 @@ struct AppSessionTests {
         #expect(connection.restore(earlier))
         #expect(connection.credentials?.confirmedFingerprint == "AA")
         #expect(stores[connection.id].content.withLock { $0 }?.confirmedFingerprint == "AA")
+        session.stop()
+    }
+
+    @Test func cancelTakesBackTheKeyButNotTheCertificate() throws {
+        let session = session()
+        session.start()
+        let connection = try #require(session.add(.unifi))
+        _ = connection.connect(with: values)
+        let earlier = connection.credentials
+        _ = connection.connect(with: ["address": "console.test", "apiKey": "other"])
+        connection.confirmCertificate("AA")
+        #expect(connection.restore(earlier))
+        #expect(connection.credentials?.values == values)
+        #expect(connection.credentials?.confirmedFingerprint == "AA")
         session.stop()
     }
 

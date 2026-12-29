@@ -34,6 +34,10 @@ Version 1.0.0 is in App Review and stays UniFi only. Version 1.1 brings everythi
 - **Open the web interface** of the router from its connection sheet.
 - **Dashed graph without a connection** in the menu bar, so the state doesn't depend on the gray color alone.
 - **Smoother first setup:** trusting the certificate finishes the setup, a UniFi console asks for the bandwidth at once, and an address copied from the browser works.
+- **Guided first start:** the first start opens the settings, the popover offers UniFi and FRITZ!Box directly, and the demo has a button to connect an own router.
+- **Settings on small screens:** a tall connection sheet scrolls, and its buttons stay visible.
+- **Corrected API key** without confirming the same certificate again (see [ADR 0022](adr/0022-bind-a-confirmed-certificate-to-the-address.md)).
+- **Quit in the general settings**, for users who don't try a right-click.
 - **Way back to a hidden app:** opening the running app again shows the settings, for example when the menu bar item is behind the notch.
 
 ## Later

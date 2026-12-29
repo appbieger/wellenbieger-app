@@ -40,7 +40,7 @@ final class ViewSnapshotTests: XCTestCase {
     }
 
     func testNotSetUp() throws {
-        try assertSnapshots(NotSetUpView(openSettings: {}, startDemo: {}))
+        try assertSnapshots(NotSetUpView(connect: { _ in }, startDemo: {}))
     }
 
     func testPopoverSeveralConnections() throws {
@@ -130,6 +130,17 @@ final class ViewSnapshotTests: XCTestCase {
         try assertSnapshots(
             ConnectionSheet(connection: session.connections[0], editsScale: false, isNew: false, remove: {}),
             precision: 0.997)
+        session.stop()
+    }
+
+    /// The form scrolls, and the buttons stay visible.
+    func testConnectionSheetOnSmallScreen() async throws {
+        let session = session([Credentials(values: ["address": "console.test", "apiKey": "key"])])
+        _ = await session.connections[0].monitor?.poll()
+        let sheet = ConnectionSheet(
+            connection: session.connections[0], editsScale: false, isNew: false, room: 320, remove: {})
+        XCTAssertEqual(NSHostingView(rootView: sheet).fittingSize.height, 320)
+        try assertSnapshots(sheet, precision: 0.997)
         session.stop()
     }
 

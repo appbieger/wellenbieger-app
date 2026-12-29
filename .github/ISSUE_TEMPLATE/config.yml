@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Setup question
+  - name: Setup question / Frage zur Einrichtung
     url: https://github.com/appbieger/wellenbieger-app/discussions
-    about: Ask setup and usage questions in GitHub Discussions.
+    about: Ask setup and usage questions in GitHub Discussions. / Stell Fragen zu Einrichtung und Nutzung in den GitHub Discussions.

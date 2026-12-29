@@ -44,6 +44,29 @@ final class MenuUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Connect"].exists)
     }
 
+    func testDemoLeadsToANewConnection() {
+        launch(language: "de")
+        app.openPopover()
+        let connect = app.descendants(matching: .any)["popover.connect"].firstMatch
+        XCTAssertTrue(connect.waitForExistence(timeout: 5))
+        connect.click()
+        app.menuItems["FRITZ!Box …"].firstMatch.click()
+
+        XCTAssertTrue(app.sheets.buttons["settings.ok"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.sheets.buttons["settings.ok"].isHittable)
+    }
+
+    func testQuitInSettingsQuitsApp() {
+        launch(language: "en")
+        app.openMenu()
+        app.menuItems["showSettings"].click()
+        let quit = app.buttons["settings.quit"]
+        XCTAssertTrue(quit.waitForExistence(timeout: 5))
+        quit.click()
+
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: 5))
+    }
+
     func testQuitQuitsApp() {
         launch(language: "en")
         app.openMenu()

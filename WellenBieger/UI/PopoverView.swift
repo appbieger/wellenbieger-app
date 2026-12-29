@@ -22,10 +22,7 @@ struct PopoverView: View {
             KeychainFailedView(retry: session.start)
         } else if charts.isEmpty {
             NotSetUpView(
-                openSettings: {
-                    session.wantsNewConnection = true
-                    showSettings()
-                },
+                connect: connect,
                 startDemo: { _ = session.add(.demo) })
         } else {
             TimelineView(.animation(minimumInterval: reduceMotion ? 1 : Self.frame, paused: !isVisible)) { context in
@@ -42,10 +39,17 @@ struct PopoverView: View {
                         session.connectionToEdit = request
                         showSettings()
                     },
+                    connect: connect,
                     giveFeedback: menu.giveFeedback,
                     quit: menu.quit)
             }
         }
+    }
+
+    /// Opens a new connection in the settings.
+    private func connect(_ plugin: PluginKind) {
+        session.pluginToAdd = plugin
+        showSettings()
     }
 
     /// The popover would stay in front of the settings until the next click.
@@ -84,6 +88,8 @@ struct PopoverContent: View {
     let openSettings: () -> Void
     /// Opens a connection in the settings.
     var edit: (AppSession.EditRequest) -> Void = { _ in }
+    /// Opens a new connection in the settings.
+    var connect: (PluginKind) -> Void = { _ in }
     var giveFeedback: () -> Void = {}
     var quit: () -> Void = {}
 
@@ -96,7 +102,18 @@ struct PopoverContent: View {
                 list
             }
             HStack {
-                if charts.count == 1, charts[0].isDemo { DemoBadge() }
+                if charts.count == 1, charts[0].isDemo {
+                    DemoBadge()
+                    // The way from the demo to the real thing.
+                    Menu("demo.connect") {
+                        ForEach(PluginKind.routers) { plugin in
+                            Button("settings.add.plugin \(plugin.name)") { connect(plugin) }
+                        }
+                    }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .accessibilityIdentifier("popover.connect")
+                }
                 Spacer()
                 more
             }
@@ -364,7 +381,7 @@ private struct KeychainFailedView: View {
 
 /// What the popover shows before the app is set up, built like `ContentUnavailableView`.
 struct NotSetUpView: View {
-    let openSettings: () -> Void
+    let connect: (PluginKind) -> Void
     let startDemo: () -> Void
 
     var body: some View {
@@ -377,8 +394,12 @@ struct NotSetUpView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Button("notSetUp.add", action: openSettings)
-                .buttonStyle(.borderedProminent)
+            HStack {
+                ForEach(PluginKind.routers) { plugin in
+                    Button("settings.add.plugin \(plugin.name)") { connect(plugin) }
+                        .buttonStyle(.borderedProminent)
+                }
+            }
             Button("notSetUp.demo", action: startDemo)
                 .buttonStyle(.link)
         }

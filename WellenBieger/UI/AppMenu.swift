@@ -3,7 +3,12 @@ import AppKit
 /// The menu of the menu bar item, which a right-click opens. The menu bar style is a setting.
 @MainActor
 final class AppMenu: NSObject {
-    var openSettings: () -> Void = {}
+    /// `nil` until the label in the menu bar exists, which passes it on.
+    var openSettings: (() -> Void)? {
+        didSet { if isWaitingForSettings { showSettings() } }
+    }
+    /// The settings were asked for before they could open, as on the first start.
+    private var isWaitingForSettings = false
     private var monitor: Any?
 
     /// `MenuBarExtra` has no menu for the right mouse button, so the app handles clicks on its status item itself.
@@ -32,6 +37,8 @@ final class AppMenu: NSObject {
 
     /// Without a Dock icon, the app has to come to the front itself.
     @objc func showSettings() {
+        isWaitingForSettings = openSettings == nil
+        guard let openSettings else { return }
         NSApp.activate()
         openSettings()
     }
