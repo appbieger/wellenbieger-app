@@ -591,10 +591,13 @@ struct ConnectionForm: View {
                     .font(.headline)
                     Text(connection.hasChangedCertificate ? "settings.certificate.changed" : "settings.certificate.help")
                         .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(.secondary)
                     Text(verbatim: FingerprintText.lines(fingerprint))
                         .font(.caption.monospaced())
                         .textSelection(.enabled)
+                        // A cut fingerprint can't be compared.
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(8)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 6))
