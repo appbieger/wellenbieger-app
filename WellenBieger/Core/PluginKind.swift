@@ -47,6 +47,14 @@ enum PluginKind: String, CaseIterable, Codable, Identifiable, Sendable {
     /// Whether there are credentials to enter and store.
     var needsSignIn: Bool { !signInFields.isEmpty }
 
+    /// Whether the router can tell what its line carries. The UniFi API has no such value.
+    var reportsBandwidth: Bool { self != .unifi }
+
+    /// Why the plugin can't use the sign-in values.
+    var invalidHelp: LocalizedStringKey {
+        self == .unifi ? "settings.invalid.unifi" : "settings.invalid.fritzbox"
+    }
+
     var help: LocalizedStringKey {
         switch self {
         case .unifi: "settings.connection.help.unifi"

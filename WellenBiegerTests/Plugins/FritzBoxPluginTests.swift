@@ -81,6 +81,7 @@ struct FritzBoxPluginTests {
     @Test(arguments: [
         ("fritz.box", "https://fritz.box:49443"), ("http://fritz.box/", "https://fritz.box:49443"),
         ("https://fritz.box:444", "https://fritz.box:444"), ("[fe80::1]", "https://[fe80::1]:49443"),
+        ("http://fritz.box/#/network", "https://fritz.box:49443"), ("https://fritz.box/?lp=net", "https://fritz.box:49443"),
     ])
     func acceptsAddress(address: String, url: String) {
         #expect(FritzBoxPlugin.baseURL(address: address)?.absoluteString == url)

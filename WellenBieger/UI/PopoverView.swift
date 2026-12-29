@@ -8,6 +8,7 @@ struct PopoverView: View {
     let menu: AppMenu
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
     @State private var isVisible = true
 
     var body: some View {
@@ -17,8 +18,15 @@ struct PopoverView: View {
     @ViewBuilder
     private var content: some View {
         let charts = session.charts
-        if charts.isEmpty {
-            NotSetUpView(openSettings: menu.showSettings, startDemo: { _ = session.add(.demo) })
+        if charts.isEmpty, session.isMissingCredentials {
+            KeychainFailedView(retry: session.start)
+        } else if charts.isEmpty {
+            NotSetUpView(
+                openSettings: {
+                    session.wantsNewConnection = true
+                    showSettings()
+                },
+                startDemo: { _ = session.add(.demo) })
         } else {
             TimelineView(.animation(minimumInterval: reduceMotion ? 1 : Self.frame, paused: !isVisible)) { context in
                 PopoverContent(
@@ -29,15 +37,21 @@ struct PopoverView: View {
                             state: monitor.connection.state, isStale: monitor.isStale, scale: monitor.scale,
                             end: end(at: context.date, delay: monitor.graphDelay), isDemo: chart.isDemo)
                     },
-                    openSettings: menu.showSettings,
+                    openSettings: showSettings,
                     edit: { request in
                         session.connectionToEdit = request
-                        menu.showSettings()
+                        showSettings()
                     },
                     giveFeedback: menu.giveFeedback,
                     quit: menu.quit)
             }
         }
+    }
+
+    /// The popover would stay in front of the settings until the next click.
+    private func showSettings() {
+        dismiss()
+        menu.showSettings()
     }
 
     private func end(at date: Date, delay: TimeInterval) -> Date {
@@ -323,6 +337,28 @@ private struct CompactLabelStyle: LabelStyle {
             configuration.icon.imageScale(.small)
             configuration.title
         }
+    }
+}
+
+/// Shown instead of `NotSetUpView`, which would look as if the connections were gone.
+private struct KeychainFailedView: View {
+    let retry: () -> Void
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "key.slash")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+            Text("state.keychainFailed").font(.headline)
+            Text("popover.keychainFailed.help")
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("settings.retry", action: retry)
+                .buttonStyle(.borderedProminent)
+        }
+        .padding()
+        .frame(width: 320)
     }
 }
 

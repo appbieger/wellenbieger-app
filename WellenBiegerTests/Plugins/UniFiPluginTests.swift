@@ -116,6 +116,7 @@ struct UniFiPluginTests {
         ("https://console.test/", "https://console.test"),
         ("HTTPS://console.test:8443", "https://console.test:8443"),
         ("[fe80::1]", "https://[fe80::1]"),
+        ("https://console.test/network/default/dashboard", "https://console.test"),
     ])
     func acceptsAddress(address: String, url: String) {
         #expect(UniFiPlugin.baseURL(address: address)?.absoluteString == url)
@@ -128,7 +129,7 @@ struct UniFiPluginTests {
     }
 
     @Test(arguments: [
-        "", "  ", "https://", "http://console.test", "user@console.test", "console.test/path", "a b", "host:port", ":443",
+        "", "  ", "https://", "http://console.test", "user@console.test", "console.test/path", "https://user@console.test/x", "a b", "host:port", ":443",
     ])
     func rejectsAddress(address: String) {
         #expect(UniFiPlugin.baseURL(address: address) == nil)

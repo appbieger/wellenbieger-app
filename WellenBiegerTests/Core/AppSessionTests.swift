@@ -183,6 +183,53 @@ struct AppSessionTests {
         restarted.stop()
     }
 
+    @Test func onlyARouterWithoutABandwidthStartsWithTheManualOne() throws {
+        let session = session()
+        session.start()
+        let unifi = try #require(session.add(.unifi))
+        let fritzBox = try #require(session.add(.fritzbox))
+        #expect(unifi.settings.isScaleManual)
+        #expect(!fritzBox.settings.isScaleManual)
+        session.stop()
+    }
+
+    @Test func anotherCertificateThanTheConfirmedOneIsAChange() async throws {
+        let session = session()
+        session.start()
+        let connection = try #require(session.add(.fritzbox))
+        _ = connection.connect(with: box)
+        _ = await connection.monitor?.poll()
+        #expect(connection.fingerprintToConfirm == "AA")
+        #expect(!connection.hasChangedCertificate)
+        // The device shows AA, but BB was confirmed.
+        connection.confirmCertificate("BB")
+        _ = await connection.monitor?.poll()
+        #expect(connection.fingerprintToConfirm == "AA")
+        #expect(connection.hasChangedCertificate)
+        session.stop()
+    }
+
+    @Test func lockedKeychainAtTheStartIsNotAnEmptyApp() throws {
+        let first = session()
+        first.start()
+        let connection = try #require(first.add(.unifi))
+        #expect(connection.connect(with: values))
+        #expect(!first.isMissingCredentials)
+        first.stop()
+
+        stores[connection.id].fails.withLock { $0 = true }
+        let restarted = session()
+        restarted.start()
+        #expect(restarted.charts.isEmpty)
+        #expect(restarted.isMissingCredentials)
+
+        stores[connection.id].fails.withLock { $0 = false }
+        restarted.start()
+        #expect(!restarted.isMissingCredentials)
+        #expect(restarted.charts.count == 1)
+        restarted.stop()
+    }
+
     @Test func connectRejectsInvalidValues() throws {
         let session = session()
         session.start()

@@ -33,6 +33,8 @@ Version 1.0.0 is in App Review and stays UniFi only. Version 1.1 brings everythi
 - **Help for every error:** the connection sheet says what went wrong and what to do next, such as turning on UPnP status information in the FRITZ!Box.
 - **Open the web interface** of the router from its connection sheet.
 - **Dashed graph without a connection** in the menu bar, so the state doesn't depend on the gray color alone.
+- **Smoother first setup:** trusting the certificate finishes the setup, a UniFi console asks for the bandwidth at once, and an address copied from the browser works.
+- **Way back to a hidden app:** opening the running app again shows the settings, for example when the menu bar item is behind the notch.
 
 ## Later
 

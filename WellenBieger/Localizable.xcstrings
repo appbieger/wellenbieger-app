@@ -545,6 +545,23 @@
         }
       }
     },
+    "popover.keychainFailed.help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellenBieger kann deine Verbindungen nicht laden. Sie sind noch da. Entsperr den Schlüsselbund und versuch es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellenBieger can't load your connections. They're still there. Unlock the Keychain and try again."
+          }
+        }
+      }
+    },
     "settings.about" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -745,6 +762,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "settings.certificate.changed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Zertifikat ist ein anderes als das, dem du vertraut hast. Vielleicht bist du in einem fremden Netzwerk, und dort antwortet ein anderes Gerät. Vertrau ihm nur, wenn du in deinem eigenen Netzwerk bist und der SHA-256-Fingerabdruck mit dem auf deinem Gerät übereinstimmt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The certificate isn't the one you trusted. You may be in another network, where another device answers. Trust it only if you're in your own network and the SHA-256 fingerprint matches the one on your device."
           }
         }
       }
@@ -970,19 +1004,36 @@
         }
       }
     },
-    "settings.invalid" : {
+    "settings.invalid.fritzbox" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib eine gültige Adresse ein, für UniFi ohne http:// und mit einem API-Schlüssel."
+            "value" : "Gib eine gültige Adresse ein, zum Beispiel fritz.box."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a valid address, for UniFi without http:// and with an API key."
+            "value" : "Enter a valid address, such as fritz.box."
+          }
+        }
+      }
+    },
+    "settings.invalid.unifi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib eine gültige Adresse ohne http:// ein, zum Beispiel 192.168.1.1, und einen API-Schlüssel."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid address without http://, such as 192.168.1.1, and an API key."
           }
         }
       }
@@ -1034,6 +1085,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open at Login"
+          }
+        }
+      }
+    },
+    "settings.launchAtLogin.approval" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS wartet auf deine Erlaubnis in den Systemeinstellungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS is waiting for your permission in System Settings."
+          }
+        }
+      }
+    },
+    "settings.launchAtLogin.open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open…"
           }
         }
       }
