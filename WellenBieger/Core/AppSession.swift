@@ -29,8 +29,10 @@ final class AppSession {
     }
 
     var connectionToEdit: EditRequest?
-    /// The popover asked for a new connection, so the settings open with the list of connections.
-    var wantsNewConnection = false
+    /// A new connection the settings open next in its sheet, asked for by the popover.
+    var pluginToAdd: PluginKind?
+    /// The app never ran before and found nothing to take over.
+    private(set) var isFirstStart = false
     /// The Keychain refused to read the connection from before ADR 0017.
     private(set) var keychainFailed = false
 
@@ -62,7 +64,9 @@ final class AppSession {
 
     func start() {
         stop()
+        let isNew = settings.connections == nil
         load()
+        isFirstStart = isNew && settings.connections == []
         for connection in connections { connection.start() }
     }
 

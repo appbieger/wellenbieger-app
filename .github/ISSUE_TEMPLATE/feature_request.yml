@@ -1,16 +1,16 @@
-name: Feature request
-description: Suggest an idea for WellenBieger.
+name: Feature request / Funktion vorschlagen
+description: Suggest an idea for WellenBieger. / Schlag eine Idee für WellenBieger vor.
 labels: ["enhancement"]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What do you want to do?
-      description: Describe the situation and what is missing today.
+      label: What do you want to do? / Was möchtest du tun?
+      description: Describe the situation and what is missing today, in English or German. / Beschreib auf Deutsch oder Englisch die Situation und was heute fehlt.
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
-      label: Your idea
-      description: How could the app help? Screenshots or sketches are welcome.
+      label: Your idea / Deine Idee
+      description: How could the app help? Screenshots or sketches are welcome. / Wie könnte die App helfen? Screenshots oder Skizzen sind willkommen.

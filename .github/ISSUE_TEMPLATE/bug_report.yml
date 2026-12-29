@@ -1,42 +1,45 @@
-name: Bug report
-description: Something doesn't work as expected.
+name: Bug report / Fehler melden
+description: Something doesn't work as expected. / Etwas funktioniert nicht wie erwartet.
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or German. Everything here is public: don't post addresses, tokens, or screenshots that show private data.
+
+        Schreib auf Deutsch oder Englisch. Alles hier ist öffentlich: Poste keine Adressen, Schlüssel oder Screenshots mit privaten Daten.
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened?
-      description: Describe the problem and what you expected instead.
+      label: What happened? / Was ist passiert?
+      description: Describe the problem and what you expected instead. / Beschreib das Problem und was du stattdessen erwartet hast.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
+      label: Steps to reproduce / Schritte zum Nachstellen
       placeholder: |
-        1. Open the app
+        1. Open the app / App öffnen
         2. ...
     validations:
       required: true
   - type: input
     id: app-version
     attributes:
-      label: App version
+      label: App version / App-Version
       placeholder: "1.0.0"
     validations:
       required: true
   - type: input
     id: macos-version
     attributes:
-      label: macOS version
+      label: macOS version / macOS-Version
       placeholder: "26.1"
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: Device or service
-      description: Which device, firmware, or service version are you using?
-  - type: markdown
-    attributes:
-      value: Don't post addresses, tokens, or screenshots that show private data.
+      label: Device or service / Gerät oder Dienst
+      description: Which device, firmware, or service version are you using? / Welches Gerät und welche Firmware oder Version nutzt du?

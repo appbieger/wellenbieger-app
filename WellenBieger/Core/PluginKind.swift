@@ -44,6 +44,9 @@ enum PluginKind: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
+    /// Everything but the demo.
+    static let routers = allCases.filter(\.needsSignIn)
+
     /// Whether there are credentials to enter and store.
     var needsSignIn: Bool { !signInFields.isEmpty }
 

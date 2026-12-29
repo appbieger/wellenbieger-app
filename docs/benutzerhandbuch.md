@@ -15,29 +15,29 @@ Du brauchst eines davon in deinem lokalen Netz:
 
 Andere Geräte werden von der Community unterstützt, ohne Gewähr.
 
-1. Klick in der Menüleiste auf das WellenBieger-Symbol und dann auf **Verbindung hinzufügen …**. WellenBieger hat kein Dock-Symbol. Siehst du das Symbol nicht, zum Beispiel weil die Menüleiste voll ist, öffne WellenBieger noch einmal im Finder oder über Spotlight: Dann erscheinen die Einstellungen.
+1. Öffne WellenBieger. Beim ersten Start erscheinen die Einstellungen mit **Verbindungen**. WellenBieger hat kein Dock-Symbol, es sitzt in der Menüleiste. Du kannst auch dort auf das Symbol klicken und direkt **UniFi …** oder **FRITZ!Box …** wählen. Siehst du das Symbol nicht, zum Beispiel weil die Menüleiste voll ist, öffne WellenBieger noch einmal im Finder oder über Spotlight: Dann erscheinen die Einstellungen.
 
    ![Popover vor dem Einrichten](screenshots/de-light/01-not-set-up.png)
 
-2. Klick in den Einstellungen unter **Verbindungen** auf **Verbindung hinzufügen** und wähle die Art des Routers. Die neue Verbindung öffnet sich in einem eigenen Fenster. Gib seine Adresse, zum Beispiel seinen Hostnamen, und bei UniFi den API-Schlüssel ein. Bei einer FRITZ!Box steht `fritz.box` schon drin. Klick auf **Hinzufügen**. WellenBieger verbindet sich und schließt das Fenster, sobald der Router antwortet. **Abbrechen** verwirft die neue Verbindung. macOS fragt möglicherweise einmal nach dem Zugriff auf dein lokales Netz. Erlaube ihn, sonst erreicht WellenBieger den Router nicht.
+2. Klick in den Einstellungen unter **Verbindungen** auf **Verbindung hinzufügen** und wähle die Art des Routers. Hast du sie schon in der Menüleiste gewählt, entfällt das. Die neue Verbindung öffnet sich in einem eigenen Fenster. Gib seine Adresse, zum Beispiel seinen Hostnamen, und bei UniFi den API-Schlüssel ein. Bei einer FRITZ!Box steht `fritz.box` schon drin. Klick auf **Hinzufügen**. WellenBieger verbindet sich und schließt das Fenster, sobald der Router antwortet. **Abbrechen** verwirft die neue Verbindung. macOS fragt möglicherweise einmal nach dem Zugriff auf dein lokales Netz. Erlaube ihn, sonst erreicht WellenBieger den Router nicht.
 
    ![Einstellungen für eine FRITZ!Box](screenshots/de-light/08-fritzbox.png)
 
    ![Einstellungen](screenshots/de-light/02-settings.png)
 
-3. Meist kennt macOS das Zertifikat des Routers nicht. WellenBieger zeigt dann den SHA-256-Fingerabdruck. Klick nur auf **Zertifikat vertrauen**, wenn er zu deinem Router gehört. WellenBieger verbindet sich erst danach und schließt das Fenster, sobald der Router antwortet. WellenBieger merkt sich deinen Router. Eine FRITZ!Box kann sich ein neues Zertifikat ausstellen, zum Beispiel bei einer neuen Internetverbindung. Solange der Schlüssel darin gleich bleibt, fragt WellenBieger nicht erneut. Es fragt wieder, wenn der Router einen anderen Schlüssel zeigt oder wenn du Adresse oder API-Schlüssel änderst. Fragt es unterwegs in einem fremden Netz, antwortet dort ein anderes Gerät: Vertrau ihm nicht.
+3. Meist kennt macOS das Zertifikat des Routers nicht. WellenBieger zeigt dann den SHA-256-Fingerabdruck. Klick nur auf **Zertifikat vertrauen**, wenn er zu deinem Router gehört. WellenBieger verbindet sich erst danach und schließt das Fenster, sobald der Router antwortet. WellenBieger merkt sich deinen Router. Eine FRITZ!Box kann sich ein neues Zertifikat ausstellen, zum Beispiel bei einer neuen Internetverbindung. Solange der Schlüssel darin gleich bleibt, fragt WellenBieger nicht erneut. Es fragt wieder, wenn der Router einen anderen Schlüssel zeigt oder wenn du die Adresse änderst. Ein anderer API-Schlüssel für dieselbe Adresse braucht keine neue Bestätigung. Fragt es unterwegs in einem fremden Netz, antwortet dort ein anderes Gerät: Vertrau ihm nicht.
 
    ![Zertifikat bestätigen](screenshots/de-light/03-certificate.png)
 
-4. Öffne die Verbindung später mit dem Info-Knopf (ⓘ), um ihr einen Namen zu geben und festzulegen, ob sie in der Menüleiste erscheint. Unter **Bandbreite** ist bei einer FRITZ!Box **Automatisch vom Router** eingeschaltet: WellenBieger nimmt die Bandbreite, die sie meldet. Eine UniFi-Konsole meldet keine. Trag bei ihr die Bandbreite deiner Leitung für Download und Upload in Mbit/s ein, sonst siehst du nur Zahlen. Sie ist das Maximum des Graphen. **OK** übernimmt die Änderungen und verbindet sich neu, wenn du Adresse oder Schlüssel geändert hast. **Abbrechen** nimmt alle Änderungen zurück, auch eine neue Adresse oder einen neuen Schlüssel, die WellenBieger schon ausprobiert hat. Ein Zertifikat, das du für dieselbe Adresse und denselben Schlüssel bestätigt hast, bleibt bestätigt.
+4. Öffne die Verbindung später mit dem Info-Knopf (ⓘ), um ihr einen Namen zu geben und festzulegen, ob sie in der Menüleiste erscheint. Unter **Bandbreite** ist bei einer FRITZ!Box **Automatisch vom Router** eingeschaltet: WellenBieger nimmt die Bandbreite, die sie meldet. Eine UniFi-Konsole meldet keine. Trag bei ihr die Bandbreite deiner Leitung für Download und Upload in Mbit/s ein, sonst siehst du nur Zahlen. Sie ist das Maximum des Graphen. **OK** übernimmt die Änderungen und verbindet sich neu, wenn du Adresse oder Schlüssel geändert hast. **Abbrechen** nimmt alle Änderungen zurück, auch eine neue Adresse oder einen neuen Schlüssel, die WellenBieger schon ausprobiert hat. Ein Zertifikat, das du für dieselbe Adresse bestätigt hast, bleibt bestätigt.
 
 Die Liste zeigt jede Verbindung mit einem farbigen Punkt für ihren Zustand: grün, wenn sie verbunden ist, orange, während sie sich verbindet oder keine neuen Werte kommen, rot, wenn der Router nicht erreichbar ist oder die Anmeldung ablehnt, und grau vor der Anmeldung. Der Schalter in jeder Zeile blendet sie in der Menüleiste ein oder aus, der Info-Knopf (ⓘ) öffnet sie wieder. Du kannst beliebig viele Verbindungen hinzufügen, auch mehrere der gleichen Art. Zieh sie in die gewünschte Reihenfolge, oder klick mit der rechten Maustaste auf eine und wähl **Nach oben** oder **Nach unten**. Um eine zu löschen, öffne sie und klick auf **Verbindung entfernen …**. **Weboberfläche** oben im Fenster öffnet die UniFi-Konsole oder die FRITZ!Box in deinem Browser.
 
-Um die App ohne Router auszuprobieren, klick auf **Demo starten** oder füg in den Einstellungen eine Verbindung **Demo** hinzu. Sie spielt aufgezeichneten Datenverkehr ab und läuft neben deinen anderen Verbindungen.
+Um die App ohne Router auszuprobieren, klick auf **Demo starten** oder füg in den Einstellungen eine Verbindung **Demo** hinzu. Sie spielt aufgezeichneten Datenverkehr ab und läuft neben deinen anderen Verbindungen. **Eigenen Router verbinden** unter dem Graphen der Demo führt zu deinem Router. Die Demo kannst du danach in den Einstellungen entfernen.
 
 ## Allgemeine Einstellungen
 
-Unter **Allgemein** schaltest du **Beim Anmelden öffnen** ein, damit WellenBieger mit deinem Mac startet, und legst fest, was die Menüleiste zeigt: einen Graphen oder Zahlen. **Alle Einstellungen zurücksetzen …** löscht nach einer Rückfrage alle Verbindungen, ihre Anmeldedaten im Schlüsselbund und bestätigte Zertifikate. WellenBieger startet danach wie beim ersten Mal, auch **Beim Anmelden öffnen** ist dann aus.
+Unter **Allgemein** schaltest du **Beim Anmelden öffnen** ein, damit WellenBieger mit deinem Mac startet, und legst fest, was die Menüleiste zeigt: einen Graphen oder Zahlen. **Alle Einstellungen zurücksetzen …** löscht nach einer Rückfrage alle Verbindungen, ihre Anmeldedaten im Schlüsselbund und bestätigte Zertifikate. WellenBieger startet danach wie beim ersten Mal, auch **Beim Anmelden öffnen** ist dann aus. **WellenBieger beenden** schließt die App.
 
 Unter **Über** findest du die Version und Links zur Website, zu diesem Handbuch, zu **Feedback geben** und zur Datenschutzerklärung.
 
@@ -93,7 +93,7 @@ Stell Fragen zur Einrichtung in den [GitHub Discussions](https://github.com/appb
 ## WellenBieger entfernen
 
 1. Klick in den Einstellungen unter **Allgemein** auf **Alle Einstellungen zurücksetzen …**. Das löscht auch die Anmeldedaten im Schlüsselbund, die sonst auf deinem Mac bleiben.
-2. Beende WellenBieger mit einem Rechtsklick auf den Eintrag in der Menüleiste.
+2. Klick dort auf **WellenBieger beenden**.
 3. Leg WellenBieger aus dem Ordner **Programme** in den Papierkorb. Den API-Schlüssel kannst du in UniFi Network löschen.
 
 ## Datenschutz

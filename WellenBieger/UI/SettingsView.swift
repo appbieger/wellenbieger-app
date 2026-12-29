@@ -17,7 +17,7 @@ struct SettingsView: View {
 
     init(session: AppSession) {
         self.session = session
-        var tab: SettingsTab = session.charts.isEmpty || session.connectionToEdit != nil || session.wantsNewConnection
+        var tab: SettingsTab = session.charts.isEmpty || session.connectionToEdit != nil || session.pluginToAdd != nil
             ? .connections : .general
         #if DEBUG
         tab = ScreenshotMode.settingsTab ?? tab
@@ -40,16 +40,14 @@ struct SettingsView: View {
         .fixedSize()
         .onChange(of: session.connectionToEdit) { if $1 != nil { tab = .connections } }
         // The window keeps its tab after it's closed.
-        .onChange(of: session.wantsNewConnection, initial: true) {
-            guard $1 else { return }
-            tab = .connections
-            session.wantsNewConnection = false
-        }
+        .onChange(of: session.pluginToAdd, initial: true) { if $1 != nil { tab = .connections } }
     }
 }
 
 struct GeneralSettings: View {
     let session: AppSession
+    /// Else only a right-click leads to Quit, which not everybody finds.
+    var quit: () -> Void = { NSApplication.shared.terminate(nil) }
 
     @AppStorage(MenuBarStyle.key) private var style = MenuBarStyle.graph
     @State private var launchesAtLogin = SMAppService.mainApp.status == .enabled
@@ -81,12 +79,16 @@ struct GeneralSettings: View {
                 .accessibilityIdentifier("settings.menuBarStyle")
             } footer: {
                 // Rarely needed, so small and out of the way, like Restore Defaults in System Settings.
-                HStack {
+                VStack(alignment: .leading, spacing: 8) {
                     if resetFailed { WarningLabel("settings.keychainFailed") }
-                    Spacer()
-                    Button("settings.reset") { isResetting = true }
-                        .controlSize(.small)
-                        .accessibilityIdentifier("settings.reset")
+                    HStack {
+                        Button("settings.quit", action: quit)
+                            .accessibilityIdentifier("settings.quit")
+                        Spacer()
+                        Button("settings.reset") { isResetting = true }
+                            .accessibilityIdentifier("settings.reset")
+                    }
+                    .controlSize(.small)
                 }
                 .padding(.top, 8)
             }
@@ -273,6 +275,7 @@ struct ConnectionsSettings: View {
         }
         .onAppear(perform: openRequested)
         .onChange(of: session.connectionToEdit) { openRequested() }
+        .onChange(of: session.pluginToAdd) { openRequested() }
     }
 
     @ViewBuilder
@@ -310,6 +313,11 @@ struct ConnectionsSettings: View {
     }
 
     private func openRequested() {
+        if let plugin = session.pluginToAdd {
+            session.pluginToAdd = nil
+            // A sheet that is still open comes first.
+            if editing == nil { add(plugin) }
+        }
         guard let request = session.connectionToEdit else { return }
         session.connectionToEdit = nil
         if let connection = session.connections.first(where: { $0.id == request.id }) {
@@ -332,6 +340,8 @@ struct ConnectionSheet: View {
     let connection: ConnectionController
     let editsScale: Bool
     let isNew: Bool
+    /// The room below the top of the sheet. `nil` until the sheet is on a screen.
+    @State var room: CGFloat?
     let remove: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -344,10 +354,17 @@ struct ConnectionSheet: View {
     @State private var isConnecting = false
 
     var body: some View {
+        // As high as its content, which grows with a hint. On a small screen, the form scrolls and the buttons stay visible.
+        CappedHeight(maximum: max(room ?? .infinity, 240)) { content }
+            .frame(width: 480)
+            .background(SheetRoom { room = $0 })
+    }
+
+    private var content: some View {
         VStack(spacing: 0) {
-            // As high as its content, which grows with a hint, so nothing hides below the hidden scroll bar.
-            ConnectionForm(connection: connection, draft: draft, isNew: isNew, didTrust: { isConnecting = !connection.keychainFailed })
-                .fixedSize(horizontal: false, vertical: true)
+            ConnectionForm(
+                connection: connection, draft: draft, isNew: isNew, isScrollable: room != nil,
+                didTrust: { isConnecting = !connection.keychainFailed })
             Divider()
             HStack {
                 if !isNew {
@@ -365,7 +382,6 @@ struct ConnectionSheet: View {
             }
             .padding()
         }
-        .frame(width: 480)
         .onAppear {
             original = connection.settings
             originalCredentials = connection.credentials
@@ -497,6 +513,8 @@ struct ConnectionForm: View {
     var draft = SignInDraft()
     /// Leaves out what a new connection doesn't need yet. Otherwise its buttons lie behind the Dock on a small screen.
     var isNew = false
+    /// Whether it may be higher than its place, so a scroll bar has to say so.
+    var isScrollable = false
     /// The user confirmed the certificate, and the app connects again.
     var didTrust: () -> Void = {}
 
@@ -531,7 +549,7 @@ struct ConnectionForm: View {
             if connection.fingerprintToConfirm == nil { scale }
         }
         .formStyle(.grouped)
-        .scrollIndicators(.never)
+        .scrollIndicators(isScrollable ? .automatic : .never)
         .onAppear(perform: fill)
         .onChange(of: connection.credentials) { fill() }
     }

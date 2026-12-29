@@ -10,6 +10,16 @@ struct Credentials: Codable, Equatable, Sendable {
     /// The public key of that certificate. `nil` if it was confirmed before ADR 0020.
     var confirmedPublicKey: String?
 
+    /// Every plugin with a certificate has a field with this ID.
+    private var address: String? { values["address"] }
+
+    /// Takes over the certificate the user confirmed for the same address (ADR 0022).
+    mutating func adoptCertificate(of other: Credentials?) {
+        guard let other, other.confirmedFingerprint != nil, other.address == address else { return }
+        confirmedFingerprint = other.confirmedFingerprint
+        confirmedPublicKey = other.confirmedPublicKey
+    }
+
     /// Whether the certificate is the confirmed one, or a renewed one of the same device: only the device that holds
     /// the private key can use a certificate with its public key.
     func trusts(_ certificate: ServerCertificate) -> Bool {

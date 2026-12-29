@@ -18,6 +18,23 @@
         }
       }
     },
+    "demo.connect" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenen Router verbinden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Your Router"
+          }
+        }
+      }
+    },
     "error.deviceBusy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -460,23 +477,6 @@
         }
       }
     },
-    "notSetUp.add" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbindung hinzufügen …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Connection…"
-          }
-        }
-      }
-    },
     "notSetUp.demo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -642,7 +642,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "https://wellenbieger.com/datenschutz.html"
+            "value" : "https://wellenbieger.com/en/privacy.html"
           }
         }
       }
@@ -942,13 +942,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Füg deine UniFi-Konsole oder FRITZ!Box hinzu."
+            "value" : "Füg deine UniFi-Konsole oder FRITZ!Box hinzu. Den Graphen findest du danach oben in der Menüleiste."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add your UniFi console or FRITZ!Box."
+            "value" : "Add your UniFi console or FRITZ!Box. You then find the graph at the top in the menu bar."
           }
         }
       }
@@ -1204,6 +1204,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "settings.quit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WellenBieger beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit WellenBieger"
           }
         }
       }

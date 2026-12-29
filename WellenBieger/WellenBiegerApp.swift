@@ -37,7 +37,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if ScreenshotMode.screen != nil { return ScreenshotMode.apply(to: session) }
         #endif
         // Unit tests run inside the app and must not use the developer's own connection.
-        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil { session.start() }
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        session.start()
+        // Without a Dock icon, a new user would see nothing but another symbol in the menu bar.
+        if session.isFirstStart { menu.showSettings() }
     }
 
     /// Opening the running app again, for example in the Finder, shows the settings. Otherwise nothing would happen, and
