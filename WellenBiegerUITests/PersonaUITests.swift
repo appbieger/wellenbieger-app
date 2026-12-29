@@ -1,0 +1,248 @@
+import AppKit
+import XCTest
+
+/// Walks through the real app like a user. Runs only on the branch that has the mock router.
+@MainActor
+final class PersonaUITests: XCTestCase {
+    private var app = XCUIApplication()
+    private var step = 0
+
+    override func setUp() async throws { continueAfterFailure = true }
+
+    private func say(_ text: String) { print("PERSONA| \(text)") }
+
+    /// Every visible text, field, and button, plus a picture for the log.
+    private func look(_ title: String, picture: Bool = true) {
+        step += 1
+        say("=== \(name) \(step): \(title)")
+        let windows = app.windows.count, dialogs = app.dialogs.count
+        say("windows=\(windows) dialogs=\(dialogs) sheets=\(app.sheets.count)")
+        let root: XCUIElement? = windows > 0 ? app.windows.firstMatch : dialogs > 0 ? app.dialogs.firstMatch : nil
+        guard let root else { return }
+        for element in root.descendants(matching: .any).allElementsBoundByIndex {
+            let interesting: [XCUIElement.ElementType] = [
+                .staticText, .button, .textField, .secureTextField, .switch, .checkBox, .menuButton, .popUpButton, .progressIndicator]
+            guard interesting.contains(element.elementType) else { continue }
+            say("  [\(element.elementType.rawValue)] label='\(element.label)' value='\(element.value ?? "")' id='\(element.identifier)' enabled=\(element.isEnabled)")
+        }
+        if picture { shoot(root.screenshot(), title) }
+    }
+
+    private func shoot(_ shot: XCUIScreenshot, _ title: String) {
+        let source = shot.image
+        let factor = min(1, 520 / source.size.width)
+        let size = NSSize(width: source.size.width * factor, height: source.size.height * factor)
+        guard let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width), pixelsHigh: Int(size.height), bitsPerSample: 8,
+            samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else { return }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+        source.draw(in: NSRect(origin: .zero, size: size))
+        NSGraphicsContext.restoreGraphicsState()
+        guard let data = bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.6]) else { return }
+        let text = data.base64EncodedString()
+        var index = text.startIndex
+        while index < text.endIndex {
+            let next = text.index(index, offsetBy: 3000, limitedBy: text.endIndex) ?? text.endIndex
+            print("PICTURE|\(step)|\(name.filter(\.isLetter))|\(text[index..<next])")
+            index = next
+        }
+    }
+
+    private func router(_ mode: String) {
+        let done = expectation(description: mode)
+        URLSession.shared.dataTask(with: URL(string: "http://127.0.0.1:9099/\(mode)")!) { _, response, error in
+            print("PERSONA| router -> \(mode): \(error.map { "\($0)" } ?? "ok")")
+            done.fulfill()
+        }.resume()
+        wait(for: [done], timeout: 10)
+    }
+
+    private func launch(_ environment: [String: String] = [:]) {
+        app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de"]
+        app.launchEnvironment = environment
+        app.launch()
+        sleep(2)
+    }
+
+    private func openSettings() {
+        app.openMenu()
+        app.menuItems["showSettings"].click()
+        sleep(1)
+    }
+
+    private func add(_ kind: String) {
+        app.descendants(matching: .any)["settings.add"].firstMatch.click()
+        sleep(1)
+        let item = app.menuItems["\(kind) …"].firstMatch
+        say("menu item \(kind): \(item.exists)")
+        if item.exists { item.click() }
+        sleep(1)
+    }
+
+    private func type(_ text: String, into field: XCUIElement) {
+        field.click()
+        field.typeKey("a", modifierFlags: .command)
+        field.typeText(text)
+    }
+
+    private func ok() { app.buttons["settings.ok"].firstMatch.click() }
+
+    private func reset() {
+        app.toolbars.buttons["Allgemein"].firstMatch.click()
+        sleep(1)
+        app.buttons["settings.reset"].firstMatch.click()
+        sleep(1)
+        look("Zurücksetzen: Rückfrage")
+        app.buttons["Zurücksetzen"].firstMatch.click()
+        sleep(2)
+        look("nach dem Zurücksetzen")
+    }
+
+    func test1NewUserWithFritzBox() {
+        router("ok")
+        launch()
+        look("erster Start, nichts angeklickt")
+        app.openPopover()
+        look("Popover beim ersten Start")
+        app.buttons["Verbindung hinzufügen …"].firstMatch.click()
+        sleep(1)
+        look("nach Verbindung hinzufügen …")
+        add("FRITZ!Box")
+        look("neue FRITZ!Box")
+        ok()
+        sleep(1)
+        look("eine Sekunde nach Hinzufügen, fritz.box", picture: false)
+        sleep(8)
+        look("fritz.box nach 9 Sekunden")
+        let address = app.sheets.textFields.element(boundBy: 2)
+        type("https://localhost:49443/#/", into: address)
+        ok()
+        sleep(3)
+        look("Adresse aus dem Browser kopiert")
+        type("localhost:49443", into: address)
+        ok()
+        sleep(4)
+        look("Zertifikat")
+        app.buttons["Zertifikat vertrauen"].firstMatch.click()
+        sleep(6)
+        look("6 Sekunden nach Vertrauen: ist das Fenster noch offen?")
+        if app.sheets.count > 0 { ok() }
+        sleep(5)
+        look("Liste danach")
+        app.typeKey("w", modifierFlags: .command)
+        sleep(1)
+        app.openPopover()
+        sleep(4)
+        look("Popover verbunden")
+
+        app.terminate()
+        launch()
+        app.openPopover()
+        sleep(9)
+        look("nach dem Neustart")
+        for mode in ["down", "ok", "renewed", "upnpoff", "other"] {
+            router(mode)
+            sleep(12)
+            look("Router: \(mode)")
+        }
+        app.buttons["popover.check"].firstMatch.click()
+        sleep(2)
+        look("fremdes Zertifikat, Verbindung prüfen")
+        app.buttons["Abbrechen"].firstMatch.click()
+        router("ok")
+        sleep(5)
+        app.typeKey("w", modifierFlags: .command)
+        sleep(1)
+
+        // Opened again from the Finder or Launchpad while it runs, as when the icon is hidden.
+        say("windows before reopen: \(app.windows.count)")
+        let url = NSWorkspace.shared.runningApplications.first { $0.bundleIdentifier == "com.appbieger.WellenBieger" }?.bundleURL
+        if let url {
+            NSWorkspace.shared.openApplication(at: url, configuration: .init()) { _, error in
+                print("PERSONA| reopen: \(error.map { "\($0)" } ?? "ok")")
+            }
+        }
+        sleep(4)
+        look("App im Finder noch einmal geöffnet")
+        if app.windows.count == 0 { openSettings() }
+        reset()
+        app.typeKey("w", modifierFlags: .command)
+        sleep(1)
+        app.openPopover()
+        look("Popover nach dem Zurücksetzen")
+        app.buttons["Verbindung hinzufügen …"].firstMatch.click()
+        sleep(1)
+        look("welcher Reiter nach dem Zurücksetzen?")
+    }
+
+    func test2UniFi() {
+        router("ok")
+        launch()
+        openSettings()
+        look("Einstellungen")
+        app.toolbars.buttons["Verbindungen"].firstMatch.click()
+        sleep(1)
+        add("UniFi")
+        look("neue UniFi-Konsole")
+        let address = app.sheets.textFields.element(boundBy: 2)
+        type("https://localhost:8443/network/default/dashboard", into: address)
+        let key = app.sheets.secureTextFields.firstMatch
+        type("bad", into: key)
+        ok()
+        sleep(3)
+        look("UniFi-Adresse aus dem Browser")
+        type("localhost:8443", into: address)
+        ok()
+        sleep(4)
+        app.buttons["Zertifikat vertrauen"].firstMatch.click()
+        sleep(4)
+        look("falscher Schlüssel")
+        type("good", into: app.sheets.secureTextFields.firstMatch)
+        ok()
+        sleep(5)
+        look("richtiger Schlüssel")
+        if app.sheets.count > 0 {
+            if app.buttons["Zertifikat vertrauen"].exists { app.buttons["Zertifikat vertrauen"].firstMatch.click(); sleep(4) }
+            look("nach zweitem Zertifikat")
+            if app.sheets.count > 0 { ok() }
+        }
+        sleep(2)
+        app.typeKey("w", modifierFlags: .command)
+        sleep(1)
+        app.openPopover()
+        sleep(3)
+        look("Popover UniFi")
+        app.buttons["popover.editScale"].firstMatch.click()
+        sleep(2)
+        look("Bandbreite eintragen")
+        let fields = app.sheets.textFields
+        say("fields: \(fields.count)")
+        type("250", into: fields.element(boundBy: fields.count - 2))
+        type("40", into: fields.element(boundBy: fields.count - 1))
+        ok()
+        sleep(3)
+        app.typeKey("w", modifierFlags: .command)
+        sleep(1)
+        app.openPopover()
+        sleep(3)
+        look("Graph mit eingetragener Bandbreite")
+        app.buttons["popover.settings"].firstMatch.click()
+        sleep(1)
+        reset()
+    }
+
+    func test3Demo() {
+        launch()
+        app.openPopover()
+        app.descendants(matching: .any)["Demo starten"].firstMatch.click()
+        sleep(5)
+        look("Demo läuft")
+        app.buttons["popover.settings"].firstMatch.click()
+        sleep(1)
+        look("Zahnrad aus der Demo")
+        reset()
+    }
+}
