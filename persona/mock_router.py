@@ -1,5 +1,5 @@
 """A FRITZ!Box (49443) and a UniFi console (8443) on localhost. Port 9099 switches the mode."""
-import http.server, ssl, threading, time, json, random, subprocess, sys, os
+import http.server, socketserver, ssl, threading, time, json, random, subprocess, sys, os
 d = sys.argv[1]; mode = {"m": "ok"}; t0 = time.time()
 def cert(name, key):
     if not os.path.exists(f"{d}/{key}.key"): subprocess.run(["openssl","genrsa","-out",f"{d}/{key}.key","2048"],check=True)
@@ -32,8 +32,12 @@ class H(http.server.BaseHTTPRequestHandler):
         i="11111111-1111-1111-1111-111111111111"
         if self.path.endswith("statistics/latest"): return self.out(200,json.dumps({"uplink":{"rxRateBps":random.randint(1,9)*10**7,"txRateBps":random.randint(1,9)*10**6}}))
         self.out(200,json.dumps({"data":[{"id":i,"internalReference":"default","model":"UDM Pro","features":["gateway"]}]}))
+class S(http.server.ThreadingHTTPServer):
+    # Without the reverse lookup of the host name, which makes macOS ask for the local network.
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self); self.server_name="localhost"; self.server_port=self.server_address[1]
 def serve(port,tls):
-    s=http.server.ThreadingHTTPServer(("127.0.0.1",port),H)
+    s=S(("127.0.0.1",port),H)
     if tls:
         c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain(f"{d}/a.pem",f"{d}/k1.key"); ctxs.append(c)
         s.socket=c.wrap_socket(s.socket,server_side=True,do_handshake_on_connect=False)

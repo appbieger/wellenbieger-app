@@ -18,7 +18,7 @@ final class PersonaUITests: XCTestCase {
         let windows = app.windows.count, dialogs = app.dialogs.count
         say("windows=\(windows) dialogs=\(dialogs) sheets=\(app.sheets.count)")
         let root: XCUIElement? = windows > 0 ? app.windows.firstMatch : dialogs > 0 ? app.dialogs.firstMatch : nil
-        for bundle in ["com.apple.UserNotificationCenter", "com.apple.CoreServicesUIAgent", "com.apple.SecurityAgent"] {
+        for bundle in ["com.apple.UserNotificationCenter"] {
             let other = XCUIApplication(bundleIdentifier: bundle)
             guard other.state == .runningForeground || other.state == .runningBackground else { continue }
             for text in other.dialogs.staticTexts.allElementsBoundByIndex { say("  SYSTEM \(bundle): \(text.value ?? "") \(text.label)") }
@@ -76,6 +76,7 @@ final class PersonaUITests: XCTestCase {
 
     /// macOS asks once for the local network.
     private func allowLocalNetwork() {
+        dismissPythonPrompt()
         let center = XCUIApplication(bundleIdentifier: "com.apple.UserNotificationCenter")
         for label in ["Allow", "OK"] {
             let button = center.buttons[label].firstMatch
@@ -84,8 +85,24 @@ final class PersonaUITests: XCTestCase {
         say("no system prompt")
     }
 
+    /// The first version of the mock router made macOS ask for Python.
+    private func dismissPythonPrompt() {
+        let center = XCUIApplication(bundleIdentifier: "com.apple.UserNotificationCenter")
+        guard center.state != .notRunning else { return }
+        let dialog = center.dialogs.firstMatch
+        guard dialog.exists, dialog.staticTexts.allElementsBoundByIndex.contains(where: { "\($0.value ?? "")".contains("Python") }) else { return }
+        say(center.debugDescription)
+        for button in dialog.buttons.allElementsBoundByIndex where button.label.hasPrefix("Don") || button.title.hasPrefix("Don") {
+            button.click()
+            say("Python: not allowed")
+            sleep(1)
+            return
+        }
+    }
+
     /// Removes what an earlier run left.
     private func cleanUp() {
+        dismissPythonPrompt()
         launch()
         openSettings()
         app.toolbars.buttons["Allgemein"].firstMatch.click()

@@ -23,7 +23,9 @@ jobs:
           dir=$(mktemp -d)
           python3 persona/mock_router.py "$dir" > "$dir/log" 2>&1 & router=$!
           trap 'kill $router; cat "$dir/log"' EXIT
-          sleep 5
+          for i in $(seq 30); do grep -q up "$dir/log" && break; sleep 1; done
+          cat "$dir/log"
+          curl -sk -m 5 -X POST -H 'SOAPAction: "a#GetAddonInfos"' -d x https://localhost:49443/x || echo "router doesn't answer"
           set -o pipefail
           xcodebuild test -project WellenBieger.xcodeproj -scheme WellenBieger -destination platform=macOS,arch=arm64 \
             -only-testing:WellenBiegerUITests/PersonaUITests -skipPackageUpdates \
