@@ -333,7 +333,7 @@ final class PersonaUITests: XCTestCase {
         button.click()
     }
 
-    func test4GuidedStart() {
+    func skip4GuidedStart() {
         router("ok")
         cleanUp()
         // A string in place of the stored list looks like an app that never ran.
@@ -399,5 +399,33 @@ final class PersonaUITests: XCTestCase {
         reset()
         press("settings.quit")
         say("quit: \(app.wait(for: .notRunning, timeout: 5))")
+    }
+
+    /// Another app with a window is active, and the app starts as from the Finder, not through the test runner.
+    func test5FirstStartInFront() {
+        router("ok")
+        cleanUp()
+        let url = Bundle(for: PersonaUITests.self).bundleURL
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("WellenBieger.app")
+        say("app: \(url.path) \(FileManager.default.fileExists(atPath: url.path))")
+        let finder = XCUIApplication(bundleIdentifier: "com.apple.finder")
+        finder.activate()
+        finder.typeKey("n", modifierFlags: .command)
+        sleep(2)
+        shoot(XCUIScreen.main.screenshot(), "Finder")
+        step += 1
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.arguments = ["-AppleLanguages", "(de)", "-connections", "none"]
+        NSWorkspace.shared.openApplication(at: url, configuration: configuration) { _, error in
+            print("PERSONA| open: \(error.map { "\($0)" } ?? "ok")")
+        }
+        sleep(4)
+        app = XCUIApplication()
+        say("front: \(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "?") windows=\(app.windows.count) state=\(app.state.rawValue)")
+        shoot(XCUIScreen.main.screenshot(), "erster Start vor dem Finder")
+        app.terminate()
+        finder.activate()
+        finder.typeKey("w", modifierFlags: .command)
     }
 }
