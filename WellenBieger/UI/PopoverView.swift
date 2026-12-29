@@ -8,6 +8,7 @@ struct PopoverView: View {
     let menu: AppMenu
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
     @State private var isVisible = true
 
     var body: some View {
@@ -23,7 +24,7 @@ struct PopoverView: View {
             NotSetUpView(
                 openSettings: {
                     session.wantsNewConnection = true
-                    menu.showSettings()
+                    showSettings()
                 },
                 startDemo: { _ = session.add(.demo) })
         } else {
@@ -36,15 +37,21 @@ struct PopoverView: View {
                             state: monitor.connection.state, isStale: monitor.isStale, scale: monitor.scale,
                             end: end(at: context.date, delay: monitor.graphDelay), isDemo: chart.isDemo)
                     },
-                    openSettings: menu.showSettings,
+                    openSettings: showSettings,
                     edit: { request in
                         session.connectionToEdit = request
-                        menu.showSettings()
+                        showSettings()
                     },
                     giveFeedback: menu.giveFeedback,
                     quit: menu.quit)
             }
         }
+    }
+
+    /// The popover would stay in front of the settings until the next click.
+    private func showSettings() {
+        dismiss()
+        menu.showSettings()
     }
 
     private func end(at date: Date, delay: TimeInterval) -> Date {

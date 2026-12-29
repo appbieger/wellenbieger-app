@@ -346,7 +346,7 @@ struct ConnectionSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             // As high as its content, which grows with a hint, so nothing hides below the hidden scroll bar.
-            ConnectionForm(connection: connection, draft: draft, didTrust: { isConnecting = !connection.keychainFailed })
+            ConnectionForm(connection: connection, draft: draft, isNew: isNew, didTrust: { isConnecting = !connection.keychainFailed })
                 .fixedSize(horizontal: false, vertical: true)
             Divider()
             HStack {
@@ -495,6 +495,8 @@ private struct WarningLabel: View {
 struct ConnectionForm: View {
     @Bindable var connection: ConnectionController
     var draft = SignInDraft()
+    /// Leaves out what a new connection doesn't need yet. Otherwise its buttons lie behind the Dock on a small screen.
+    var isNew = false
     /// The user confirmed the certificate, and the app connects again.
     var didTrust: () -> Void = {}
 
@@ -519,18 +521,7 @@ struct ConnectionForm: View {
                     }
                 }
             }
-            Section {
-                TextField("settings.name", text: $connection.settings.name)
-                TextField(
-                    text: Binding(
-                        get: { connection.settings.shortLabel ?? "" },
-                        set: { connection.settings.shortLabel = String($0.prefix(ConnectionSettings.shortLabelLength)) }),
-                    prompt: Text("settings.shortLabel.prompt")
-                ) { Text("settings.shortLabel") }
-                Toggle("settings.isInMenuBar", isOn: $connection.settings.isInMenuBar)
-                    // A switch is a point lower on a 1x display, which would change the height of every snapshot.
-                    .frame(height: 22)
-            }
+            if !isNew { appearance }
             if connection.settings.plugin.needsSignIn {
                 signIn
             } else {
@@ -553,6 +544,22 @@ struct ConnectionForm: View {
             for field in connection.settings.plugin.signInFields {
                 if let value = field.defaultValue, draft.values[field.id] == nil { draft.values[field.id] = value }
             }
+        }
+    }
+
+    /// How the popover and the menu bar show the connection.
+    private var appearance: some View {
+        Section {
+            TextField("settings.name", text: $connection.settings.name)
+            TextField(
+                text: Binding(
+                    get: { connection.settings.shortLabel ?? "" },
+                    set: { connection.settings.shortLabel = String($0.prefix(ConnectionSettings.shortLabelLength)) }),
+                prompt: Text("settings.shortLabel.prompt")
+            ) { Text("settings.shortLabel") }
+            Toggle("settings.isInMenuBar", isOn: $connection.settings.isInMenuBar)
+                // A switch is a point lower on a 1x display, which would change the height of every snapshot.
+                .frame(height: 22)
         }
     }
 
