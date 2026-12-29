@@ -41,6 +41,11 @@ final class AppMenu: NSObject {
         guard let openSettings else { return }
         NSApp.activate()
         openSettings()
+        // While the app starts, macOS may leave another one active, whose windows would cover the settings.
+        DispatchQueue.main.async {
+            NSApp.activate()
+            NSApp.windows.first { $0.isVisible && $0.canBecomeMain }?.orderFrontRegardless()
+        }
     }
 
     @objc func giveFeedback() {
