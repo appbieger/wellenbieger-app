@@ -6,6 +6,8 @@ This app follows the appbieger Mac app standards: https://github.com/appbieger/m
 
 Roadmap and scope: `docs/roadmap.md`. Architecture: `docs/architecture.md`. Decisions: `docs/adr/`.
 
+Two principles apply to every change: keep it simple (KISS), and for logic, data, and bug fixes write the failing test first (TDD). Details: **Principles** in the standards.
+
 ## App-specific rules
 
 - Core logic that needs unit tests: rate calculation from byte counters and rate fields (including counter resets and gaps), the 20-second sample window, the scale order (manual, then router, never auto-range in the MVP), each plugin's response parsing against recorded simulator fixtures, the connection state (connected, unreachable, unauthorized), and settings
